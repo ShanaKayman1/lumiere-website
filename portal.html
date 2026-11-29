@@ -280,67 +280,122 @@
                         </div>
                     </div>
 
-                    <!-- Step 3: Split Payment Sources (in NIS ₪) -->
-                    <div class="bg-white p-6 border border-cream shadow-sm space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">3. Split Payment (₪ NIS)</h3>
-                            <button type="button" onclick="fillRemainingTo('cash')" class="text-[11px] text-champagne-dark underline">Auto-fill Cash (₪)</button>
-                        </div>
+<!-- Step 3: Guided Split Payment (in NIS ₪) -->
+<div class="bg-white p-6 border border-cream shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+        <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">3. Payment (₪ NIS)</h3>
+        <button type="button" onclick="clearAllPayments()" class="text-[11px] text-muted hover:text-red-600 underline">
+            Reset
+        </button>
+    </div>
 
-                        <div class="grid grid-cols-2 gap-3 text-xs">
-                            <!-- Cash field with per-cash Include Taxes? prompt & toggle -->
-                            <div class="bg-ivory/70 p-2.5 border border-cream space-y-1.5">
-                                <div class="flex items-center justify-between gap-1">
-                                    <label class="text-muted font-medium"><i class="fas fa-money-bill-wave mr-1 text-emerald-700"></i> Cash (₪)</label>
-                                    <button type="button" id="cash-tax-badge" onclick="toggleCashTaxMode()"
-                                            class="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800 hover:opacity-80"
-                                            title="Click to switch whether Cash includes or excludes 18% tax">
-                                        Incl. Tax: YES
-                                    </button>
-                                </div>
-                                <input type="number" id="pay-cash" step="0.01" min="0" placeholder="0.00"
-                                       onchange="promptCashTaxChoice()" onblur="promptCashTaxChoice()" oninput="recalculatePayments()"
-                                       class="w-full p-2 bg-white border border-cream font-semibold focus:border-champagne focus:outline-none">
-                                <div id="cash-credit-hint" class="text-[10px] text-muted">Covers ₪0.00 of total due</div>
-                            </div>
+    <!-- One-Tap Full Order Shortcuts -->
+    <div class="bg-ivory p-3 border border-cream space-y-2">
+        <span class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Pay 100% of Order in 1 Tap:</span>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <button type="button" onclick="payFullOrder('cash_tax')"
+                    class="py-2 px-2.5 bg-charcoal text-ivory font-semibold hover:bg-champagne transition">
+                Full Cash (With Tax)
+            </button>
+            <button type="button" onclick="payFullOrder('cash_notax')"
+                    class="py-2 px-2.5 bg-white border border-champagne text-charcoal font-semibold hover:bg-champagne hover:text-white transition">
+                Full Cash (No Tax)
+            </button>
+            <button type="button" onclick="payFullOrder('bank')"
+                    class="py-1.5 px-2 bg-white border border-cream text-charcoal hover:border-champagne">
+                Full Bank Transfer
+            </button>
+            <button type="button" onclick="payFullOrder('account')"
+                    class="py-1.5 px-2 bg-white border border-cream text-charcoal hover:border-champagne">
+                Full On Account
+            </button>
+        </div>
+    </div>
 
-                            <div class="p-2.5 border border-transparent space-y-1.5">
-                                <label class="block text-muted font-medium"><i class="fas fa-money-check mr-1 text-blue-700"></i> Check (₪)</label>
-                                <input type="number" id="pay-check" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-                            </div>
-
-                            <div class="p-2.5 border border-transparent space-y-1.5">
-                                <label class="block text-muted font-medium"><i class="fas fa-university mr-1 text-indigo-700"></i> Bank Transfer (₪)</label>
-                                <input type="number" id="pay-bank" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-                            </div>
-
-                            <div class="p-2.5 border border-transparent space-y-1.5">
-                                <label class="block text-muted font-medium"><i class="fas fa-file-invoice-dollar mr-1 text-amber-700"></i> On Account / Owed (₪)</label>
-                                <input type="number" id="pay-account" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-                            </div>
-                        </div>
-
-                        <div>
-                            <input type="text" id="pay-notes" placeholder="Check #, bank reference, or due date notes..."
-                                   class="w-full p-2.5 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
-                        </div>
-
-                        <div class="flex items-center justify-between text-xs pt-2 border-t border-cream">
-                            <span class="text-muted">Remaining to Split (₪):</span>
-                            <span id="unallocated-balance" class="font-bold text-charcoal">₪0.00</span>
-                        </div>
-
-                        <button type="button" id="complete-order-btn" onclick="submitOrder()"
-                                class="w-full bg-champagne text-white py-4 text-xs tracking-[0.2em] uppercase font-bold hover:bg-champagne-dark transition shadow-md">
-                            Complete Sale &amp; Open תעודת משלוח
-                        </button>
-                    </div>
+    <!-- Split Payment Fields -->
+    <div class="space-y-3 text-xs">
+        <!-- Cash with Inline Tax Toggle (No interrupting popup) -->
+        <div class="bg-ivory/70 p-3 border border-cream space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <label class="text-charcoal font-semibold">
+                    <i class="fas fa-money-bill-wave mr-1 text-emerald-700"></i> Cash Given (₪)
+                </label>
+                <div class="inline-flex border border-cream bg-white p-0.5 text-[10px] font-semibold">
+                    <button type="button" id="cash-tax-yes-btn" onclick="setCashTaxMode(true)"
+                            class="px-2 py-0.5 bg-emerald-700 text-white">
+                        With 18% Tax
+                    </button>
+                    <button type="button" id="cash-tax-no-btn" onclick="setCashTaxMode(false)"
+                            class="px-2 py-0.5 text-muted hover:text-charcoal">
+                        No Tax
+                    </button>
                 </div>
             </div>
+            <input type="number" id="pay-cash" step="0.01" min="0" placeholder="Enter cash amount in ₪..."
+                   oninput="recalculatePayments()"
+                   class="w-full p-2.5 bg-white border border-cream text-sm font-semibold focus:border-champagne focus:outline-none">
+            <div id="cash-credit-hint" class="text-[11px] text-muted">Covers ₪0.00 of total due</div>
+        </div>
 
+        <div class="grid grid-cols-3 gap-2">
+            <div>
+                <label class="block text-[11px] text-muted mb-1">Check (₪)</label>
+                <input type="number" id="pay-check" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                       class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-[11px] text-muted mb-1">Bank (₪)</label>
+                <input type="number" id="pay-bank" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                       class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-[11px] text-muted mb-1">On Account (₪)</label>
+                <input type="number" id="pay-account" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                       class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+            </div>
+        </div>
+    </div>
+
+    <!-- Dynamic Remaining Balance + One-Tap "Put Rest In..." Bar -->
+    <div id="remaining-action-box" class="bg-ivory p-3 border border-cream space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+            <span class="text-muted font-medium">Remaining Balance (₪):</span>
+            <span id="unallocated-balance" class="font-serif text-base font-bold text-charcoal">₪0.00</span>
+        </div>
+        <div id="quick-rest-buttons" class="hidden flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="fillRemainingTo('cash_notax')"
+                    class="text-[10px] px-2 py-1 bg-amber-100 text-amber-950 font-semibold hover:opacity-80">
+                + Rest Cash (No Tax)
+            </button>
+            <button type="button" onclick="fillRemainingTo('cash')"
+                    class="text-[10px] px-2 py-1 bg-emerald-100 text-emerald-900 font-semibold hover:opacity-80">
+                + Rest Cash (With Tax)
+            </button>
+            <button type="button" onclick="fillRemainingTo('check')"
+                    class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
+                + Rest Check
+            </button>
+            <button type="button" onclick="fillRemainingTo('bank')"
+                    class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
+                + Rest Bank
+            </button>
+            <button type="button" onclick="fillRemainingTo('account')"
+                    class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
+                + Rest On Account
+            </button>
+        </div>
+    </div>
+
+    <div>
+        <input type="text" id="pay-notes" placeholder="Check #, bank reference, or due date notes..."
+               class="w-full p-2.5 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
+    </div>
+
+    <button type="button" id="complete-order-btn" onclick="submitOrder()"
+            class="w-full bg-champagne text-white py-4 text-xs tracking-[0.2em] uppercase font-bold hover:bg-champagne-dark transition shadow-md">
+        Complete Sale &amp; Open תעודת משלוח
+    </button>
+</div>
             <!-- TAB 2A: MY STOCK (Merchant Assigned Items) -->
             <div id="view-mystock" class="tab-view hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 border border-cream">
@@ -1389,7 +1444,7 @@
             return subtotalUsd * (1 + TAX_RATE) * ILS_FIXED_RATE;
         }
 
-        /* ---------------- CASH "INCLUDE TAXES?" PROMPT & CALCULATION (IN NIS ₪) ---------------- */
+/* ---------------- CASH TAX & SPLIT PAYMENT CALCULATION (IN NIS ₪) ---------------- */
 
         function getCashEnteredAmount() {
             return parseFloat(document.getElementById('pay-cash').value) || 0;
@@ -1401,59 +1456,62 @@
             return cashIncludesTax ? cashInput : cashInput * (1 + TAX_RATE);
         }
 
+        function clearAllPayments() {
+            ['pay-cash', 'pay-check', 'pay-bank', 'pay-account'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            cashIncludesTax = true;
+            lastPromptedCashValue = null;
+            recalculatePayments();
+        }
+
+        function setCashTaxMode(includeTax) {
+            cashIncludesTax = includeTax;
+            recalculatePayments();
+        }
+
         function updateCashBadgeUi() {
-            const badge = document.getElementById('cash-tax-badge');
+            const yesBtn = document.getElementById('cash-tax-yes-btn');
+            const noBtn = document.getElementById('cash-tax-no-btn');
             const hint = document.getElementById('cash-credit-hint');
             const cashInput = getCashEnteredAmount();
             const coverage = getCashCoverageAgainstTotalDue();
 
+            if (!yesBtn || !noBtn || !hint) return;
+
             if (cashIncludesTax) {
-                badge.textContent = 'Incl. Tax: YES';
-                badge.className = 'text-[10px] px-1.5 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800 hover:opacity-80';
+                yesBtn.className = 'px-2 py-0.5 bg-emerald-700 text-white';
+                noBtn.className = 'px-2 py-0.5 text-muted hover:text-charcoal';
+                hint.textContent = `Covers ₪${coverage.toFixed(2)} of total due (includes 18% VAT)`;
             } else {
-                const taxPart = cashInput * TAX_RATE;
-                badge.textContent = `Incl. Tax: NO (-₪${taxPart.toFixed(2)} tax)`;
-                badge.className = 'text-[10px] px-1.5 py-0.5 rounded font-semibold bg-amber-100 text-amber-900 hover:opacity-80';
+                yesBtn.className = 'px-2 py-0.5 text-muted hover:text-charcoal';
+                noBtn.className = 'px-2 py-0.5 bg-amber-600 text-white';
+                const savedTax = coverage - cashInput;
+                hint.textContent = `Customer pays ₪${cashInput.toFixed(2)} cash → covers ₪${coverage.toFixed(2)} (saves ₪${savedTax.toFixed(2)} tax)`;
             }
-
-            hint.textContent = cashIncludesTax
-                ? `Covers ₪${coverage.toFixed(2)} of total due`
-                : `Excl. ₪${(cashInput * TAX_RATE).toFixed(2)} tax → covers ₪${coverage.toFixed(2)} of total due`;
         }
 
-        function promptCashTaxChoice() {
-            const cashVal = getCashEnteredAmount();
-            if (cashVal <= 0) {
-                lastPromptedCashValue = null;
-                recalculatePayments();
+        function payFullOrder(mode) {
+            const finalTotalIls = getFinalTotalIlsNumber();
+            if (finalTotalIls <= 0) {
+                showToast('Add items to the order first.');
                 return;
             }
-            if (lastPromptedCashValue === cashVal) {
-                recalculatePayments();
-                return;
+
+            clearAllPayments();
+
+            if (mode === 'cash_tax') {
+                cashIncludesTax = true;
+                document.getElementById('pay-cash').value = finalTotalIls.toFixed(2);
+            } else if (mode === 'cash_notax') {
+                cashIncludesTax = false;
+                document.getElementById('pay-cash').value = (finalTotalIls / (1 + TAX_RATE)).toFixed(2);
+            } else if (mode === 'bank') {
+                document.getElementById('pay-bank').value = finalTotalIls.toFixed(2);
+            } else if (mode === 'account') {
+                document.getElementById('pay-account').value = finalTotalIls.toFixed(2);
             }
-            lastPromptedCashValue = cashVal;
 
-            const withTaxCoverage = cashVal;
-            const withoutTaxCoverage = cashVal * (1 + TAX_RATE);
-            const taxExcluded = cashVal * TAX_RATE;
-
-            document.getElementById('cash-tax-modal-detail').innerHTML =
-                `Cash entered: <strong>₪${cashVal.toFixed(2)}</strong><br>` +
-                `• <strong>Yes (Incl. Tax):</strong> Deducts <strong>₪${withTaxCoverage.toFixed(2)}</strong> from total due.<br>` +
-                `• <strong>No (Excl. Tax):</strong> Excludes <strong>₪${taxExcluded.toFixed(2)}</strong> tax (deducts <strong>₪${withoutTaxCoverage.toFixed(2)}</strong> from total due).`;
-
-            document.getElementById('cash-tax-modal').classList.remove('hidden');
-        }
-
-        function resolveCashTaxChoice(includeTax) {
-            cashIncludesTax = includeTax;
-            document.getElementById('cash-tax-modal').classList.add('hidden');
-            recalculatePayments();
-        }
-
-        function toggleCashTaxMode() {
-            cashIncludesTax = !cashIncludesTax;
             recalculatePayments();
         }
 
@@ -1469,23 +1527,41 @@
             const remaining = finalTotalIls - totalCovered;
 
             const el = document.getElementById('unallocated-balance');
-            el.textContent = `₪${remaining.toFixed(2)}`;
-            el.className = Math.abs(remaining) < 0.05 ? 'font-bold text-emerald-700' : 'font-bold text-red-600';
+            const quickBar = document.getElementById('quick-rest-buttons');
+            const isBalanced = Math.abs(remaining) < 0.05;
+
+            el.textContent = isBalanced && finalTotalIls > 0
+                ? '₪0.00 (Balanced ✓)'
+                : `₪${remaining.toFixed(2)}`;
+            el.className = isBalanced
+                ? 'font-serif text-base font-bold text-emerald-700'
+                : 'font-serif text-base font-bold text-red-600';
+
+            if (quickBar) {
+                quickBar.classList.toggle('hidden', !(finalTotalIls > 0 && remaining > 0.05));
+            }
         }
 
         function fillRemainingTo(field) {
             const finalTotalIls = getFinalTotalIlsNumber();
-            const cashCoverage = field === 'cash' ? 0 : getCashCoverageAgainstTotalDue();
+            const isCashTarget = field === 'cash' || field === 'cash_notax';
+            const cashCoverage = isCashTarget ? 0 : getCashCoverageAgainstTotalDue();
             const check = field === 'check' ? 0 : (parseFloat(document.getElementById('pay-check').value) || 0);
             const bank = field === 'bank' ? 0 : (parseFloat(document.getElementById('pay-bank').value) || 0);
             const account = field === 'account' ? 0 : (parseFloat(document.getElementById('pay-account').value) || 0);
 
             const rem = Math.max(0, finalTotalIls - (cashCoverage + check + bank + account));
-            if (field === 'cash') {
+
+            if (field === 'cash_notax') {
+                cashIncludesTax = false;
+                document.getElementById('pay-cash').value = (rem / (1 + TAX_RATE)).toFixed(2);
+            } else if (field === 'cash') {
                 cashIncludesTax = true;
-                lastPromptedCashValue = Number(rem.toFixed(2));
+                document.getElementById('pay-cash').value = rem.toFixed(2);
+            } else {
+                document.getElementById('pay-' + field).value = rem.toFixed(2);
             }
-            document.getElementById('pay-' + field).value = rem.toFixed(2);
+
             recalculatePayments();
         }
 
