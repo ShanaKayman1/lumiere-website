@@ -252,66 +252,64 @@
         <span id="summary-final-ils">₪0.00</span>
     </div>
 </div>
-                    <!-- Step 3: Split Payment Sources -->
-                    <div class="bg-white p-6 border border-cream shadow-sm space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">3. Split Payment</h3>
-                            <button type="button" onclick="fillRemainingTo('cash')" class="text-[11px] text-champagne-dark underline">Auto-fill Cash</button>
-                        </div>
+                  <!-- Step 3: Split Payment Sources (in NIS ₪) -->
+<div class="bg-white p-6 border border-cream shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+        <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">3. Split Payment (₪ NIS)</h3>
+        <button type="button" onclick="fillRemainingTo('cash')" class="text-[11px] text-champagne-dark underline">Auto-fill Cash (₪)</button>
+    </div>
 
-                        <div class="grid grid-cols-2 gap-3 text-xs">
-                            <!-- Cash field with per-cash Include Taxes? prompt & toggle -->
-                            <div class="bg-ivory/70 p-2.5 border border-cream space-y-1.5">
-                                <div class="flex items-center justify-between gap-1">
-                                    <label class="text-muted font-medium"><i class="fas fa-money-bill-wave mr-1 text-emerald-700"></i> Cash ($)</label>
-                                    <button type="button" id="cash-tax-badge" onclick="toggleCashTaxMode()"
-                                            class="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800 hover:opacity-80"
-                                            title="Click to switch whether Cash includes or excludes 18% tax">
-                                        Incl. Tax: YES
-                                    </button>
-                                </div>
-                                <input type="number" id="pay-cash" step="0.01" min="0" placeholder="0.00"
-                                       onchange="promptCashTaxChoice()" onblur="promptCashTaxChoice()" oninput="recalculatePayments()"
-                                       class="w-full p-2 bg-white border border-cream font-semibold focus:border-champagne focus:outline-none">
-                                <div id="cash-credit-hint" class="text-[10px] text-muted">Covers $0.00 of total due</div>
-                            </div>
-
-                            <div class="p-2.5 border border-transparent space-y-1.5">
-                                <label class="block text-muted font-medium"><i class="fas fa-money-check mr-1 text-blue-700"></i> Check ($)</label>
-                                <input type="number" id="pay-check" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-                            </div>
-
-                            <div class="p-2.5 border border-transparent space-y-1.5">
-                                <label class="block text-muted font-medium"><i class="fas fa-university mr-1 text-indigo-700"></i> Bank Transfer ($)</label>
-                                <input type="number" id="pay-bank" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-                            </div>
-
-                            <div class="p-2.5 border border-transparent space-y-1.5">
-                                <label class="block text-muted font-medium"><i class="fas fa-file-invoice-dollar mr-1 text-amber-700"></i> On Account / Owed ($)</label>
-                                <input type="number" id="pay-account" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-                            </div>
-                        </div>
-
-                        <div>
-                            <input type="text" id="pay-notes" placeholder="Check #, bank reference, or due date notes..."
-                                   class="w-full p-2.5 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
-                        </div>
-
-                        <div class="flex items-center justify-between text-xs pt-2 border-t border-cream">
-                            <span class="text-muted">Remaining to Split:</span>
-                            <span id="unallocated-balance" class="font-bold text-charcoal">$0.00</span>
-                        </div>
-
-                        <button type="button" id="complete-order-btn" onclick="submitOrder()"
-                                class="w-full bg-champagne text-white py-4 text-xs tracking-[0.2em] uppercase font-bold hover:bg-champagne-dark transition shadow-md">
-                            Complete Sale &amp; Open חשבונית מס / Receipt
-                        </button>
-                    </div>
-                </div>
+    <div class="grid grid-cols-2 gap-3 text-xs">
+        <!-- Cash field with per-cash Include Taxes? prompt & toggle -->
+        <div class="bg-ivory/70 p-2.5 border border-cream space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+                <label class="text-muted font-medium"><i class="fas fa-money-bill-wave mr-1 text-emerald-700"></i> Cash (₪)</label>
+                <button type="button" id="cash-tax-badge" onclick="toggleCashTaxMode()"
+                        class="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800 hover:opacity-80"
+                        title="Click to switch whether Cash includes or excludes 18% tax">
+                    Incl. Tax: YES
+                </button>
             </div>
+            <input type="number" id="pay-cash" step="0.01" min="0" placeholder="0.00"
+                   onchange="promptCashTaxChoice()" onblur="promptCashTaxChoice()" oninput="recalculatePayments()"
+                   class="w-full p-2 bg-white border border-cream font-semibold focus:border-champagne focus:outline-none">
+            <div id="cash-credit-hint" class="text-[10px] text-muted">Covers ₪0.00 of total due</div>
+        </div>
+
+        <div class="p-2.5 border border-transparent space-y-1.5">
+            <label class="block text-muted font-medium"><i class="fas fa-money-check mr-1 text-blue-700"></i> Check (₪)</label>
+            <input type="number" id="pay-check" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                   class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+        </div>
+
+        <div class="p-2.5 border border-transparent space-y-1.5">
+            <label class="block text-muted font-medium"><i class="fas fa-university mr-1 text-indigo-700"></i> Bank Transfer (₪)</label>
+            <input type="number" id="pay-bank" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                   class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+        </div>
+
+        <div class="p-2.5 border border-transparent space-y-1.5">
+            <label class="block text-muted font-medium"><i class="fas fa-file-invoice-dollar mr-1 text-amber-700"></i> On Account / Owed (₪)</label>
+            <input type="number" id="pay-account" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                   class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+        </div>
+    </div>
+
+    <div>
+        <input type="text" id="pay-notes" placeholder="Check #, bank reference, or due date notes..."
+               class="w-full p-2.5 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
+    </div>
+
+    <div class="flex items-center justify-between text-xs pt-2 border-t border-cream">
+        <span class="text-muted">Remaining to Split (₪):</span>
+        <span id="unallocated-balance" class="font-bold text-charcoal">₪0.00</span>
+    </div>
+
+    <button type="button" id="complete-order-btn" onclick="submitOrder()"
+            class="w-full bg-champagne text-white py-4 text-xs tracking-[0.2em] uppercase font-bold hover:bg-champagne-dark transition shadow-md">
+        Complete Sale &amp; Open חשבונית מס / Receipt
+    </button>
+</div>
 
             <!-- TAB 2A: MY STOCK (Merchant Assigned Items) -->
             <div id="view-mystock" class="tab-view hidden space-y-6">
@@ -1412,88 +1410,7 @@ function recalculateTotals() {
             recalculatePayments();
         }
 
-        async function submitOrder() {
-            if (cart.length === 0) {
-                showToast('Add at least one item to complete an order.');
-                return;
-            }
-
-            const totals = recalculateTotals();
-            const cashEntered = getCashEnteredAmount();
-            const cashCoverage = getCashCoverageAgainstTotalDue();
-            const check = parseFloat(document.getElementById('pay-check').value) || 0;
-            const bank = parseFloat(document.getElementById('pay-bank').value) || 0;
-            const account = parseFloat(document.getElementById('pay-account').value) || 0;
-
-            const totalCovered = cashCoverage + check + bank + account;
-            let finalCash = cashEntered;
-
-            if (totalCovered === 0 && totals.finalTotal > 0) {
-                finalCash = Number(totals.finalTotal.toFixed(2));
-                cashIncludesTax = true;
-            } else if (Math.abs(totals.finalTotal - totalCovered) > 0.10) {
-                showToast(`Payments ($${totalCovered.toFixed(2)}) must equal Total Due ($${totals.finalTotal.toFixed(2)}).`);
-                return;
-            }
-
-            const custId = document.getElementById('pos-customer-select').value;
-            const custObj = portalData.customers.find(c => c.customerId === custId);
-            if (account > 0 && !custObj) {
-                showToast('Please select or create a Customer when placing an amount On Account.');
-                return;
-            }
-
-            const cashTag = cashIncludesTax ? 'Cash incl. tax' : `Cash excl. tax (gross $${(finalCash * (1 + TAX_RATE)).toFixed(2)})`;
-            const existingNotes = document.getElementById('pay-notes').value.trim();
-          const ilsNote = `Total incl. VAT: ₪${totals.finalTotalIls.toFixed(2)} (@ 3.2)`;
-const combinedNotes = [
-    finalCash > 0 ? cashTag : '',
-    existingNotes,
-    ilsNote
-].filter(Boolean).join(' • ');
-
-            const btn = document.getElementById('complete-order-btn');
-            btn.disabled = true;
-            btn.textContent = 'Recording Order...';
-
-            try {
-                const cartSnapshot = [...cart];
-                const res = await apiPost({
-                    action: 'createOrder',
-                    order: {
-                        customerId: custObj ? custObj.customerId : '',
-                        customerName: custObj ? custObj.fullName : 'Walk-In Client',
-                        items: cartSnapshot,
-                        originalTotal: Number(totals.originalTotal.toFixed(2)),
-                        divisionTier: totals.divisor === 1 ? 'Original' : `÷ ${totals.divisor}`,
-                        subtotal: Number(totals.subtotal.toFixed(2)),
-                        taxEnabled: true,
-                        taxAmount: Number(totals.taxAmount.toFixed(2)),
-                        finalTotal: Number(totals.finalTotal.toFixed(2)),
-                        cashPaid: finalCash,
-                        checkPaid: check,
-                        bankPaid: bank,
-                        accountOwed: account,
-                        paymentNotes: combinedNotes
-                    }
-                });
-
-                portalData = res.data;
-                cart = [];
-                cashIncludesTax = true;
-                lastPromptedCashValue = null;
-                ['pay-cash', 'pay-check', 'pay-bank', 'pay-account', 'pay-notes'].forEach(id => document.getElementById(id).value = '');
-                syncAllViews();
-                openReceiptModal({ ...res.order, items: cartSnapshot });
-                showToast(`Order ${res.order.orderId} saved!`);
-            } catch (err) {
-                showToast('Order Error: ' + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Complete Sale & Open חשבונית מס / Receipt';
-            }
-        }
-
+       
         /* ---------------- SMART RETURNS & RETURN INVOICE ---------------- */
 
         function populateReturnOrderPicker() {
@@ -2547,88 +2464,334 @@ function exportCustomerAnalyticsCsv() {
             document.getElementById('receipt-modal').classList.remove('hidden');
         }
 
-        function renderReceiptBody(order, docKind) {
-            const isReturn = docKind === 'credit_note';
-            const isReceipt = docKind === 'receipt';
+       const ILS_FIXED_RATE = 3.2;
 
-            document.getElementById('receipt-doc-title-he').textContent = isReturn
-                ? 'חשבונית זיכוי'
-                : (isReceipt ? 'קבלה' : 'חשבונית מס');
+function getFinalTotalIlsNumber() {
+    const divisor = getEffectiveDivisor();
+    const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+    const subtotalUsd = originalTotalUsd / divisor;
+    return subtotalUsd * (1 + TAX_RATE) * ILS_FIXED_RATE;
+}
 
-            document.getElementById('receipt-doc-subtitle').textContent = isReturn
-                ? 'Fine Lab-Grown Diamond Jewelry • Return Tax Invoice / Credit Note (חשבונית זיכוי)'
-                : (isReceipt
-                    ? 'Fine Lab-Grown Diamond Jewelry • Official Payment Receipt (קבלה)'
-                    : 'Fine Lab-Grown Diamond Jewelry • Official Tax Invoice (חשבונית מס)');
+/* ---------------- CASH "INCLUDE TAXES?" PROMPT & CALCULATION (IN NIS ₪) ---------------- */
 
-            const sign = isReturn ? -1 : 1;
-            const origVal = Math.abs(Number(order.originalTotal || 0)) * sign;
-            const subVal = Math.abs(Number(order.subtotal || 0)) * sign;
-            const taxVal = Math.abs(Number(order.taxAmount || 0)) * sign;
-const finIlsVal = (Math.abs(Number(order.finalTotal || 0)) * 3.2 * sign)
-    .toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            
-            const lineItems = parseLineItemsForDisplay(order);
-            const itemsHtml = lineItems.length > 0 ? `
-                <div class="border border-cream divide-y divide-cream bg-white">
-                    ${lineItems.map(li => `
-                        <div class="p-3 flex items-start justify-between gap-3">
-                            <div class="space-y-0.5 min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    ${li.serial ? `<span class="bg-charcoal text-ivory text-[10px] font-mono px-2 py-0.5">#${li.serial}</span>` : ''}
-                                    <span class="font-semibold text-charcoal">${li.name}</span>
-                                </div>
-                                ${li.desc ? `<div class="text-[11px] text-muted">${li.desc}</div>` : ''}
-                                ${li.specs ? `<div class="text-[10px] text-champagne-dark font-medium">${li.specs}</div>` : ''}
+function getCashEnteredAmount() {
+    return parseFloat(document.getElementById('pay-cash').value) || 0;
+}
+
+function getCashCoverageAgainstTotalDue() {
+    const cashInput = getCashEnteredAmount();
+    if (cashInput <= 0) return 0;
+    return cashIncludesTax ? cashInput : cashInput * (1 + TAX_RATE);
+}
+
+function updateCashBadgeUi() {
+    const badge = document.getElementById('cash-tax-badge');
+    const hint = document.getElementById('cash-credit-hint');
+    const cashInput = getCashEnteredAmount();
+    const coverage = getCashCoverageAgainstTotalDue();
+
+    if (cashIncludesTax) {
+        badge.textContent = 'Incl. Tax: YES';
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800 hover:opacity-80';
+    } else {
+        const taxPart = cashInput * TAX_RATE;
+        badge.textContent = `Incl. Tax: NO (-₪${taxPart.toFixed(2)} tax)`;
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded font-semibold bg-amber-100 text-amber-900 hover:opacity-80';
+    }
+
+    hint.textContent = cashIncludesTax
+        ? `Covers ₪${coverage.toFixed(2)} of total due`
+        : `Excl. ₪${(cashInput * TAX_RATE).toFixed(2)} tax → covers ₪${coverage.toFixed(2)} of total due`;
+}
+
+function promptCashTaxChoice() {
+    const cashVal = getCashEnteredAmount();
+    if (cashVal <= 0) {
+        lastPromptedCashValue = null;
+        recalculatePayments();
+        return;
+    }
+    if (lastPromptedCashValue === cashVal) {
+        recalculatePayments();
+        return;
+    }
+    lastPromptedCashValue = cashVal;
+
+    const withTaxCoverage = cashVal;
+    const withoutTaxCoverage = cashVal * (1 + TAX_RATE);
+    const taxExcluded = cashVal * TAX_RATE;
+
+    document.getElementById('cash-tax-modal-detail').innerHTML =
+        `Cash entered: <strong>₪${cashVal.toFixed(2)}</strong><br>` +
+        `• <strong>Yes (Incl. Tax):</strong> Deducts <strong>₪${withTaxCoverage.toFixed(2)}</strong> from total due.<br>` +
+        `• <strong>No (Excl. Tax):</strong> Excludes <strong>₪${taxExcluded.toFixed(2)}</strong> tax (deducts <strong>₪${withoutTaxCoverage.toFixed(2)}</strong> from total due).`;
+
+    document.getElementById('cash-tax-modal').classList.remove('hidden');
+}
+
+function resolveCashTaxChoice(includeTax) {
+    cashIncludesTax = includeTax;
+    document.getElementById('cash-tax-modal').classList.add('hidden');
+    recalculatePayments();
+}
+
+function toggleCashTaxMode() {
+    cashIncludesTax = !cashIncludesTax;
+    recalculatePayments();
+}
+
+function recalculatePayments() {
+    updateCashBadgeUi();
+    const finalTotalIls = getFinalTotalIlsNumber();
+    const cashCoverage = getCashCoverageAgainstTotalDue();
+    const check = parseFloat(document.getElementById('pay-check').value) || 0;
+    const bank = parseFloat(document.getElementById('pay-bank').value) || 0;
+    const account = parseFloat(document.getElementById('pay-account').value) || 0;
+
+    const totalCovered = cashCoverage + check + bank + account;
+    const remaining = finalTotalIls - totalCovered;
+
+    const el = document.getElementById('unallocated-balance');
+    el.textContent = `₪${remaining.toFixed(2)}`;
+    el.className = Math.abs(remaining) < 0.05 ? 'font-bold text-emerald-700' : 'font-bold text-red-600';
+}
+
+function fillRemainingTo(field) {
+    const finalTotalIls = getFinalTotalIlsNumber();
+    const cashCoverage = field === 'cash' ? 0 : getCashCoverageAgainstTotalDue();
+    const check = field === 'check' ? 0 : (parseFloat(document.getElementById('pay-check').value) || 0);
+    const bank = field === 'bank' ? 0 : (parseFloat(document.getElementById('pay-bank').value) || 0);
+    const account = field === 'account' ? 0 : (parseFloat(document.getElementById('pay-account').value) || 0);
+
+    const rem = Math.max(0, finalTotalIls - (cashCoverage + check + bank + account));
+    if (field === 'cash') {
+        cashIncludesTax = true;
+        lastPromptedCashValue = Number(rem.toFixed(2));
+    }
+    document.getElementById('pay-' + field).value = rem.toFixed(2);
+    recalculatePayments();
+}
+
+async function submitOrder() {
+    if (cart.length === 0) {
+        showToast('Add at least one item to complete an order.');
+        return;
+    }
+
+    const totals = recalculateTotals();
+    const cashEnteredIls = getCashEnteredAmount();
+    const cashCoverageIls = getCashCoverageAgainstTotalDue();
+    const checkIls = parseFloat(document.getElementById('pay-check').value) || 0;
+    const bankIls = parseFloat(document.getElementById('pay-bank').value) || 0;
+    const accountIls = parseFloat(document.getElementById('pay-account').value) || 0;
+
+    const totalCoveredIls = cashCoverageIls + checkIls + bankIls + accountIls;
+    let finalCashIls = cashEnteredIls;
+
+    if (totalCoveredIls === 0 && totals.finalTotalIls > 0) {
+        finalCashIls = Number(totals.finalTotalIls.toFixed(2));
+        cashIncludesTax = true;
+    } else if (Math.abs(totals.finalTotalIls - totalCoveredIls) > 0.25) {
+        showToast(`Payments (₪${totalCoveredIls.toFixed(2)}) must equal Total Due (₪${totals.finalTotalIls.toFixed(2)}).`);
+        return;
+    }
+
+    const custId = document.getElementById('pos-customer-select').value;
+    const custObj = portalData.customers.find(c => c.customerId === custId);
+    if (accountIls > 0 && !custObj) {
+        showToast('Please select or create a Customer when placing an amount On Account.');
+        return;
+    }
+
+    // Store USD equivalents in the Orders ledger columns while preserving exact NIS amounts in notes
+    const cashUsd = Number((finalCashIls / ILS_FIXED_RATE).toFixed(2));
+    const checkUsd = Number((checkIls / ILS_FIXED_RATE).toFixed(2));
+    const bankUsd = Number((bankIls / ILS_FIXED_RATE).toFixed(2));
+    const accountUsd = Number((accountIls / ILS_FIXED_RATE).toFixed(2));
+
+    const cashTag = cashIncludesTax
+        ? `Cash incl. tax: ₪${finalCashIls.toFixed(2)}`
+        : `Cash excl. tax: ₪${finalCashIls.toFixed(2)} (gross ₪${(finalCashIls * (1 + TAX_RATE)).toFixed(2)})`;
+    const existingNotes = document.getElementById('pay-notes').value.trim();
+    const nisSummaryTag = `NIS_SPLIT|cash=${finalCashIls.toFixed(2)}|check=${checkIls.toFixed(2)}|bank=${bankIls.toFixed(2)}|acct=${accountIls.toFixed(2)}|total=${totals.finalTotalIls.toFixed(2)}`;
+    const combinedNotes = [
+        finalCashIls > 0 ? cashTag : '',
+        existingNotes,
+        nisSummaryTag
+    ].filter(Boolean).join(' • ');
+
+    const btn = document.getElementById('complete-order-btn');
+    btn.disabled = true;
+    btn.textContent = 'Recording Order...';
+
+    try {
+        const cartSnapshot = [...cart];
+        const res = await apiPost({
+            action: 'createOrder',
+            order: {
+                customerId: custObj ? custObj.customerId : '',
+                customerName: custObj ? custObj.fullName : 'Walk-In Client',
+                items: cartSnapshot,
+                originalTotal: Number(totals.originalTotal.toFixed(2)),
+                divisionTier: totals.divisor === 1 ? 'Original' : `÷ ${totals.divisor}`,
+                subtotal: Number(totals.subtotal.toFixed(2)),
+                taxEnabled: true,
+                taxAmount: Number(totals.taxAmount.toFixed(2)),
+                finalTotal: Number(totals.finalTotal.toFixed(2)),
+                cashPaid: cashUsd,
+                checkPaid: checkUsd,
+                bankPaid: bankUsd,
+                accountOwed: accountUsd,
+                paymentNotes: combinedNotes
+            }
+        });
+
+        portalData = res.data;
+        cart = [];
+        cashIncludesTax = true;
+        lastPromptedCashValue = null;
+        ['pay-cash', 'pay-check', 'pay-bank', 'pay-account', 'pay-notes'].forEach(id => document.getElementById(id).value = '');
+        syncAllViews();
+        openReceiptModal({
+            ...res.order,
+            items: cartSnapshot,
+            nisPayments: {
+                cash: finalCashIls,
+                check: checkIls,
+                bank: bankIls,
+                account: accountIls,
+                total: totals.finalTotalIls
+            }
+        });
+        showToast(`Order ${res.order.orderId} saved!`);
+    } catch (err) {
+        showToast('Order Error: ' + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Complete Sale & Open חשבונית מס / Receipt';
+    }
+}
+
+function extractOrderNisBreakdown(order) {
+    const sign = (Number(order.finalTotal || 0) < 0 || String(order.orderId || '').startsWith('RET-') || Boolean(order.isReturn)) ? -1 : 1;
+    if (order.nisPayments) {
+        return {
+            cash: Math.abs(Number(order.nisPayments.cash || 0)) * sign,
+            check: Math.abs(Number(order.nisPayments.check || 0)) * sign,
+            bank: Math.abs(Number(order.nisPayments.bank || 0)) * sign,
+            account: Math.abs(Number(order.nisPayments.account || 0)) * sign,
+            total: Math.abs(Number(order.nisPayments.total || 0)) * sign
+        };
+    }
+    const notesStr = String(order.paymentNotes || '');
+    const m = notesStr.match(/NIS_SPLIT\|cash=([\d.-]+)\|check=([\d.-]+)\|bank=([\d.-]+)\|acct=([\d.-]+)\|total=([\d.-]+)/);
+    if (m) {
+        return {
+            cash: parseFloat(m[1]) * sign,
+            check: parseFloat(m[2]) * sign,
+            bank: parseFloat(m[3]) * sign,
+            account: parseFloat(m[4]) * sign,
+            total: parseFloat(m[5]) * sign
+        };
+    }
+    return {
+        cash: Number(order.cashPaid || 0) * ILS_FIXED_RATE,
+        check: Number(order.checkPaid || 0) * ILS_FIXED_RATE,
+        bank: Number(order.bankPaid || 0) * ILS_FIXED_RATE,
+        account: Number(order.accountOwed || 0) * ILS_FIXED_RATE,
+        total: Number(order.finalTotal || 0) * ILS_FIXED_RATE
+    };
+}
+
+function getCleanCustomerNotes(notes) {
+    return String(notes || '')
+        .split('•')
+        .map(s => s.trim())
+        .filter(s => s && !s.startsWith('NIS_SPLIT|'))
+        .join(' • ');
+}
+
+function renderReceiptBody(order, docKind) {
+    const isReturn = docKind === 'credit_note';
+    const isReceipt = docKind === 'receipt';
+
+    document.getElementById('receipt-doc-title-he').textContent = isReturn
+        ? 'חשבונית זיכוי'
+        : (isReceipt ? 'קבלה' : 'חשבונית מס');
+
+    document.getElementById('receipt-doc-subtitle').textContent = isReturn
+        ? 'Fine Lab-Grown Diamond Jewelry • Return Tax Invoice / Credit Note (חשבונית זיכוי)'
+        : (isReceipt
+            ? 'Fine Lab-Grown Diamond Jewelry • Official Payment Receipt (קבלה)'
+            : 'Fine Lab-Grown Diamond Jewelry • Official Tax Invoice (חשבונית מס)');
+
+    const sign = isReturn ? -1 : 1;
+    const subIlsVal = (Math.abs(Number(order.subtotal || 0)) * ILS_FIXED_RATE * sign);
+    const taxIlsVal = (Math.abs(Number(order.taxAmount || 0)) * ILS_FIXED_RATE * sign);
+    const nisSplit = extractOrderNisBreakdown(order);
+    const finIlsVal = nisSplit.total ? (Math.abs(nisSplit.total) * sign) : (Math.abs(Number(order.finalTotal || 0)) * ILS_FIXED_RATE * sign);
+
+    const lineItems = parseLineItemsForDisplay(order);
+    const itemsHtml = lineItems.length > 0 ? `
+        <div class="border border-cream divide-y divide-cream bg-white">
+            ${lineItems.map(li => {
+                const itemIls = li.amount !== null ? (Math.abs(li.amount) * ILS_FIXED_RATE * sign) : null;
+                return `
+                    <div class="p-3 flex items-start justify-between gap-3">
+                        <div class="space-y-0.5 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                ${li.serial ? `<span class="bg-charcoal text-ivory text-[10px] font-mono px-2 py-0.5">#${li.serial}</span>` : ''}
+                                <span class="font-semibold text-charcoal">${li.name}</span>
                             </div>
-                            ${li.amount !== null ? `
-                                <div class="font-serif font-bold text-charcoal whitespace-nowrap">
-                                    ${isReturn ? '-' : ''}$${Math.abs(li.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                </div>
-                            ` : ''}
+                            ${li.desc ? `<div class="text-[11px] text-muted">${li.desc}</div>` : ''}
+                            ${li.specs ? `<div class="text-[10px] text-champagne-dark font-medium">${li.specs}</div>` : ''}
                         </div>
-                    `).join('')}
-                </div>
-            ` : `<div class="p-3 border border-cream bg-white font-medium">${order.itemsSummary || '-'}</div>`;
+                        ${itemIls !== null ? `
+                            <div class="font-serif font-bold text-charcoal whitespace-nowrap">
+                                ₪${itemIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    ` : `<div class="p-3 border border-cream bg-white font-medium">${order.itemsSummary || '-'}</div>`;
 
-            const container = document.getElementById('receipt-content');
-            container.innerHTML = `
-                <div class="grid grid-cols-2 gap-2 bg-ivory p-3 border border-cream">
-                    <div><span class="text-muted">Document #:</span> <strong>${order.orderId}</strong></div>
-                    <div><span class="text-muted">Date:</span> <strong>${order.date}</strong></div>
-                    <div><span class="text-muted">Customer / לקוח:</span> <strong>${order.customerName}</strong></div>
-                    <div><span class="text-muted">Representative:</span> <strong>${order.merchantName}</strong></div>
-                </div>
-                <div>
-                    <div class="text-[11px] uppercase tracking-wider text-muted mb-1.5">
-                        ${isReturn ? 'Returned Items (פריטים שהוחזרו)' : 'Items Purchased (פריטים שנרכשו)'}
-                    </div>
-                    ${itemsHtml}
-                </div>
-                <div class="space-y-1.5 border-t border-cream pt-3">
-                    <div class="flex justify-between"><span class="text-muted">Original Catalog Value:</span><span>$${origVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-                    <div class="flex justify-between"><span class="text-muted">Pricing Tier:</span><span>${order.divisionTier}</span></div>
-                    <div class="flex justify-between"><span class="text-muted">Subtotal before VAT (לפני מע"מ):</span><span>$${subVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-                    <div class="flex justify-between"><span class="text-muted">VAT 18% (מע"מ 18%):</span><span>$${taxVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-                    <div class="flex justify-between text-base font-serif font-bold pt-2 border-t border-cream ${isReturn ? 'text-red-700' : ''}">
-                        <span>${isReturn ? 'Total Credit (סה"כ זיכוי):' : 'Total incl. VAT (סה"כ כולל מע"מ):'}</span>
-                        <div class="flex justify-between text-xs font-semibold text-champagne-dark">
-    <span>Total incl. VAT in NIS (₪ @ 3.2):</span>
-    <span>₪${finIlsVal}</span>
-</div>
-                        <span>$${finVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                    </div>
-                </div>
-                <div class="bg-ivory p-3 border border-cream space-y-1">
-                    <div class="text-[10px] uppercase tracking-wider text-muted">${isReturn ? 'Refund / Credit Breakdown' : 'Payment Breakdown (פירוט תשלומים)'}</div>
-                    ${order.cashPaid !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Cash Refund:' : 'Cash Paid (מזומן):'}</span><span>$${Number(order.cashPaid).toLocaleString()}</span></div>` : ''}
-                    ${order.checkPaid !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Check Refund:' : 'Check Paid (צ׳ק):'}</span><span>$${Number(order.checkPaid).toLocaleString()}</span></div>` : ''}
-                    ${order.bankPaid !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Bank Refund:' : 'Bank Transfer (העברה בנקאית):'}</span><span>$${Number(order.bankPaid).toLocaleString()}</span></div>` : ''}
-                    ${order.accountOwed !== 0 ? `<div class="flex justify-between text-amber-800 font-semibold"><span>${isReturn ? 'Credit On Account:' : 'Balance Placed On Account (חוב / חשבון):'}</span><span>$${Number(order.accountOwed).toLocaleString()}</span></div>` : ''}
-                    ${order.paymentNotes ? `<div class="text-muted pt-1">Notes: ${order.paymentNotes}</div>` : ''}
-                </div>
-            `;
-        }
+    const cleanNotes = getCleanCustomerNotes(order.paymentNotes);
+
+    const container = document.getElementById('receipt-content');
+    container.innerHTML = `
+        <div class="grid grid-cols-2 gap-2 bg-ivory p-3 border border-cream">
+            <div><span class="text-muted">Document #:</span> <strong>${order.orderId}</strong></div>
+            <div><span class="text-muted">Date:</span> <strong>${order.date}</strong></div>
+            <div><span class="text-muted">Customer / לקוח:</span> <strong>${order.customerName}</strong></div>
+            <div><span class="text-muted">Representative:</span> <strong>${order.merchantName}</strong></div>
+        </div>
+        <div>
+            <div class="text-[11px] uppercase tracking-wider text-muted mb-1.5">
+                ${isReturn ? 'Returned Items (פריטים שהוחזרו)' : 'Items Purchased (פריטים שנרכשו)'}
+            </div>
+            ${itemsHtml}
+        </div>
+        <div class="space-y-1.5 border-t border-cream pt-3">
+            <div class="flex justify-between"><span class="text-muted">Subtotal before VAT (לפני מע"מ):</span><span>₪${subIlsVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+            <div class="flex justify-between"><span class="text-muted">VAT 18% (מע"מ 18%):</span><span>₪${taxIlsVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+            <div class="flex justify-between text-base font-serif font-bold pt-2 border-t border-cream ${isReturn ? 'text-red-700' : ''}">
+                <span>${isReturn ? 'Total Credit (סה"כ זיכוי):' : 'Total incl. VAT (סה"כ כולל מע"מ):'}</span>
+                <span>₪${finIlsVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </div>
+        </div>
+        <div class="bg-ivory p-3 border border-cream space-y-1">
+            <div class="text-[10px] uppercase tracking-wider text-muted">${isReturn ? 'Refund / Credit Breakdown' : 'Payment Breakdown (פירוט תשלומים)'}</div>
+            ${nisSplit.cash !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Cash Refund:' : 'Cash Paid (מזומן):'}</span><span>₪${nisSplit.cash.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
+            ${nisSplit.check !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Check Refund:' : 'Check Paid (צ׳ק):'}</span><span>₪${nisSplit.check.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
+            ${nisSplit.bank !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Bank Refund:' : 'Bank Transfer (העברה בנקאית):'}</span><span>₪${nisSplit.bank.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
+            ${nisSplit.account !== 0 ? `<div class="flex justify-between text-amber-800 font-semibold"><span>${isReturn ? 'Credit On Account:' : 'Balance Placed On Account (חוב / חשבון):'}</span><span>₪${nisSplit.account.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
+            ${cleanNotes ? `<div class="text-muted pt-1">Notes: ${cleanNotes}</div>` : ''}
+        </div>
+    `;
+}
 
         function printActiveDocument() {
             if (!activeReceiptOrder) return;
