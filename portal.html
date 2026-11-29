@@ -2015,13 +2015,71 @@ async function submitReturnOrder() {
 
         /* ---------------- ADMIN ONLY: STOCK ASSIGNMENT & REPORTS ---------------- */
 
-        function populateMerchantAssignDropdown() {
-            const sel = document.getElementById('assign-merchant-select');
-            if (!sel) return;
-            sel.innerHTML = `<option value="">Return to Main Vault (Clear Assignment)</option>` +
-                (portalData.merchants || []).map(m => `<option value="${m.name}">${m.name} (${m.role})</option>`).join('');
-        }
+   
+function getResolvedMerchantsList() {
+    const map = {};
+    (portalData.merchants || []).forEach(m => {
+        const name = String(m.name || m.merchantName || '').trim();
+        if (!name) return;
+        map[name.toLowerCase()] = { name: name, role: m.role || 'Merchant' };
+    });
 
+    // Fallback: also detect any merchant names already present in Inventory "Assigned: ..."
+    (portalData.inventory || []).forEach(item => {
+        const assigned = String(item.assignedTo || '').trim();
+        if (assigned && !map[assigned.toLowerCase()]) {
+            map[assigned.toLowerCase()] = { name: assigned, role: 'Merchant' };
+        }
+    });
+
+    return Object.values(map);
+}
+
+function populateMerchantAssignDropdown() {
+    const sel = document.getElementById('assign-merchant-select');
+    if (!sel) return;
+    const merchants = getResolvedMerchantsList();
+    sel.innerHTML = `<option value="">Return to Main Vault (Clear Assignment)</option>` +
+        merchants.map(m => `<option value="${m.name}">${m.name} (${m.role})</option>`).join('');
+}
+
+function renderAllocationsSummary() {
+    const container = document.getElementById('merchant-allocations-summary');
+    if (!container || !currentUser || currentUser.role !== 'Admin') return;
+
+    const active = (portalData.inventory || []).filter(i => String(i.status || '').toLowerCase() !== 'sold');
+    const vaultItems = active.filter(i => !String(i.assignedTo || '').trim());
+    const merchants = getResolvedMerchantsList();
+
+    let cards = `
+        <div class="p-4 bg-ivory border border-cream">
+            <span class="text-[10px] uppercase tracking-widest text-muted">Unassigned</span>
+            <h4 class="font-serif text-lg font-bold">Main Vault</h4>
+            <p class="text-xs text-charcoal mt-1">${vaultItems.length} pieces • $${vaultItems.reduce((s, i) => s + (Number(i.price) || 0), 0).toLocaleString()}</p>
+        </div>
+    `;
+
+    merchants.forEach(m => {
+        const mItems = active.filter(i => String(i.assignedTo || '').trim().toLowerCase() === m.name.toLowerCase());
+        cards += `
+            <div class="p-4 bg-ivory border border-cream">
+                <span class="text-[10px] uppercase tracking-widest text-champagne-dark">${m.role}</span>
+                <h4 class="font-serif text-lg font-bold">${m.name}</h4>
+                <p class="text-xs text-charcoal mt-1">${mItems.length} pieces • $${mItems.reduce((s, i) => s + (Number(i.price) || 0), 0).toLocaleString()}</p>
+            </div>
+        `;
+    });
+
+    if (merchants.length === 0) {
+        cards += `
+            <div class="p-4 bg-amber-50 border border-amber-200 text-xs text-amber-900 sm:col-span-2">
+                No merchants found in <code>portalData.merchants</code>. Check your Apps Script <strong>Merchants / Users</strong> sheet tab name and make sure <code>merchants</code> is returned in the login/refresh payload.
+            </div>
+        `;
+    }
+
+    container.innerHTML = cards;
+}
         async function submitStockAssignment() {
             if (!currentUser || currentUser.role !== 'Admin') return;
             const merchantName = document.getElementById('assign-merchant-select').value;
@@ -2055,35 +2113,7 @@ async function submitReturnOrder() {
             }
         }
 
-        function renderAllocationsSummary() {
-            const container = document.getElementById('merchant-allocations-summary');
-            if (!container || !currentUser || currentUser.role !== 'Admin') return;
-
-            const active = (portalData.inventory || []).filter(i => (i.status || '').toLowerCase() !== 'sold');
-            const vaultItems = active.filter(i => !i.assignedTo);
-
-            let cards = `
-                <div class="p-4 bg-ivory border border-cream">
-                    <span class="text-[10px] uppercase tracking-widest text-muted">Unassigned</span>
-                    <h4 class="font-serif text-lg font-bold">Main Vault</h4>
-                    <p class="text-xs text-charcoal mt-1">${vaultItems.length} pieces • $${vaultItems.reduce((s, i) => s + i.price, 0).toLocaleString()}</p>
-                </div>
-            `;
-
-            (portalData.merchants || []).forEach(m => {
-                const mItems = active.filter(i => i.assignedTo.toLowerCase() === m.name.toLowerCase());
-                cards += `
-                    <div class="p-4 bg-ivory border border-cream">
-                        <span class="text-[10px] uppercase tracking-widest text-champagne-dark">${m.role}</span>
-                        <h4 class="font-serif text-lg font-bold">${m.name}</h4>
-                        <p class="text-xs text-charcoal mt-1">${mItems.length} pieces • $${mItems.reduce((s, i) => s + i.price, 0).toLocaleString()}</p>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = cards;
-        }
-
+       
         function renderAnalyticsView() {
             if (!currentUser || currentUser.role !== 'Admin') return;
 
