@@ -36,17 +36,43 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @media print {
-            body * { visibility: hidden; }
-            #print-document-sheet, #print-document-sheet * { visibility: visible; }
-            #print-document-sheet {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
+            body > :not(#receipt-modal),
+            #receipt-modal > div > :not(#print-document-sheet) {
+                display: none !important;
+            }
+            html, body {
+                height: auto !important;
+                overflow: visible !important;
                 background: #ffffff !important;
-                padding: 24px !important;
+            }
+            #receipt-modal {
+                position: static !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            #receipt-modal > div {
+                max-width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            #print-document-sheet {
+                position: static !important;
+                width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                padding: 16px !important;
                 margin: 0 !important;
                 box-shadow: none !important;
+                page-break-inside: avoid;
+            }
+            #print-document-sheet .print-line-item {
+                break-inside: avoid;
+                page-break-inside: avoid;
             }
             .no-print { display: none !important; }
         }
@@ -229,91 +255,91 @@
                             </div>
                         </div>
 
-                      <!-- Totals Breakdown (Always includes 18% VAT + fixed 3.2 USD->ILS conversion) -->
-<div class="bg-ivory p-4 border border-cream space-y-2 text-xs">
-    <div class="flex justify-between text-muted">
-        <span>Original Catalog Total:</span>
-        <span id="summary-original">$0.00</span>
-    </div>
-    <div class="flex justify-between font-medium text-charcoal">
-        <span>Subtotal (<span id="summary-tier-label">Original</span>):</span>
-        <span id="summary-subtotal">$0.00</span>
-    </div>
-    <div class="flex justify-between text-muted">
-        <span>VAT Tax (18%):</span>
-        <span id="summary-tax">$0.00</span>
-    </div>
-    <div class="flex justify-between text-base font-serif font-bold text-charcoal pt-2 border-t border-cream">
-        <span>Total Due (incl. 18% VAT):</span>
-        <span id="summary-final">$0.00</span>
-    </div>
-    <div class="flex justify-between text-sm font-bold text-champagne-dark pt-1.5 border-t border-cream/70">
-        <span>Total incl. VAT in NIS (× 3.2):</span>
-        <span id="summary-final-ils">₪0.00</span>
-    </div>
-</div>
-                                            </div>
-
-                  <!-- Step 3: Split Payment Sources (in NIS ₪) -->
-<div class="bg-white p-6 border border-cream shadow-sm space-y-4">
-    <div class="flex items-center justify-between">
-        <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">3. Split Payment (₪ NIS)</h3>
-        <button type="button" onclick="fillRemainingTo('cash')" class="text-[11px] text-champagne-dark underline">Auto-fill Cash (₪)</button>
-    </div>
-
-    <div class="grid grid-cols-2 gap-3 text-xs">
-        <!-- Cash field with per-cash Include Taxes? prompt & toggle -->
-        <div class="bg-ivory/70 p-2.5 border border-cream space-y-1.5">
-            <div class="flex items-center justify-between gap-1">
-                <label class="text-muted font-medium"><i class="fas fa-money-bill-wave mr-1 text-emerald-700"></i> Cash (₪)</label>
-                <button type="button" id="cash-tax-badge" onclick="toggleCashTaxMode()"
-                        class="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800 hover:opacity-80"
-                        title="Click to switch whether Cash includes or excludes 18% tax">
-                    Incl. Tax: YES
-                </button>
-            </div>
-            <input type="number" id="pay-cash" step="0.01" min="0" placeholder="0.00"
-                   onchange="promptCashTaxChoice()" onblur="promptCashTaxChoice()" oninput="recalculatePayments()"
-                   class="w-full p-2 bg-white border border-cream font-semibold focus:border-champagne focus:outline-none">
-            <div id="cash-credit-hint" class="text-[10px] text-muted">Covers ₪0.00 of total due</div>
-        </div>
-
-        <div class="p-2.5 border border-transparent space-y-1.5">
-            <label class="block text-muted font-medium"><i class="fas fa-money-check mr-1 text-blue-700"></i> Check (₪)</label>
-            <input type="number" id="pay-check" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                   class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-        </div>
-
-        <div class="p-2.5 border border-transparent space-y-1.5">
-            <label class="block text-muted font-medium"><i class="fas fa-university mr-1 text-indigo-700"></i> Bank Transfer (₪)</label>
-            <input type="number" id="pay-bank" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                   class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-        </div>
-
-        <div class="p-2.5 border border-transparent space-y-1.5">
-            <label class="block text-muted font-medium"><i class="fas fa-file-invoice-dollar mr-1 text-amber-700"></i> On Account / Owed (₪)</label>
-            <input type="number" id="pay-account" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                   class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-        </div>
-    </div>
-
-    <div>
-        <input type="text" id="pay-notes" placeholder="Check #, bank reference, or due date notes..."
-               class="w-full p-2.5 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
-    </div>
-
-    <div class="flex items-center justify-between text-xs pt-2 border-t border-cream">
-        <span class="text-muted">Remaining to Split (₪):</span>
-        <span id="unallocated-balance" class="font-bold text-charcoal">₪0.00</span>
-    </div>
-
-    <button type="button" id="complete-order-btn" onclick="submitOrder()"
-            class="w-full bg-champagne text-white py-4 text-xs tracking-[0.2em] uppercase font-bold hover:bg-champagne-dark transition shadow-md">
-        Complete Sale &amp; Open חשבונית מס / Receipt
-    </button>
-</div>
+                        <!-- Totals Breakdown (Always includes 18% VAT + fixed 3.2 USD->ILS conversion) -->
+                        <div class="bg-ivory p-4 border border-cream space-y-2 text-xs">
+                            <div class="flex justify-between text-muted">
+                                <span>Original Catalog Total:</span>
+                                <span id="summary-original">$0.00</span>
+                            </div>
+                            <div class="flex justify-between font-medium text-charcoal">
+                                <span>Subtotal (<span id="summary-tier-label">Original</span>):</span>
+                                <span id="summary-subtotal">$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-muted">
+                                <span>VAT Tax (18%):</span>
+                                <span id="summary-tax">$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-base font-serif font-bold text-charcoal pt-2 border-t border-cream">
+                                <span>Total Due (incl. 18% VAT):</span>
+                                <span id="summary-final">$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-bold text-champagne-dark pt-1.5 border-t border-cream/70">
+                                <span>Total incl. VAT in NIS (× 3.2):</span>
+                                <span id="summary-final-ils">₪0.00</span>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- Step 3: Split Payment Sources (in NIS ₪) -->
+                    <div class="bg-white p-6 border border-cream shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">3. Split Payment (₪ NIS)</h3>
+                            <button type="button" onclick="fillRemainingTo('cash')" class="text-[11px] text-champagne-dark underline">Auto-fill Cash (₪)</button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <!-- Cash field with per-cash Include Taxes? prompt & toggle -->
+                            <div class="bg-ivory/70 p-2.5 border border-cream space-y-1.5">
+                                <div class="flex items-center justify-between gap-1">
+                                    <label class="text-muted font-medium"><i class="fas fa-money-bill-wave mr-1 text-emerald-700"></i> Cash (₪)</label>
+                                    <button type="button" id="cash-tax-badge" onclick="toggleCashTaxMode()"
+                                            class="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800 hover:opacity-80"
+                                            title="Click to switch whether Cash includes or excludes 18% tax">
+                                        Incl. Tax: YES
+                                    </button>
+                                </div>
+                                <input type="number" id="pay-cash" step="0.01" min="0" placeholder="0.00"
+                                       onchange="promptCashTaxChoice()" onblur="promptCashTaxChoice()" oninput="recalculatePayments()"
+                                       class="w-full p-2 bg-white border border-cream font-semibold focus:border-champagne focus:outline-none">
+                                <div id="cash-credit-hint" class="text-[10px] text-muted">Covers ₪0.00 of total due</div>
+                            </div>
+
+                            <div class="p-2.5 border border-transparent space-y-1.5">
+                                <label class="block text-muted font-medium"><i class="fas fa-money-check mr-1 text-blue-700"></i> Check (₪)</label>
+                                <input type="number" id="pay-check" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+                            </div>
+
+                            <div class="p-2.5 border border-transparent space-y-1.5">
+                                <label class="block text-muted font-medium"><i class="fas fa-university mr-1 text-indigo-700"></i> Bank Transfer (₪)</label>
+                                <input type="number" id="pay-bank" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+                            </div>
+
+                            <div class="p-2.5 border border-transparent space-y-1.5">
+                                <label class="block text-muted font-medium"><i class="fas fa-file-invoice-dollar mr-1 text-amber-700"></i> On Account / Owed (₪)</label>
+                                <input type="number" id="pay-account" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <input type="text" id="pay-notes" placeholder="Check #, bank reference, or due date notes..."
+                                   class="w-full p-2.5 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs pt-2 border-t border-cream">
+                            <span class="text-muted">Remaining to Split (₪):</span>
+                            <span id="unallocated-balance" class="font-bold text-charcoal">₪0.00</span>
+                        </div>
+
+                        <button type="button" id="complete-order-btn" onclick="submitOrder()"
+                                class="w-full bg-champagne text-white py-4 text-xs tracking-[0.2em] uppercase font-bold hover:bg-champagne-dark transition shadow-md">
+                            Complete Sale &amp; Open תעודת משלוח
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <!-- TAB 2A: MY STOCK (Merchant Assigned Items) -->
             <div id="view-mystock" class="tab-view hidden space-y-6">
@@ -402,7 +428,7 @@
                                 <th class="p-4">Tier / Tax</th>
                                 <th class="p-4">Final Total</th>
                                 <th class="p-4">Payment Split</th>
-                                <th class="p-4 text-right">חשבונית מס / Receipt</th>
+                                <th class="p-4 text-right">תעודת משלוח / View</th>
                             </tr>
                         </thead>
                         <tbody id="orders-table-body" class="divide-y divide-cream"></tbody>
@@ -656,72 +682,74 @@
                         </table>
                     </div>
                 </div>
-<!-- Analytics by Customer (Admin Only) -->
-<div class="bg-white border border-cream shadow-sm">
-    <div class="p-5 border-b border-cream flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-            <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Client Ledger &amp; History</span>
-            <h3 class="font-serif text-xl">Analytics by Customer (Owes, Paid, Items &amp; History)</h3>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <select id="customer-analytics-filter" onchange="renderCustomerAnalyticsTable()" class="px-3 py-2 bg-ivory border border-cream text-xs">
-                <option value="all">All Customers</option>
-                <option value="owes">Owes Balance Only (&gt; $0)</option>
-                <option value="settled">Settled / Zero Balance</option>
-            </select>
-            <input type="text" id="customer-analytics-search" oninput="renderCustomerAnalyticsTable()" placeholder="Search customer, serial #, item..."
-                   class="px-3 py-2 bg-ivory border border-cream text-xs w-56 focus:outline-none focus:border-champagne">
-            <button onclick="exportCustomerAnalyticsCsv()" class="bg-charcoal text-ivory px-4 py-2 text-[11px] uppercase tracking-wider hover:bg-champagne transition">
-                <i class="fas fa-download mr-1.5"></i> Export CSV
-            </button>
-        </div>
-    </div>
 
-    <div class="overflow-x-auto max-h-[520px] overflow-y-auto">
-        <table class="w-full text-left text-xs">
-            <thead class="bg-cream/70 uppercase tracking-wider text-muted border-b border-cream sticky top-0">
-                <tr>
-                    <th class="p-4">Customer</th>
-                    <th class="p-4">Owes (Balance)</th>
-                    <th class="p-4">Paid (Cash / Check / Bank)</th>
-                    <th class="p-4">Total Billed</th>
-                    <th class="p-4">Items (Serials &amp; Models)</th>
-                    <th class="p-4">Orders &amp; Last Activity</th>
-                    <th class="p-4 text-right">History</th>
-                </tr>
-            </thead>
-            <tbody id="analytics-customer-body" class="divide-y divide-cream"></tbody>
-        </table>
-    </div>
-</div>
+                <!-- Analytics by Customer (Admin Only) -->
+                <div class="bg-white border border-cream shadow-sm">
+                    <div class="p-5 border-b border-cream flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Client Ledger &amp; History</span>
+                            <h3 class="font-serif text-xl">Analytics by Customer (Owes, Paid, Items &amp; History)</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="customer-analytics-filter" onchange="renderCustomerAnalyticsTable()" class="px-3 py-2 bg-ivory border border-cream text-xs">
+                                <option value="all">All Customers</option>
+                                <option value="owes">Owes Balance Only (&gt; $0)</option>
+                                <option value="settled">Settled / Zero Balance</option>
+                            </select>
+                            <input type="text" id="customer-analytics-search" oninput="renderCustomerAnalyticsTable()" placeholder="Search customer, serial #, item..."
+                                   class="px-3 py-2 bg-ivory border border-cream text-xs w-56 focus:outline-none focus:border-champagne">
+                            <button onclick="exportCustomerAnalyticsCsv()" class="bg-charcoal text-ivory px-4 py-2 text-[11px] uppercase tracking-wider hover:bg-champagne transition">
+                                <i class="fas fa-download mr-1.5"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
 
-<!-- Customer History Detail Modal -->
-<div id="customer-history-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
-    <div class="bg-white max-w-3xl w-full p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-        <div class="flex items-start justify-between border-b border-cream pb-4 gap-4">
-            <div>
-                <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Full Client Ledger</span>
-                <h3 id="cust-hist-title" class="font-serif text-2xl text-charcoal mt-0.5"></h3>
-                <p id="cust-hist-meta" class="text-xs text-muted mt-1"></p>
-            </div>
-            <button type="button" onclick="closeCustomerHistoryModal()" class="text-muted hover:text-charcoal p-1">
-                <i class="fas fa-times text-lg"></i>
-            </button>
-        </div>
+                    <div class="overflow-x-auto max-h-[520px] overflow-y-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-cream/70 uppercase tracking-wider text-muted border-b border-cream sticky top-0">
+                                <tr>
+                                    <th class="p-4">Customer</th>
+                                    <th class="p-4">Owes (Balance)</th>
+                                    <th class="p-4">Paid (Cash / Check / Bank)</th>
+                                    <th class="p-4">Total Billed</th>
+                                    <th class="p-4">Items (Serials &amp; Models)</th>
+                                    <th class="p-4">Orders &amp; Last Activity</th>
+                                    <th class="p-4 text-right">History</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analytics-customer-body" class="divide-y divide-cream"></tbody>
+                        </table>
+                    </div>
+                </div>
 
-        <div id="cust-hist-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                <!-- Customer History Detail Modal -->
+                <div id="customer-history-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
+                    <div class="bg-white max-w-3xl w-full p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+                        <div class="flex items-start justify-between border-b border-cream pb-4 gap-4">
+                            <div>
+                                <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Full Client Ledger</span>
+                                <h3 id="cust-hist-title" class="font-serif text-2xl text-charcoal mt-0.5"></h3>
+                                <p id="cust-hist-meta" class="text-xs text-muted mt-1"></p>
+                            </div>
+                            <button type="button" onclick="closeCustomerHistoryModal()" class="text-muted hover:text-charcoal p-1">
+                                <i class="fas fa-times text-lg"></i>
+                            </button>
+                        </div>
 
-        <div>
-            <h4 class="text-xs uppercase tracking-widest font-semibold text-charcoal mb-2">Purchased &amp; Returned Items</h4>
-            <div id="cust-hist-items" class="bg-ivory border border-cream p-3 text-xs space-y-1.5"></div>
-        </div>
+                        <div id="cust-hist-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
 
-        <div>
-            <h4 class="text-xs uppercase tracking-widest font-semibold text-charcoal mb-2">Order &amp; Return History</h4>
-            <div id="cust-hist-orders" class="border border-cream divide-y divide-cream text-xs"></div>
-        </div>
-    </div>
-</div>
+                        <div>
+                            <h4 class="text-xs uppercase tracking-widest font-semibold text-charcoal mb-2">Purchased &amp; Returned Items</h4>
+                            <div id="cust-hist-items" class="bg-ivory border border-cream p-3 text-xs space-y-1.5"></div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs uppercase tracking-widest font-semibold text-charcoal mb-2">Order &amp; Return History</h4>
+                            <div id="cust-hist-orders" class="border border-cream divide-y divide-cream text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Grouped Reports: By Model, Category & Description -->
                 <div class="bg-white border border-cream shadow-sm">
                     <div class="p-5 border-b border-cream flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -847,24 +875,28 @@
         </div>
     </div>
 
-    <!-- PRINTABLE & EMAILABLE חשבונית מס / RECEIPT / RETURN INVOICE MODAL -->
+    <!-- PRINTABLE & EMAILABLE תעודת משלוח / RECEIPT / RETURN INVOICE / פירוט הזמנה MODAL -->
     <div id="receipt-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
         <div class="bg-white max-w-2xl w-full p-8 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-            <!-- Document Format Switcher (חשבונית מס / קבלה / חשבונית זיכוי) -->
+            <!-- Document Format Switcher (תעודת משלוח / קבלה / חשבונית זיכוי / פירוט הזמנה) -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-ivory p-2.5 border border-cream no-print">
                 <span class="text-[10px] uppercase tracking-widest font-semibold text-muted px-1">Document Type:</span>
                 <div class="flex flex-wrap gap-1.5">
                     <button type="button" onclick="setModalDocumentKind('tax_invoice')" id="doc-kind-tax_invoice"
                             class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-charcoal text-ivory">
-                        חשבונית מס (Tax Invoice)
+                        תעודת משלוח
                     </button>
                     <button type="button" onclick="setModalDocumentKind('receipt')" id="doc-kind-receipt"
                             class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne">
-                        קבלה (Receipt)
+                        קבלה
                     </button>
                     <button type="button" onclick="setModalDocumentKind('credit_note')" id="doc-kind-credit_note"
                             class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne">
-                        חשבונית זיכוי (Return)
+                        חשבונית זיכוי
+                    </button>
+                    <button type="button" onclick="setModalDocumentKind('order_summary')" id="doc-kind-order_summary"
+                            class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne">
+                        פירוט הזמנה
                     </button>
                 </div>
             </div>
@@ -872,10 +904,16 @@
             <!-- Printable Sheet -->
             <div id="print-document-sheet" class="space-y-4">
                 <div class="text-center border-b border-cream pb-4 space-y-1">
-                    <div class="text-champagne text-lg"><i class="far fa-gem"></i></div>
+                    <img id="receipt-brand-logo"
+                         src="/lumiere-logo.png"
+                         data-fallback="https://raw.githubusercontent.com/ShanaKayman1/lumiere-website/main/lumiere-logo.png"
+                         alt="LUMIÈRE Logo"
+                         onerror="if (!this.dataset.triedFallback && this.dataset.fallback) { this.dataset.triedFallback = '1'; this.src = this.dataset.fallback; } else { this.style.display = 'none'; document.getElementById('receipt-gem-fallback').classList.remove('hidden'); }"
+                         class="h-12 w-auto mx-auto object-contain mb-1">
+                    <div id="receipt-gem-fallback" class="hidden text-champagne text-lg"><i class="far fa-gem"></i></div>
                     <h2 class="font-serif text-2xl tracking-widest font-bold">LUMIÈRE</h2>
-                    <p id="receipt-doc-title-he" dir="rtl" class="text-sm font-bold text-charcoal">חשבונית מס</p>
-                    <p id="receipt-doc-subtitle" class="text-[11px] uppercase tracking-widest text-muted">Fine Lab-Grown Diamond Jewelry • Official Tax Invoice</p>
+                    <p id="receipt-doc-title-he" dir="rtl" class="text-sm font-bold text-charcoal">תעודת משלוח</p>
+                    <p id="receipt-doc-subtitle" class="text-[11px] uppercase tracking-widest text-muted">Order #</p>
                 </div>
 
                 <div id="receipt-content" class="space-y-4 text-xs"></div>
@@ -888,7 +926,7 @@
                         <i class="far fa-envelope mr-1 text-champagne-dark"></i> Email Branded PDF
                     </span>
                     <span id="receipt-active-doc-pill" class="text-[11px] font-semibold bg-white border border-cream px-2.5 py-1 text-charcoal">
-                        Sending: חשבונית מס (Tax Invoice)
+                        Sending: תעודת משלוח
                     </span>
                 </div>
                 <div class="flex gap-2">
@@ -917,6 +955,8 @@
     <script>
         const STORAGE_PIN_KEY = 'lumiere_portal_pin';
         const TAX_RATE = 0.18;
+        const ILS_FIXED_RATE = 3.2;
+        const LUMIERE_LOGO_FALLBACK = 'https://raw.githubusercontent.com/ShanaKayman1/lumiere-website/main/lumiere-logo.png';
         let sessionPassword = "";
         let currentUser = null;
         let portalData = { inventory: [], myStock: [], merchants: [], customers: [], orders: [] };
@@ -929,7 +969,7 @@
         let activeDocKind = 'tax_invoice';
         let scannerReadonly = false;
         let reportGroupBy = 'modelNumber';
-let lastMerchantBulkRows = [];
+        let lastMerchantBulkRows = [];
         let lastCustomerAnalyticsRows = [];
         let lastGroupedReportRows = [];
 
@@ -947,6 +987,10 @@ let lastMerchantBulkRows = [];
 
         function getApiUrl() {
             return (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.apiUrl) || "";
+        }
+
+        function getFallbackImage() {
+            return (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || LUMIERE_LOGO_FALLBACK;
         }
 
         function showToast(msg) {
@@ -1051,78 +1095,78 @@ let lastMerchantBulkRows = [];
             }
         }
 
-function switchTab(tabName) {
-    if (!currentUser) return;
-    if (currentUser.role !== 'Admin' && (tabName === 'assign' || tabName === 'analytics')) {
-        tabName = 'pos';
-    }
+        function switchTab(tabName) {
+            if (!currentUser) return;
+            if (currentUser.role !== 'Admin' && (tabName === 'assign' || tabName === 'analytics')) {
+                tabName = 'pos';
+            }
 
-    const targetView = document.getElementById('view-' + tabName);
-    if (!targetView) {
-        console.warn('Missing view container for tab:', tabName);
-        return;
-    }
+            const targetView = document.getElementById('view-' + tabName);
+            if (!targetView) {
+                console.warn('Missing view container for tab:', tabName);
+                return;
+            }
 
-    document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-    targetView.classList.remove('hidden');
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            targetView.classList.remove('hidden');
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-            btn.classList.add('border-champagne', 'text-champagne');
-            btn.classList.remove('border-transparent', 'text-gray-400');
-        } else {
-            btn.classList.remove('border-champagne', 'text-champagne');
-            btn.classList.add('border-transparent', 'text-gray-400');
-        }
-    });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('border-champagne', 'text-champagne');
+                    btn.classList.remove('border-transparent', 'text-gray-400');
+                } else {
+                    btn.classList.remove('border-champagne', 'text-champagne');
+                    btn.classList.add('border-transparent', 'text-gray-400');
+                }
+            });
 
-    if (tabName === 'pos') {
-        const scannerEl = document.getElementById('scanner-input');
-        if (scannerEl) scannerEl.focus();
-    }
-    if (tabName === 'analytics' && typeof renderAnalyticsView === 'function') {
-        try {
-            renderAnalyticsView();
-        } catch (err) {
-            console.error('Analytics render error:', err);
-        }
-    }
-}
-
-function syncAllViews() {
-    const data = portalData || {};
-    const myList = data.myStock || [];
-    const allActive = (data.inventory || []).filter(i => (i.status || '').toLowerCase() !== 'sold');
-
-    const myStockCountEl = document.getElementById('mystock-tab-count');
-    if (myStockCountEl) myStockCountEl.textContent = myList.length;
-
-    const allInvCountEl = document.getElementById('allinv-tab-count');
-    if (allInvCountEl) allInvCountEl.textContent = allActive.length;
-
-    const tasks = [
-        populateCustomerDropdown,
-        populateReturnCustomerDropdown,
-        populateReturnOrderPicker,
-        populateMerchantAssignDropdown,
-        renderCart,
-        renderStockTable,
-        renderAllInventoryTable,
-        renderOrdersTable,
-        renderCustomersTable,
-        renderAllocationsSummary
-    ];
-
-    tasks.forEach(fn => {
-        if (typeof fn === 'function') {
-            try {
-                fn();
-            } catch (err) {
-                console.error('Error in ' + fn.name + ':', err);
+            if (tabName === 'pos') {
+                const scannerEl = document.getElementById('scanner-input');
+                if (scannerEl) scannerEl.focus();
+            }
+            if (tabName === 'analytics' && typeof renderAnalyticsView === 'function') {
+                try {
+                    renderAnalyticsView();
+                } catch (err) {
+                    console.error('Analytics render error:', err);
+                }
             }
         }
-    });
-}
+
+        function syncAllViews() {
+            const data = portalData || {};
+            const myList = data.myStock || [];
+            const allActive = (data.inventory || []).filter(i => (i.status || '').toLowerCase() !== 'sold');
+
+            const myStockCountEl = document.getElementById('mystock-tab-count');
+            if (myStockCountEl) myStockCountEl.textContent = myList.length;
+
+            const allInvCountEl = document.getElementById('allinv-tab-count');
+            if (allInvCountEl) allInvCountEl.textContent = allActive.length;
+
+            const tasks = [
+                populateCustomerDropdown,
+                populateReturnCustomerDropdown,
+                populateReturnOrderPicker,
+                populateMerchantAssignDropdown,
+                renderCart,
+                renderStockTable,
+                renderAllInventoryTable,
+                renderOrdersTable,
+                renderCustomersTable,
+                renderAllocationsSummary
+            ];
+
+            tasks.forEach(fn => {
+                if (typeof fn === 'function') {
+                    try {
+                        fn();
+                    } catch (err) {
+                        console.error('Error in ' + fn.name + ':', err);
+                    }
+                }
+            });
+        }
 
         /* ---------------- POS, BLUETOOTH SCANNER & AUTOCOMPLETE ---------------- */
 
@@ -1165,7 +1209,7 @@ function syncAllViews() {
                 return;
             }
 
-            const fallback = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || '';
+            const fallback = getFallbackImage();
             box.innerHTML = matches.map(item => {
                 const alreadyInCart = cart.some(c => c.id === item.id);
                 return `
@@ -1287,7 +1331,7 @@ function syncAllViews() {
             }
 
             const divisor = getEffectiveDivisor();
-            const fallback = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || '';
+            const fallback = getFallbackImage();
 
             container.innerHTML = cart.map(item => {
                 const adjusted = item.price / divisor;
@@ -1319,34 +1363,33 @@ function syncAllViews() {
             recalculateTotals();
         }
 
-        const ILS_FIXED_RATE = 3.2;
-
-function recalculateTotals() {
-    const divisor = getEffectiveDivisor();
-    const originalTotal = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
-    const subtotal = originalTotal / divisor;
-    const taxAmount = subtotal * TAX_RATE;
-    const finalTotal = subtotal + taxAmount;
-    const finalTotalIls = finalTotal * ILS_FIXED_RATE;
-
-    document.getElementById('summary-original').textContent = `$${originalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-    document.getElementById('summary-tier-label').textContent = divisor === 1 ? 'Original' : `÷ ${divisor}`;
-    document.getElementById('summary-subtotal').textContent = `$${subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-    document.getElementById('summary-tax').textContent = `$${taxAmount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-    document.getElementById('summary-final').textContent = `$${finalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-    document.getElementById('summary-final-ils').textContent = `₪${finalTotalIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-
-    recalculatePayments();
-    return { originalTotal, divisor, subtotal, taxAmount, finalTotal, finalTotalIls };
-}
-        function getFinalTotalNumber() {
+        function recalculateTotals() {
             const divisor = getEffectiveDivisor();
             const originalTotal = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
             const subtotal = originalTotal / divisor;
-            return subtotal * (1 + TAX_RATE);
+            const taxAmount = subtotal * TAX_RATE;
+            const finalTotal = subtotal + taxAmount;
+            const finalTotalIls = finalTotal * ILS_FIXED_RATE;
+
+            document.getElementById('summary-original').textContent = `$${originalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('summary-tier-label').textContent = divisor === 1 ? 'Original' : `÷ ${divisor}`;
+            document.getElementById('summary-subtotal').textContent = `$${subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('summary-tax').textContent = `$${taxAmount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('summary-final').textContent = `$${finalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('summary-final-ils').textContent = `₪${finalTotalIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+            recalculatePayments();
+            return { originalTotal, divisor, subtotal, taxAmount, finalTotal, finalTotalIls };
         }
 
-        /* ---------------- CASH "INCLUDE TAXES?" PROMPT & CALCULATION ---------------- */
+        function getFinalTotalIlsNumber() {
+            const divisor = getEffectiveDivisor();
+            const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+            const subtotalUsd = originalTotalUsd / divisor;
+            return subtotalUsd * (1 + TAX_RATE) * ILS_FIXED_RATE;
+        }
+
+        /* ---------------- CASH "INCLUDE TAXES?" PROMPT & CALCULATION (IN NIS ₪) ---------------- */
 
         function getCashEnteredAmount() {
             return parseFloat(document.getElementById('pay-cash').value) || 0;
@@ -1369,13 +1412,13 @@ function recalculateTotals() {
                 badge.className = 'text-[10px] px-1.5 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800 hover:opacity-80';
             } else {
                 const taxPart = cashInput * TAX_RATE;
-                badge.textContent = `Incl. Tax: NO (-$${taxPart.toFixed(2)} tax)`;
+                badge.textContent = `Incl. Tax: NO (-₪${taxPart.toFixed(2)} tax)`;
                 badge.className = 'text-[10px] px-1.5 py-0.5 rounded font-semibold bg-amber-100 text-amber-900 hover:opacity-80';
             }
 
             hint.textContent = cashIncludesTax
-                ? `Covers $${coverage.toFixed(2)} of total due`
-                : `Excl. $${(cashInput * TAX_RATE).toFixed(2)} tax → covers $${coverage.toFixed(2)} of total due`;
+                ? `Covers ₪${coverage.toFixed(2)} of total due`
+                : `Excl. ₪${(cashInput * TAX_RATE).toFixed(2)} tax → covers ₪${coverage.toFixed(2)} of total due`;
         }
 
         function promptCashTaxChoice() {
@@ -1396,9 +1439,9 @@ function recalculateTotals() {
             const taxExcluded = cashVal * TAX_RATE;
 
             document.getElementById('cash-tax-modal-detail').innerHTML =
-                `Cash entered: <strong>$${cashVal.toFixed(2)}</strong><br>` +
-                `• <strong>Yes (Incl. Tax):</strong> Deducts <strong>$${withTaxCoverage.toFixed(2)}</strong> from total due.<br>` +
-                `• <strong>No (Excl. Tax):</strong> Excludes <strong>$${taxExcluded.toFixed(2)}</strong> tax (deducts <strong>$${withoutTaxCoverage.toFixed(2)}</strong> from total due).`;
+                `Cash entered: <strong>₪${cashVal.toFixed(2)}</strong><br>` +
+                `• <strong>Yes (Incl. Tax):</strong> Deducts <strong>₪${withTaxCoverage.toFixed(2)}</strong> from total due.<br>` +
+                `• <strong>No (Excl. Tax):</strong> Excludes <strong>₪${taxExcluded.toFixed(2)}</strong> tax (deducts <strong>₪${withoutTaxCoverage.toFixed(2)}</strong> from total due).`;
 
             document.getElementById('cash-tax-modal').classList.remove('hidden');
         }
@@ -1416,28 +1459,28 @@ function recalculateTotals() {
 
         function recalculatePayments() {
             updateCashBadgeUi();
-            const finalTotal = getFinalTotalNumber();
+            const finalTotalIls = getFinalTotalIlsNumber();
             const cashCoverage = getCashCoverageAgainstTotalDue();
             const check = parseFloat(document.getElementById('pay-check').value) || 0;
             const bank = parseFloat(document.getElementById('pay-bank').value) || 0;
             const account = parseFloat(document.getElementById('pay-account').value) || 0;
 
             const totalCovered = cashCoverage + check + bank + account;
-            const remaining = finalTotal - totalCovered;
+            const remaining = finalTotalIls - totalCovered;
 
             const el = document.getElementById('unallocated-balance');
-            el.textContent = `$${remaining.toFixed(2)}`;
+            el.textContent = `₪${remaining.toFixed(2)}`;
             el.className = Math.abs(remaining) < 0.05 ? 'font-bold text-emerald-700' : 'font-bold text-red-600';
         }
 
         function fillRemainingTo(field) {
-            const finalTotal = getFinalTotalNumber();
+            const finalTotalIls = getFinalTotalIlsNumber();
             const cashCoverage = field === 'cash' ? 0 : getCashCoverageAgainstTotalDue();
             const check = field === 'check' ? 0 : (parseFloat(document.getElementById('pay-check').value) || 0);
             const bank = field === 'bank' ? 0 : (parseFloat(document.getElementById('pay-bank').value) || 0);
             const account = field === 'account' ? 0 : (parseFloat(document.getElementById('pay-account').value) || 0);
 
-            const rem = Math.max(0, finalTotal - (cashCoverage + check + bank + account));
+            const rem = Math.max(0, finalTotalIls - (cashCoverage + check + bank + account));
             if (field === 'cash') {
                 cashIncludesTax = true;
                 lastPromptedCashValue = Number(rem.toFixed(2));
@@ -1446,7 +1489,105 @@ function recalculateTotals() {
             recalculatePayments();
         }
 
-       
+        async function submitOrder() {
+            if (cart.length === 0) {
+                showToast('Add at least one item to complete an order.');
+                return;
+            }
+
+            const totals = recalculateTotals();
+            const cashEnteredIls = getCashEnteredAmount();
+            const cashCoverageIls = getCashCoverageAgainstTotalDue();
+            const checkIls = parseFloat(document.getElementById('pay-check').value) || 0;
+            const bankIls = parseFloat(document.getElementById('pay-bank').value) || 0;
+            const accountIls = parseFloat(document.getElementById('pay-account').value) || 0;
+
+            const totalCoveredIls = cashCoverageIls + checkIls + bankIls + accountIls;
+            let finalCashIls = cashEnteredIls;
+
+            if (totalCoveredIls === 0 && totals.finalTotalIls > 0) {
+                finalCashIls = Number(totals.finalTotalIls.toFixed(2));
+                cashIncludesTax = true;
+            } else if (Math.abs(totals.finalTotalIls - totalCoveredIls) > 0.25) {
+                showToast(`Payments (₪${totalCoveredIls.toFixed(2)}) must equal Total Due (₪${totals.finalTotalIls.toFixed(2)}).`);
+                return;
+            }
+
+            const custId = document.getElementById('pos-customer-select').value;
+            const custObj = portalData.customers.find(c => c.customerId === custId);
+            if (accountIls > 0 && !custObj) {
+                showToast('Please select or create a Customer when placing an amount On Account.');
+                return;
+            }
+
+            const cashUsd = Number((finalCashIls / ILS_FIXED_RATE).toFixed(2));
+            const checkUsd = Number((checkIls / ILS_FIXED_RATE).toFixed(2));
+            const bankUsd = Number((bankIls / ILS_FIXED_RATE).toFixed(2));
+            const accountUsd = Number((accountIls / ILS_FIXED_RATE).toFixed(2));
+
+            const cashTag = cashIncludesTax
+                ? `Cash incl. tax: ₪${finalCashIls.toFixed(2)}`
+                : `Cash excl. tax: ₪${finalCashIls.toFixed(2)} (gross ₪${(finalCashIls * (1 + TAX_RATE)).toFixed(2)})`;
+            const existingNotes = document.getElementById('pay-notes').value.trim();
+            const nisSummaryTag = `NIS_SPLIT|cash=${finalCashIls.toFixed(2)}|check=${checkIls.toFixed(2)}|bank=${bankIls.toFixed(2)}|acct=${accountIls.toFixed(2)}|total=${totals.finalTotalIls.toFixed(2)}`;
+            const combinedNotes = [
+                finalCashIls > 0 ? cashTag : '',
+                existingNotes,
+                nisSummaryTag
+            ].filter(Boolean).join(' • ');
+
+            const btn = document.getElementById('complete-order-btn');
+            btn.disabled = true;
+            btn.textContent = 'Recording Order...';
+
+            try {
+                const cartSnapshot = [...cart];
+                const res = await apiPost({
+                    action: 'createOrder',
+                    order: {
+                        customerId: custObj ? custObj.customerId : '',
+                        customerName: custObj ? custObj.fullName : 'Walk-In Client',
+                        items: cartSnapshot,
+                        originalTotal: Number(totals.originalTotal.toFixed(2)),
+                        divisionTier: totals.divisor === 1 ? 'Original' : `÷ ${totals.divisor}`,
+                        subtotal: Number(totals.subtotal.toFixed(2)),
+                        taxEnabled: true,
+                        taxAmount: Number(totals.taxAmount.toFixed(2)),
+                        finalTotal: Number(totals.finalTotal.toFixed(2)),
+                        cashPaid: cashUsd,
+                        checkPaid: checkUsd,
+                        bankPaid: bankUsd,
+                        accountOwed: accountUsd,
+                        paymentNotes: combinedNotes
+                    }
+                });
+
+                portalData = res.data;
+                cart = [];
+                cashIncludesTax = true;
+                lastPromptedCashValue = null;
+                ['pay-cash', 'pay-check', 'pay-bank', 'pay-account', 'pay-notes'].forEach(id => document.getElementById(id).value = '');
+                syncAllViews();
+                openReceiptModal({
+                    ...res.order,
+                    items: cartSnapshot,
+                    nisPayments: {
+                        cash: finalCashIls,
+                        check: checkIls,
+                        bank: bankIls,
+                        account: accountIls,
+                        total: totals.finalTotalIls
+                    }
+                });
+                showToast(`Order ${res.order.orderId} saved!`);
+            } catch (err) {
+                showToast('Order Error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Complete Sale & Open תעודת משלוח';
+            }
+        }
+
         /* ---------------- SMART RETURNS & RETURN INVOICE ---------------- */
 
         function populateReturnOrderPicker() {
@@ -1590,7 +1731,7 @@ function recalculateTotals() {
             const tbody = document.getElementById('stock-table-body');
             if (!tbody) return;
             const query = (document.getElementById('stock-search').value || '').toLowerCase();
-            const fallback = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || '';
+            const fallback = getFallbackImage();
             const list = (portalData.myStock || []).filter(item =>
                 !query ||
                 item.id.toLowerCase().includes(query) ||
@@ -1622,7 +1763,7 @@ function recalculateTotals() {
             if (!tbody) return;
             const query = (document.getElementById('allinv-search').value || '').toLowerCase();
             const statusFilter = document.getElementById('allinv-status-filter').value;
-            const fallback = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || '';
+            const fallback = getFallbackImage();
 
             const list = (portalData.inventory || []).filter(item => {
                 const st = (item.status || '').toLowerCase();
@@ -1698,7 +1839,7 @@ function recalculateTotals() {
                         <td class="p-4 text-[11px] space-y-0.5">${splits.join('<br>') || '-'}</td>
                         <td class="p-4 text-right">
                             <button onclick='openReceiptModal(${JSON.stringify(o)})' class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
-                                חשבונית מס / View
+                                תעודת משלוח / View
                             </button>
                         </td>
                     </tr>
@@ -1887,10 +2028,10 @@ function recalculateTotals() {
             document.getElementById('kpi-active-stock').textContent = activeItems.length;
             document.getElementById('kpi-active-value').textContent = `$${activeRetailVal.toLocaleString()}`;
 
-        renderMerchantBulkTable();
-renderCustomerAnalyticsTable();
-renderGroupedReportTable();
-renderAnalyticsCharts();
+            renderMerchantBulkTable();
+            renderCustomerAnalyticsTable();
+            renderGroupedReportTable();
+            renderAnalyticsCharts();
         }
 
         function renderMerchantBulkTable() {
@@ -1949,266 +2090,268 @@ renderAnalyticsCharts();
                 </tr>
             `).join('');
         }
-function buildCustomerAnalyticsList() {
-    const customers = portalData.customers || [];
-    const orders = portalData.orders || [];
-    const map = {};
 
-    customers.forEach(c => {
-        const key = (c.customerId || c.fullName || '').trim().toLowerCase();
-        map[key] = {
-            customerId: c.customerId || '',
-            fullName: c.fullName || 'Walk-In Client',
-            company: c.company || '',
-            phone: c.phone || '',
-            email: c.email || '',
-            merchant: c.merchant || '',
-            currentBalanceOwed: Number(c.balanceOwed) || 0,
-            cashPaid: 0,
-            checkPaid: 0,
-            bankPaid: 0,
-            totalPaid: 0,
-            netAccountPosted: 0,
-            totalBilled: 0,
-            orderCount: 0,
-            returnCount: 0,
-            lastDate: '',
-            serials: [],
-            itemsSummaryList: [],
-            history: []
-        };
-    });
+        function buildCustomerAnalyticsList() {
+            const customers = portalData.customers || [];
+            const orders = portalData.orders || [];
+            const map = {};
 
-    orders.forEach(o => {
-        const custObj = customers.find(c =>
-            (o.customerId && c.customerId === o.customerId) ||
-            (o.customerName && c.fullName.toLowerCase() === String(o.customerName).toLowerCase())
-        );
-        const key = custObj
-            ? (custObj.customerId || custObj.fullName).trim().toLowerCase()
-            : (o.customerId || o.customerName || 'walk-in').trim().toLowerCase();
-
-        if (!map[key]) {
-            map[key] = {
-                customerId: o.customerId || '',
-                fullName: o.customerName || 'Walk-In Client',
-                company: '',
-                phone: '',
-                email: '',
-                merchant: o.merchantName || '',
-                currentBalanceOwed: 0,
-                cashPaid: 0,
-                checkPaid: 0,
-                bankPaid: 0,
-                totalPaid: 0,
-                netAccountPosted: 0,
-                totalBilled: 0,
-                orderCount: 0,
-                returnCount: 0,
-                lastDate: '',
-                serials: [],
-                itemsSummaryList: [],
-                history: []
-            };
-        }
-
-        const entry = map[key];
-        const cash = Number(o.cashPaid) || 0;
-        const check = Number(o.checkPaid) || 0;
-        const bank = Number(o.bankPaid) || 0;
-        const acct = Number(o.accountOwed) || 0;
-        const billed = Number(o.finalTotal) || 0;
-        const isRet = String(o.orderId || '').startsWith('RET-') || billed < 0;
-
-        entry.cashPaid += cash;
-        entry.checkPaid += check;
-        entry.bankPaid += bank;
-        entry.totalPaid += (cash + check + bank);
-        entry.netAccountPosted += acct;
-        entry.totalBilled += billed;
-
-        if (isRet) entry.returnCount++;
-        else entry.orderCount++;
-
-        if (o.date && (!entry.lastDate || String(o.date) > String(entry.lastDate))) {
-            entry.lastDate = o.date;
-        }
-
-        String(o.serialNumbers || '')
-            .split(',')
-            .map(s => s.trim())
-            .filter(Boolean)
-            .forEach(sn => {
-                if (!entry.serials.includes(sn)) entry.serials.push(sn);
+            customers.forEach(c => {
+                const key = (c.customerId || c.fullName || '').trim().toLowerCase();
+                map[key] = {
+                    customerId: c.customerId || '',
+                    fullName: c.fullName || 'Walk-In Client',
+                    company: c.company || '',
+                    phone: c.phone || '',
+                    email: c.email || '',
+                    merchant: c.merchant || '',
+                    currentBalanceOwed: Number(c.balanceOwed) || 0,
+                    cashPaid: 0,
+                    checkPaid: 0,
+                    bankPaid: 0,
+                    totalPaid: 0,
+                    netAccountPosted: 0,
+                    totalBilled: 0,
+                    orderCount: 0,
+                    returnCount: 0,
+                    lastDate: '',
+                    serials: [],
+                    itemsSummaryList: [],
+                    history: []
+                };
             });
 
-        if (o.itemsSummary) {
-            entry.itemsSummaryList.push(`${o.orderId}: ${o.itemsSummary}`);
+            orders.forEach(o => {
+                const custObj = customers.find(c =>
+                    (o.customerId && c.customerId === o.customerId) ||
+                    (o.customerName && c.fullName.toLowerCase() === String(o.customerName).toLowerCase())
+                );
+                const key = custObj
+                    ? (custObj.customerId || custObj.fullName).trim().toLowerCase()
+                    : (o.customerId || o.customerName || 'walk-in').trim().toLowerCase();
+
+                if (!map[key]) {
+                    map[key] = {
+                        customerId: o.customerId || '',
+                        fullName: o.customerName || 'Walk-In Client',
+                        company: '',
+                        phone: '',
+                        email: '',
+                        merchant: o.merchantName || '',
+                        currentBalanceOwed: 0,
+                        cashPaid: 0,
+                        checkPaid: 0,
+                        bankPaid: 0,
+                        totalPaid: 0,
+                        netAccountPosted: 0,
+                        totalBilled: 0,
+                        orderCount: 0,
+                        returnCount: 0,
+                        lastDate: '',
+                        serials: [],
+                        itemsSummaryList: [],
+                        history: []
+                    };
+                }
+
+                const entry = map[key];
+                const cash = Number(o.cashPaid) || 0;
+                const check = Number(o.checkPaid) || 0;
+                const bank = Number(o.bankPaid) || 0;
+                const acct = Number(o.accountOwed) || 0;
+                const billed = Number(o.finalTotal) || 0;
+                const isRet = String(o.orderId || '').startsWith('RET-') || billed < 0;
+
+                entry.cashPaid += cash;
+                entry.checkPaid += check;
+                entry.bankPaid += bank;
+                entry.totalPaid += (cash + check + bank);
+                entry.netAccountPosted += acct;
+                entry.totalBilled += billed;
+
+                if (isRet) entry.returnCount++;
+                else entry.orderCount++;
+
+                if (o.date && (!entry.lastDate || String(o.date) > String(entry.lastDate))) {
+                    entry.lastDate = o.date;
+                }
+
+                String(o.serialNumbers || '')
+                    .split(',')
+                    .map(s => s.trim())
+                    .filter(Boolean)
+                    .forEach(sn => {
+                        if (!entry.serials.includes(sn)) entry.serials.push(sn);
+                    });
+
+                if (o.itemsSummary) {
+                    entry.itemsSummaryList.push(`${o.orderId}: ${o.itemsSummary}`);
+                }
+
+                entry.history.push(o);
+            });
+
+            return Object.values(map).sort((a, b) => {
+                if (b.currentBalanceOwed !== a.currentBalanceOwed) {
+                    return b.currentBalanceOwed - a.currentBalanceOwed;
+                }
+                return b.totalBilled - a.totalBilled;
+            });
         }
 
-        entry.history.push(o);
-    });
+        function renderCustomerAnalyticsTable() {
+            const tbody = document.getElementById('analytics-customer-body');
+            if (!tbody || !currentUser || currentUser.role !== 'Admin') return;
 
-    return Object.values(map).sort((a, b) => {
-        if (b.currentBalanceOwed !== a.currentBalanceOwed) {
-            return b.currentBalanceOwed - a.currentBalanceOwed;
+            const filterVal = document.getElementById('customer-analytics-filter').value;
+            const searchQ = (document.getElementById('customer-analytics-search').value || '').toLowerCase();
+
+            const allRows = buildCustomerAnalyticsList();
+            lastCustomerAnalyticsRows = allRows.filter(r => {
+                if (filterVal === 'owes' && r.currentBalanceOwed <= 0) return false;
+                if (filterVal === 'settled' && r.currentBalanceOwed > 0) return false;
+                if (!searchQ) return true;
+
+                const hay = [
+                    r.fullName,
+                    r.company,
+                    r.phone,
+                    r.email,
+                    r.merchant,
+                    r.serials.join(' '),
+                    r.itemsSummaryList.join(' ')
+                ].join(' ').toLowerCase();
+
+                return hay.includes(searchQ);
+            });
+
+            if (lastCustomerAnalyticsRows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-muted">No customers match the current filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = lastCustomerAnalyticsRows.map((r, idx) => {
+                const paidParts = [];
+                if (r.cashPaid !== 0) paidParts.push(`Cash: $${r.cashPaid.toLocaleString()}`);
+                if (r.checkPaid !== 0) paidParts.push(`Check: $${r.checkPaid.toLocaleString()}`);
+                if (r.bankPaid !== 0) paidParts.push(`Bank: $${r.bankPaid.toLocaleString()}`);
+
+                const serialPreview = r.serials.length
+                    ? r.serials.slice(0, 6).map(s => `<span class="inline-block bg-cream px-1.5 py-0.5 font-mono text-[10px] mr-1 mb-1">#${s}</span>`).join('') +
+                      (r.serials.length > 6 ? `<span class="text-[10px] text-muted">+${r.serials.length - 6} more</span>` : '')
+                    : '<span class="text-muted">None</span>';
+
+                return `
+                    <tr class="hover:bg-ivory/60 align-top">
+                        <td class="p-4">
+                            <div class="font-semibold text-charcoal">${r.fullName}</div>
+                            <div class="text-[10px] text-muted">${r.company || r.phone || r.email || r.customerId}</div>
+                            ${r.merchant ? `<div class="text-[10px] text-champagne-dark mt-0.5">Rep: ${r.merchant}</div>` : ''}
+                        </td>
+                        <td class="p-4 font-serif font-bold ${r.currentBalanceOwed > 0 ? 'text-amber-700' : 'text-emerald-700'}">
+                            $${r.currentBalanceOwed.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </td>
+                        <td class="p-4">
+                            <div class="font-serif font-bold text-emerald-700">$${r.totalPaid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                            <div class="text-[10px] text-muted mt-0.5 space-y-0.5">${paidParts.join('<br>') || '-'}</div>
+                        </td>
+                        <td class="p-4 font-serif font-semibold text-charcoal">
+                            $${r.totalBilled.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </td>
+                        <td class="p-4 max-w-xs">
+                            <div>${serialPreview}</div>
+                            <div class="text-[10px] text-muted line-clamp-2 mt-0.5">${r.itemsSummaryList.slice(-2).join(' • ') || '-'}</div>
+                        </td>
+                        <td class="p-4 text-[11px]">
+                            <div><strong>${r.orderCount}</strong> order(s)${r.returnCount ? ` • <span class="text-red-700">${r.returnCount} return(s)</span>` : ''}</div>
+                            <div class="text-[10px] text-muted mt-0.5">Last: ${r.lastDate || '-'}</div>
+                        </td>
+                        <td class="p-4 text-right">
+                            <button type="button" onclick="openCustomerHistoryModal(${idx})"
+                                    class="bg-charcoal text-ivory px-3 py-1.5 text-[10px] uppercase tracking-wider hover:bg-champagne transition">
+                                History (${r.history.length})
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
-        return b.totalBilled - a.totalBilled;
-    });
-}
 
-function renderCustomerAnalyticsTable() {
-    const tbody = document.getElementById('analytics-customer-body');
-    if (!tbody || !currentUser || currentUser.role !== 'Admin') return;
+        function openCustomerHistoryModal(idx) {
+            const r = lastCustomerAnalyticsRows[idx];
+            if (!r) return;
 
-    const filterVal = document.getElementById('customer-analytics-filter').value;
-    const searchQ = (document.getElementById('customer-analytics-search').value || '').toLowerCase();
+            document.getElementById('cust-hist-title').textContent = r.fullName;
+            document.getElementById('cust-hist-meta').textContent =
+                [r.company, r.phone, r.email, r.customerId ? `ID: ${r.customerId}` : '', r.merchant ? `Rep: ${r.merchant}` : '']
+                    .filter(Boolean).join(' • ');
 
-    const allRows = buildCustomerAnalyticsList();
-    lastCustomerAnalyticsRows = allRows.filter(r => {
-        if (filterVal === 'owes' && r.currentBalanceOwed <= 0) return false;
-        if (filterVal === 'settled' && r.currentBalanceOwed > 0) return false;
-        if (!searchQ) return true;
-
-        const hay = [
-            r.fullName,
-            r.company,
-            r.phone,
-            r.email,
-            r.merchant,
-            r.serials.join(' '),
-            r.itemsSummaryList.join(' ')
-        ].join(' ').toLowerCase();
-
-        return hay.includes(searchQ);
-    });
-
-    if (lastCustomerAnalyticsRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-muted">No customers match the current filter.</td></tr>`;
-        return;
-    }
-
-    tbody.innerHTML = lastCustomerAnalyticsRows.map((r, idx) => {
-        const paidParts = [];
-        if (r.cashPaid !== 0) paidParts.push(`Cash: $${r.cashPaid.toLocaleString()}`);
-        if (r.checkPaid !== 0) paidParts.push(`Check: $${r.checkPaid.toLocaleString()}`);
-        if (r.bankPaid !== 0) paidParts.push(`Bank: $${r.bankPaid.toLocaleString()}`);
-
-        const serialPreview = r.serials.length
-            ? r.serials.slice(0, 6).map(s => `<span class="inline-block bg-cream px-1.5 py-0.5 font-mono text-[10px] mr-1 mb-1">#${s}</span>`).join('') +
-              (r.serials.length > 6 ? `<span class="text-[10px] text-muted">+${r.serials.length - 6} more</span>` : '')
-            : '<span class="text-muted">None</span>';
-
-        return `
-            <tr class="hover:bg-ivory/60 align-top">
-                <td class="p-4">
-                    <div class="font-semibold text-charcoal">${r.fullName}</div>
-                    <div class="text-[10px] text-muted">${r.company || r.phone || r.email || r.customerId}</div>
-                    ${r.merchant ? `<div class="text-[10px] text-champagne-dark mt-0.5">Rep: ${r.merchant}</div>` : ''}
-                </td>
-                <td class="p-4 font-serif font-bold ${r.currentBalanceOwed > 0 ? 'text-amber-700' : 'text-emerald-700'}">
-                    $${r.currentBalanceOwed.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </td>
-                <td class="p-4">
-                    <div class="font-serif font-bold text-emerald-700">$${r.totalPaid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                    <div class="text-[10px] text-muted mt-0.5 space-y-0.5">${paidParts.join('<br>') || '-'}</div>
-                </td>
-                <td class="p-4 font-serif font-semibold text-charcoal">
-                    $${r.totalBilled.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </td>
-                <td class="p-4 max-w-xs">
-                    <div>${serialPreview}</div>
-                    <div class="text-[10px] text-muted line-clamp-2 mt-0.5">${r.itemsSummaryList.slice(-2).join(' • ') || '-'}</div>
-                </td>
-                <td class="p-4 text-[11px]">
-                    <div><strong>${r.orderCount}</strong> order(s)${r.returnCount ? ` • <span class="text-red-700">${r.returnCount} return(s)</span>` : ''}</div>
-                    <div class="text-[10px] text-muted mt-0.5">Last: ${r.lastDate || '-'}</div>
-                </td>
-                <td class="p-4 text-right">
-                    <button type="button" onclick="openCustomerHistoryModal(${idx})"
-                            class="bg-charcoal text-ivory px-3 py-1.5 text-[10px] uppercase tracking-wider hover:bg-champagne transition">
-                        History (${r.history.length})
-                    </button>
-                </td>
-            </tr>
-        `;
-    }).join('');
-}
-
-function openCustomerHistoryModal(idx) {
-    const r = lastCustomerAnalyticsRows[idx];
-    if (!r) return;
-
-    document.getElementById('cust-hist-title').textContent = r.fullName;
-    document.getElementById('cust-hist-meta').textContent =
-        [r.company, r.phone, r.email, r.customerId ? `ID: ${r.customerId}` : '', r.merchant ? `Rep: ${r.merchant}` : '']
-            .filter(Boolean).join(' • ');
-
-    document.getElementById('cust-hist-kpis').innerHTML = `
-        <div class="bg-ivory border border-cream p-3">
-            <div class="text-[10px] uppercase tracking-wider text-muted">Current Owes</div>
-            <div class="font-serif text-lg font-bold ${r.currentBalanceOwed > 0 ? 'text-amber-700' : 'text-emerald-700'} mt-1">$${r.currentBalanceOwed.toFixed(2)}</div>
-        </div>
-        <div class="bg-ivory border border-cream p-3">
-            <div class="text-[10px] uppercase tracking-wider text-muted">Total Paid</div>
-            <div class="font-serif text-lg font-bold text-emerald-700 mt-1">$${r.totalPaid.toFixed(2)}</div>
-        </div>
-        <div class="bg-ivory border border-cream p-3">
-            <div class="text-[10px] uppercase tracking-wider text-muted">Total Billed</div>
-            <div class="font-serif text-lg font-bold text-charcoal mt-1">$${r.totalBilled.toFixed(2)}</div>
-        </div>
-        <div class="bg-ivory border border-cream p-3">
-            <div class="text-[10px] uppercase tracking-wider text-muted">Transactions</div>
-            <div class="font-serif text-lg font-bold text-charcoal mt-1">${r.orderCount} Ord / ${r.returnCount} Ret</div>
-        </div>
-    `;
-
-    document.getElementById('cust-hist-items').innerHTML = r.itemsSummaryList.length
-        ? r.itemsSummaryList.map(line => `<div class="border-b border-cream/70 last:border-0 pb-1 last:pb-0">${line}</div>`).join('')
-        : '<div class="text-muted">No items recorded yet.</div>';
-
-    document.getElementById('cust-hist-orders').innerHTML = r.history.length
-        ? r.history.map(o => {
-            const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
-            return `
-                <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isRet ? 'bg-red-50/30' : ''}">
-                    <div class="space-y-0.5">
-                        <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${o.orderId} <span class="text-[11px] font-normal text-muted">• ${o.date} • ${o.merchantName}</span></div>
-                        <div class="text-[11px] text-charcoal">${o.itemsSummary || o.serialNumbers || '-'}</div>
-                        ${o.paymentNotes ? `<div class="text-[10px] text-muted">Notes: ${o.paymentNotes}</div>` : ''}
-                    </div>
-                    <div class="sm:text-right shrink-0 space-y-0.5">
-                        <div class="font-serif font-bold text-sm ${isRet ? 'text-red-700' : 'text-charcoal'}">$${Number(o.finalTotal || 0).toFixed(2)}</div>
-                        <div class="text-[10px] text-muted">
-                            Cash $${Number(o.cashPaid || 0).toFixed(0)} • Check $${Number(o.checkPaid || 0).toFixed(0)} • Bank $${Number(o.bankPaid || 0).toFixed(0)} • Acct $${Number(o.accountOwed || 0).toFixed(0)}
-                        </div>
-                        <button type="button" onclick='closeCustomerHistoryModal(); openReceiptModal(${JSON.stringify(o)});'
-                                class="text-[10px] underline text-champagne-dark font-semibold">Open Document</button>
-                    </div>
+            document.getElementById('cust-hist-kpis').innerHTML = `
+                <div class="bg-ivory border border-cream p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-muted">Current Owes</div>
+                    <div class="font-serif text-lg font-bold ${r.currentBalanceOwed > 0 ? 'text-amber-700' : 'text-emerald-700'} mt-1">$${r.currentBalanceOwed.toFixed(2)}</div>
+                </div>
+                <div class="bg-ivory border border-cream p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-muted">Total Paid</div>
+                    <div class="font-serif text-lg font-bold text-emerald-700 mt-1">$${r.totalPaid.toFixed(2)}</div>
+                </div>
+                <div class="bg-ivory border border-cream p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-muted">Total Billed</div>
+                    <div class="font-serif text-lg font-bold text-charcoal mt-1">$${r.totalBilled.toFixed(2)}</div>
+                </div>
+                <div class="bg-ivory border border-cream p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-muted">Transactions</div>
+                    <div class="font-serif text-lg font-bold text-charcoal mt-1">${r.orderCount} Ord / ${r.returnCount} Ret</div>
                 </div>
             `;
-        }).join('')
-        : '<div class="p-4 text-muted">No orders or returns on record for this client.</div>';
 
-    document.getElementById('customer-history-modal').classList.remove('hidden');
-}
+            document.getElementById('cust-hist-items').innerHTML = r.itemsSummaryList.length
+                ? r.itemsSummaryList.map(line => `<div class="border-b border-cream/70 last:border-0 pb-1 last:pb-0">${line}</div>`).join('')
+                : '<div class="text-muted">No items recorded yet.</div>';
 
-function closeCustomerHistoryModal() {
-    document.getElementById('customer-history-modal').classList.add('hidden');
-}
+            document.getElementById('cust-hist-orders').innerHTML = r.history.length
+                ? r.history.map(o => {
+                    const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
+                    return `
+                        <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isRet ? 'bg-red-50/30' : ''}">
+                            <div class="space-y-0.5">
+                                <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${o.orderId} <span class="text-[11px] font-normal text-muted">• ${o.date} • ${o.merchantName}</span></div>
+                                <div class="text-[11px] text-charcoal">${o.itemsSummary || o.serialNumbers || '-'}</div>
+                                ${o.paymentNotes ? `<div class="text-[10px] text-muted">Notes: ${o.paymentNotes}</div>` : ''}
+                            </div>
+                            <div class="sm:text-right shrink-0 space-y-0.5">
+                                <div class="font-serif font-bold text-sm ${isRet ? 'text-red-700' : 'text-charcoal'}">$${Number(o.finalTotal || 0).toFixed(2)}</div>
+                                <div class="text-[10px] text-muted">
+                                    Cash $${Number(o.cashPaid || 0).toFixed(0)} • Check $${Number(o.checkPaid || 0).toFixed(0)} • Bank $${Number(o.bankPaid || 0).toFixed(0)} • Acct $${Number(o.accountOwed || 0).toFixed(0)}
+                                </div>
+                                <button type="button" onclick='closeCustomerHistoryModal(); openReceiptModal(${JSON.stringify(o)});'
+                                        class="text-[10px] underline text-champagne-dark font-semibold">Open Document</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : '<div class="p-4 text-muted">No orders or returns on record for this client.</div>';
 
-function exportCustomerAnalyticsCsv() {
-    const rows = [
-        ['Customer ID', 'Customer Name', 'Company', 'Phone', 'Email', 'Rep', 'Owes ($)', 'Total Paid ($)', 'Cash ($)', 'Check ($)', 'Bank ($)', 'Total Billed ($)', 'Orders', 'Returns', 'Last Activity', 'Serial Numbers', 'Items Summary'],
-        ...lastCustomerAnalyticsRows.map(r => [
-            r.customerId, r.fullName, r.company, r.phone, r.email, r.merchant,
-            r.currentBalanceOwed.toFixed(2), r.totalPaid.toFixed(2), r.cashPaid.toFixed(2),
-            r.checkPaid.toFixed(2), r.bankPaid.toFixed(2), r.totalBilled.toFixed(2),
-            r.orderCount, r.returnCount, r.lastDate, r.serials.join(' '), r.itemsSummaryList.join(' | ')
-        ])
-    ];
-    downloadCsvFile('lumiere-analytics-by-customer.csv', rows);
-}
+            document.getElementById('customer-history-modal').classList.remove('hidden');
+        }
+
+        function closeCustomerHistoryModal() {
+            document.getElementById('customer-history-modal').classList.add('hidden');
+        }
+
+        function exportCustomerAnalyticsCsv() {
+            const rows = [
+                ['Customer ID', 'Customer Name', 'Company', 'Phone', 'Email', 'Rep', 'Owes ($)', 'Total Paid ($)', 'Cash ($)', 'Check ($)', 'Bank ($)', 'Total Billed ($)', 'Orders', 'Returns', 'Last Activity', 'Serial Numbers', 'Items Summary'],
+                ...lastCustomerAnalyticsRows.map(r => [
+                    r.customerId, r.fullName, r.company, r.phone, r.email, r.merchant,
+                    r.currentBalanceOwed.toFixed(2), r.totalPaid.toFixed(2), r.cashPaid.toFixed(2),
+                    r.checkPaid.toFixed(2), r.bankPaid.toFixed(2), r.totalBilled.toFixed(2),
+                    r.orderCount, r.returnCount, r.lastDate, r.serials.join(' '), r.itemsSummaryList.join(' | ')
+                ])
+            ];
+            downloadCsvFile('lumiere-analytics-by-customer.csv', rows);
+        }
+
         function copyMerchantAuditList(idx) {
             const row = lastMerchantBulkRows[idx];
             if (!row) return;
@@ -2408,23 +2551,35 @@ function exportCustomerAnalyticsCsv() {
             });
         }
 
-        /* ---------------- חשבונית מס / RECEIPT / RETURN INVOICE & EMAIL ---------------- */
+        /* ---------------- תעודת משלוח / RECEIPT / RETURN INVOICE / פירוט הזמנה & EMAIL ---------------- */
+
+        function parseDivisorFromTier(tier) {
+            const m = String(tier || '').match(/÷\s*([\d.]+)/);
+            return m && parseFloat(m[1]) > 0 ? parseFloat(m[1]) : 1;
+        }
 
         function parseLineItemsForDisplay(order) {
             const divisor = parseDivisorFromTier(order.divisionTier);
+            const fallback = getFallbackImage();
+            const invList = portalData.inventory || [];
+
             if (Array.isArray(order.items) && order.items.length > 0) {
                 return order.items.map(it => {
-                    const basePrice = Number(it.price || 0);
+                    const invMatch = it.id ? invList.find(i => String(i.id) === String(it.id)) : null;
+                    const basePrice = Number((it.price !== undefined ? it.price : (invMatch && invMatch.price)) || 0);
                     const linePrice = basePrice / divisor;
                     const specParts = [
-                        it.caratWeight ? `${it.caratWeight} CT` : '',
-                        (it.color || it.clarity) ? `${it.color || ''}/${it.clarity || ''}` : '',
-                        it.goldColor || it.metal || ''
+                        (it.caratWeight || (invMatch && invMatch.caratWeight)) ? `${it.caratWeight || invMatch.caratWeight} CT` : '',
+                        ((it.color || it.clarity) || (invMatch && (invMatch.color || invMatch.clarity)))
+                            ? `${it.color || (invMatch && invMatch.color) || ''}/${it.clarity || (invMatch && invMatch.clarity) || ''}`
+                            : '',
+                        it.goldColor || it.metal || (invMatch && (invMatch.goldColor || invMatch.metal)) || ''
                     ].filter(Boolean).join(' • ');
                     return {
                         serial: it.id || '',
-                        name: it.modelNumber || it.category || 'Diamond Item',
-                        desc: it.details || it.category || '',
+                        image: it.image || (invMatch && invMatch.image) || fallback,
+                        name: it.modelNumber || it.category || (invMatch && (invMatch.modelNumber || invMatch.category)) || 'Diamond Item',
+                        desc: it.details || it.category || (invMatch && invMatch.details) || '',
                         specs: specParts,
                         amount: linePrice
                     };
@@ -2438,22 +2593,18 @@ function exportCustomerAnalyticsCsv() {
             return chunks.map((chunk, idx) => {
                 const serialMatch = chunk.match(/#?(\d{4,})/);
                 const serial = serialMatch ? serialMatch[1] : (serials[idx] || '');
-                const invMatch = serial ? (portalData.inventory || []).find(i => i.id === serial) : null;
+                const invMatch = serial ? invList.find(i => String(i.id) === String(serial)) : null;
                 const cleanTitle = chunk.replace(/#\d+\s*/, '').trim() || (invMatch ? (invMatch.modelNumber || invMatch.category) : 'Jewelry Item');
                 const lineAmount = invMatch ? (Number(invMatch.price || 0) / divisor) : null;
                 return {
                     serial: serial,
+                    image: (invMatch && invMatch.image) || fallback,
                     name: cleanTitle,
                     desc: invMatch ? (invMatch.details || '') : '',
                     specs: invMatch ? [invMatch.caratWeight ? `${invMatch.caratWeight} CT` : '', invMatch.goldColor || invMatch.metal || ''].filter(Boolean).join(' • ') : '',
                     amount: lineAmount
                 };
             });
-        }
-
-        function parseDivisorFromTier(tier) {
-            const m = String(tier || '').match(/÷\s*([\d.]+)/);
-            return m && parseFloat(m[1]) > 0 ? parseFloat(m[1]) : 1;
         }
 
         function setModalDocumentKind(kind) {
@@ -2467,9 +2618,10 @@ function exportCustomerAnalyticsCsv() {
             });
 
             const labels = {
-                tax_invoice: 'חשבונית מס (Tax Invoice)',
-                receipt: 'קבלה (Official Receipt)',
-                credit_note: 'חשבונית זיכוי (Return Invoice)'
+                tax_invoice: 'תעודת משלוח',
+                receipt: 'קבלה',
+                credit_note: 'חשבונית זיכוי',
+                order_summary: 'פירוט הזמנה'
             };
             document.getElementById('receipt-active-doc-pill').textContent = `Sending: ${labels[kind] || labels.tax_invoice}`;
             if (activeReceiptOrder) {
@@ -2500,332 +2652,207 @@ function exportCustomerAnalyticsCsv() {
             document.getElementById('receipt-modal').classList.remove('hidden');
         }
 
-function getFinalTotalIlsNumber() {
-    const divisor = getEffectiveDivisor();
-    const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
-    const subtotalUsd = originalTotalUsd / divisor;
-    return subtotalUsd * (1 + TAX_RATE) * ILS_FIXED_RATE;
-}
-
-/* ---------------- CASH "INCLUDE TAXES?" PROMPT & CALCULATION (IN NIS ₪) ---------------- */
-
-function getCashEnteredAmount() {
-    return parseFloat(document.getElementById('pay-cash').value) || 0;
-}
-
-function getCashCoverageAgainstTotalDue() {
-    const cashInput = getCashEnteredAmount();
-    if (cashInput <= 0) return 0;
-    return cashIncludesTax ? cashInput : cashInput * (1 + TAX_RATE);
-}
-
-function updateCashBadgeUi() {
-    const badge = document.getElementById('cash-tax-badge');
-    const hint = document.getElementById('cash-credit-hint');
-    const cashInput = getCashEnteredAmount();
-    const coverage = getCashCoverageAgainstTotalDue();
-
-    if (cashIncludesTax) {
-        badge.textContent = 'Incl. Tax: YES';
-        badge.className = 'text-[10px] px-1.5 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800 hover:opacity-80';
-    } else {
-        const taxPart = cashInput * TAX_RATE;
-        badge.textContent = `Incl. Tax: NO (-₪${taxPart.toFixed(2)} tax)`;
-        badge.className = 'text-[10px] px-1.5 py-0.5 rounded font-semibold bg-amber-100 text-amber-900 hover:opacity-80';
-    }
-
-    hint.textContent = cashIncludesTax
-        ? `Covers ₪${coverage.toFixed(2)} of total due`
-        : `Excl. ₪${(cashInput * TAX_RATE).toFixed(2)} tax → covers ₪${coverage.toFixed(2)} of total due`;
-}
-
-function promptCashTaxChoice() {
-    const cashVal = getCashEnteredAmount();
-    if (cashVal <= 0) {
-        lastPromptedCashValue = null;
-        recalculatePayments();
-        return;
-    }
-    if (lastPromptedCashValue === cashVal) {
-        recalculatePayments();
-        return;
-    }
-    lastPromptedCashValue = cashVal;
-
-    const withTaxCoverage = cashVal;
-    const withoutTaxCoverage = cashVal * (1 + TAX_RATE);
-    const taxExcluded = cashVal * TAX_RATE;
-
-    document.getElementById('cash-tax-modal-detail').innerHTML =
-        `Cash entered: <strong>₪${cashVal.toFixed(2)}</strong><br>` +
-        `• <strong>Yes (Incl. Tax):</strong> Deducts <strong>₪${withTaxCoverage.toFixed(2)}</strong> from total due.<br>` +
-        `• <strong>No (Excl. Tax):</strong> Excludes <strong>₪${taxExcluded.toFixed(2)}</strong> tax (deducts <strong>₪${withoutTaxCoverage.toFixed(2)}</strong> from total due).`;
-
-    document.getElementById('cash-tax-modal').classList.remove('hidden');
-}
-
-function resolveCashTaxChoice(includeTax) {
-    cashIncludesTax = includeTax;
-    document.getElementById('cash-tax-modal').classList.add('hidden');
-    recalculatePayments();
-}
-
-function toggleCashTaxMode() {
-    cashIncludesTax = !cashIncludesTax;
-    recalculatePayments();
-}
-
-function recalculatePayments() {
-    updateCashBadgeUi();
-    const finalTotalIls = getFinalTotalIlsNumber();
-    const cashCoverage = getCashCoverageAgainstTotalDue();
-    const check = parseFloat(document.getElementById('pay-check').value) || 0;
-    const bank = parseFloat(document.getElementById('pay-bank').value) || 0;
-    const account = parseFloat(document.getElementById('pay-account').value) || 0;
-
-    const totalCovered = cashCoverage + check + bank + account;
-    const remaining = finalTotalIls - totalCovered;
-
-    const el = document.getElementById('unallocated-balance');
-    el.textContent = `₪${remaining.toFixed(2)}`;
-    el.className = Math.abs(remaining) < 0.05 ? 'font-bold text-emerald-700' : 'font-bold text-red-600';
-}
-
-function fillRemainingTo(field) {
-    const finalTotalIls = getFinalTotalIlsNumber();
-    const cashCoverage = field === 'cash' ? 0 : getCashCoverageAgainstTotalDue();
-    const check = field === 'check' ? 0 : (parseFloat(document.getElementById('pay-check').value) || 0);
-    const bank = field === 'bank' ? 0 : (parseFloat(document.getElementById('pay-bank').value) || 0);
-    const account = field === 'account' ? 0 : (parseFloat(document.getElementById('pay-account').value) || 0);
-
-    const rem = Math.max(0, finalTotalIls - (cashCoverage + check + bank + account));
-    if (field === 'cash') {
-        cashIncludesTax = true;
-        lastPromptedCashValue = Number(rem.toFixed(2));
-    }
-    document.getElementById('pay-' + field).value = rem.toFixed(2);
-    recalculatePayments();
-}
-
-async function submitOrder() {
-    if (cart.length === 0) {
-        showToast('Add at least one item to complete an order.');
-        return;
-    }
-
-    const totals = recalculateTotals();
-    const cashEnteredIls = getCashEnteredAmount();
-    const cashCoverageIls = getCashCoverageAgainstTotalDue();
-    const checkIls = parseFloat(document.getElementById('pay-check').value) || 0;
-    const bankIls = parseFloat(document.getElementById('pay-bank').value) || 0;
-    const accountIls = parseFloat(document.getElementById('pay-account').value) || 0;
-
-    const totalCoveredIls = cashCoverageIls + checkIls + bankIls + accountIls;
-    let finalCashIls = cashEnteredIls;
-
-    if (totalCoveredIls === 0 && totals.finalTotalIls > 0) {
-        finalCashIls = Number(totals.finalTotalIls.toFixed(2));
-        cashIncludesTax = true;
-    } else if (Math.abs(totals.finalTotalIls - totalCoveredIls) > 0.25) {
-        showToast(`Payments (₪${totalCoveredIls.toFixed(2)}) must equal Total Due (₪${totals.finalTotalIls.toFixed(2)}).`);
-        return;
-    }
-
-    const custId = document.getElementById('pos-customer-select').value;
-    const custObj = portalData.customers.find(c => c.customerId === custId);
-    if (accountIls > 0 && !custObj) {
-        showToast('Please select or create a Customer when placing an amount On Account.');
-        return;
-    }
-
-    // Store USD equivalents in the Orders ledger columns while preserving exact NIS amounts in notes
-    const cashUsd = Number((finalCashIls / ILS_FIXED_RATE).toFixed(2));
-    const checkUsd = Number((checkIls / ILS_FIXED_RATE).toFixed(2));
-    const bankUsd = Number((bankIls / ILS_FIXED_RATE).toFixed(2));
-    const accountUsd = Number((accountIls / ILS_FIXED_RATE).toFixed(2));
-
-    const cashTag = cashIncludesTax
-        ? `Cash incl. tax: ₪${finalCashIls.toFixed(2)}`
-        : `Cash excl. tax: ₪${finalCashIls.toFixed(2)} (gross ₪${(finalCashIls * (1 + TAX_RATE)).toFixed(2)})`;
-    const existingNotes = document.getElementById('pay-notes').value.trim();
-    const nisSummaryTag = `NIS_SPLIT|cash=${finalCashIls.toFixed(2)}|check=${checkIls.toFixed(2)}|bank=${bankIls.toFixed(2)}|acct=${accountIls.toFixed(2)}|total=${totals.finalTotalIls.toFixed(2)}`;
-    const combinedNotes = [
-        finalCashIls > 0 ? cashTag : '',
-        existingNotes,
-        nisSummaryTag
-    ].filter(Boolean).join(' • ');
-
-    const btn = document.getElementById('complete-order-btn');
-    btn.disabled = true;
-    btn.textContent = 'Recording Order...';
-
-    try {
-        const cartSnapshot = [...cart];
-        const res = await apiPost({
-            action: 'createOrder',
-            order: {
-                customerId: custObj ? custObj.customerId : '',
-                customerName: custObj ? custObj.fullName : 'Walk-In Client',
-                items: cartSnapshot,
-                originalTotal: Number(totals.originalTotal.toFixed(2)),
-                divisionTier: totals.divisor === 1 ? 'Original' : `÷ ${totals.divisor}`,
-                subtotal: Number(totals.subtotal.toFixed(2)),
-                taxEnabled: true,
-                taxAmount: Number(totals.taxAmount.toFixed(2)),
-                finalTotal: Number(totals.finalTotal.toFixed(2)),
-                cashPaid: cashUsd,
-                checkPaid: checkUsd,
-                bankPaid: bankUsd,
-                accountOwed: accountUsd,
-                paymentNotes: combinedNotes
+        function extractOrderNisBreakdown(order) {
+            const sign = (Number(order.finalTotal || 0) < 0 || String(order.orderId || '').startsWith('RET-') || Boolean(order.isReturn)) ? -1 : 1;
+            if (order.nisPayments) {
+                return {
+                    cash: Math.abs(Number(order.nisPayments.cash || 0)) * sign,
+                    check: Math.abs(Number(order.nisPayments.check || 0)) * sign,
+                    bank: Math.abs(Number(order.nisPayments.bank || 0)) * sign,
+                    account: Math.abs(Number(order.nisPayments.account || 0)) * sign,
+                    total: Math.abs(Number(order.nisPayments.total || 0)) * sign
+                };
             }
-        });
-
-        portalData = res.data;
-        cart = [];
-        cashIncludesTax = true;
-        lastPromptedCashValue = null;
-        ['pay-cash', 'pay-check', 'pay-bank', 'pay-account', 'pay-notes'].forEach(id => document.getElementById(id).value = '');
-        syncAllViews();
-        openReceiptModal({
-            ...res.order,
-            items: cartSnapshot,
-            nisPayments: {
-                cash: finalCashIls,
-                check: checkIls,
-                bank: bankIls,
-                account: accountIls,
-                total: totals.finalTotalIls
+            const notesStr = String(order.paymentNotes || '');
+            const m = notesStr.match(/NIS_SPLIT\|cash=([\d.-]+)\|check=([\d.-]+)\|bank=([\d.-]+)\|acct=([\d.-]+)\|total=([\d.-]+)/);
+            if (m) {
+                return {
+                    cash: parseFloat(m[1]) * sign,
+                    check: parseFloat(m[2]) * sign,
+                    bank: parseFloat(m[3]) * sign,
+                    account: parseFloat(m[4]) * sign,
+                    total: parseFloat(m[5]) * sign
+                };
             }
-        });
-        showToast(`Order ${res.order.orderId} saved!`);
-    } catch (err) {
-        showToast('Order Error: ' + err.message);
-    } finally {
-        btn.disabled = false;
-        btn.textContent = 'Complete Sale & Open חשבונית מס / Receipt';
-    }
-}
+            return {
+                cash: Number(order.cashPaid || 0) * ILS_FIXED_RATE,
+                check: Number(order.checkPaid || 0) * ILS_FIXED_RATE,
+                bank: Number(order.bankPaid || 0) * ILS_FIXED_RATE,
+                account: Number(order.accountOwed || 0) * ILS_FIXED_RATE,
+                total: Number(order.finalTotal || 0) * ILS_FIXED_RATE
+            };
+        }
 
-function extractOrderNisBreakdown(order) {
-    const sign = (Number(order.finalTotal || 0) < 0 || String(order.orderId || '').startsWith('RET-') || Boolean(order.isReturn)) ? -1 : 1;
-    if (order.nisPayments) {
-        return {
-            cash: Math.abs(Number(order.nisPayments.cash || 0)) * sign,
-            check: Math.abs(Number(order.nisPayments.check || 0)) * sign,
-            bank: Math.abs(Number(order.nisPayments.bank || 0)) * sign,
-            account: Math.abs(Number(order.nisPayments.account || 0)) * sign,
-            total: Math.abs(Number(order.nisPayments.total || 0)) * sign
-        };
-    }
-    const notesStr = String(order.paymentNotes || '');
-    const m = notesStr.match(/NIS_SPLIT\|cash=([\d.-]+)\|check=([\d.-]+)\|bank=([\d.-]+)\|acct=([\d.-]+)\|total=([\d.-]+)/);
-    if (m) {
-        return {
-            cash: parseFloat(m[1]) * sign,
-            check: parseFloat(m[2]) * sign,
-            bank: parseFloat(m[3]) * sign,
-            account: parseFloat(m[4]) * sign,
-            total: parseFloat(m[5]) * sign
-        };
-    }
-    return {
-        cash: Number(order.cashPaid || 0) * ILS_FIXED_RATE,
-        check: Number(order.checkPaid || 0) * ILS_FIXED_RATE,
-        bank: Number(order.bankPaid || 0) * ILS_FIXED_RATE,
-        account: Number(order.accountOwed || 0) * ILS_FIXED_RATE,
-        total: Number(order.finalTotal || 0) * ILS_FIXED_RATE
-    };
-}
+        function getCleanCustomerNotes(notes) {
+            return String(notes || '')
+                .split('•')
+                .map(s => s.trim())
+                .filter(s => s && !s.startsWith('NIS_SPLIT|'))
+                .join(' • ');
+        }
 
-function getCleanCustomerNotes(notes) {
-    return String(notes || '')
-        .split('•')
-        .map(s => s.trim())
-        .filter(s => s && !s.startsWith('NIS_SPLIT|'))
-        .join(' • ');
-}
+        function getDividedTotalIlsOnly(order) {
+            const divisor = parseDivisorFromTier(order.divisionTier);
+            const lineItems = parseLineItemsForDisplay(order);
 
-function renderReceiptBody(order, docKind) {
-    const isReturn = docKind === 'credit_note';
-    const isReceipt = docKind === 'receipt';
+            const hasAllItemAmounts = lineItems.length > 0 && lineItems.every(li => li.amount !== null && !Number.isNaN(Number(li.amount)));
+            if (hasAllItemAmounts) {
+                const sumDividedUsd = lineItems.reduce((acc, li) => acc + Number(li.amount || 0), 0);
+                return sumDividedUsd * ILS_FIXED_RATE;
+            }
 
-    document.getElementById('receipt-doc-title-he').textContent = isReturn
-        ? 'חשבונית זיכוי'
-        : (isReceipt ? 'קבלה' : 'חשבונית מס');
+            if (order.subtotal !== undefined && order.subtotal !== null && Number(order.subtotal) !== 0) {
+                return Number(order.subtotal) * ILS_FIXED_RATE;
+            }
 
-    document.getElementById('receipt-doc-subtitle').textContent = isReturn
-        ? 'Fine Lab-Grown Diamond Jewelry • Return Tax Invoice / Credit Note (חשבונית זיכוי)'
-        : (isReceipt
-            ? 'Fine Lab-Grown Diamond Jewelry • Official Payment Receipt (קבלה)'
-            : 'Fine Lab-Grown Diamond Jewelry • Official Tax Invoice (חשבונית מס)');
+            const origUsd = Number(order.originalTotal || 0);
+            return (origUsd / divisor) * ILS_FIXED_RATE;
+        }
 
-    const sign = isReturn ? -1 : 1;
-    const subIlsVal = (Math.abs(Number(order.subtotal || 0)) * ILS_FIXED_RATE * sign);
-    const taxIlsVal = (Math.abs(Number(order.taxAmount || 0)) * ILS_FIXED_RATE * sign);
-    const nisSplit = extractOrderNisBreakdown(order);
-    const finIlsVal = nisSplit.total ? (Math.abs(nisSplit.total) * sign) : (Math.abs(Number(order.finalTotal || 0)) * ILS_FIXED_RATE * sign);
+        function renderReceiptBody(order, docKind) {
+            const isOrderSummary = docKind === 'order_summary';
+            const isReturn = docKind === 'credit_note';
+            const isReceipt = docKind === 'receipt';
+            const orderNum = order.orderId || '-';
 
-    const lineItems = parseLineItemsForDisplay(order);
-    const itemsHtml = lineItems.length > 0 ? `
-        <div class="border border-cream divide-y divide-cream bg-white">
-            ${lineItems.map(li => {
-                const itemIls = li.amount !== null ? (Math.abs(li.amount) * ILS_FIXED_RATE * sign) : null;
-                return `
-                    <div class="p-3 flex items-start justify-between gap-3">
-                        <div class="space-y-0.5 min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                ${li.serial ? `<span class="bg-charcoal text-ivory text-[10px] font-mono px-2 py-0.5">#${li.serial}</span>` : ''}
-                                <span class="font-semibold text-charcoal">${li.name}</span>
-                            </div>
-                            ${li.desc ? `<div class="text-[11px] text-muted">${li.desc}</div>` : ''}
-                            ${li.specs ? `<div class="text-[10px] text-champagne-dark font-medium">${li.specs}</div>` : ''}
+            document.getElementById('receipt-doc-title-he').textContent = isOrderSummary
+                ? 'פירוט הזמנה'
+                : (isReturn ? 'חשבונית זיכוי' : (isReceipt ? 'קבלה' : 'תעודת משלוח'));
+
+            const docLabelEn = isOrderSummary
+                ? 'Order Details'
+                : (isReturn ? 'Credit Note' : (isReceipt ? 'Receipt' : 'Delivery Note'));
+
+            document.getElementById('receipt-doc-subtitle').textContent =
+                `Order #${orderNum} • Fine Lab-Grown Diamond Jewelry • ${docLabelEn}`;
+
+            const fallback = getFallbackImage();
+            const lineItems = parseLineItemsForDisplay(order);
+
+            if (isOrderSummary) {
+                const exactDividedIls = getDividedTotalIlsOnly(order);
+                const itemsHtml = lineItems.length > 0 ? `
+                    <div class="border border-cream divide-y divide-cream bg-white">
+                        ${lineItems.map(li => {
+                            const itemIls = li.amount !== null ? (Number(li.amount) * ILS_FIXED_RATE) : null;
+                            return `
+                                <div class="print-line-item p-3 flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <img src="${li.image || fallback}" alt="${li.name}"
+                                             onerror="this.src='${fallback}'"
+                                             class="w-11 h-11 object-contain bg-cream p-0.5 border border-cream shrink-0">
+                                        <div class="space-y-0.5 min-w-0">
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                ${li.serial ? `<span class="bg-charcoal text-ivory text-[10px] font-mono px-2 py-0.5">#${li.serial}</span>` : ''}
+                                                <span class="font-semibold text-charcoal">${li.name}</span>
+                                            </div>
+                                            ${li.desc ? `<div class="text-[11px] text-muted">${li.desc}</div>` : ''}
+                                            ${li.specs ? `<div class="text-[10px] text-champagne-dark font-medium">${li.specs}</div>` : ''}
+                                        </div>
+                                    </div>
+                                    ${itemIls !== null ? `
+                                        <div class="font-serif font-bold text-charcoal whitespace-nowrap">
+                                            ₪${itemIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : `<div class="p-3 border border-cream bg-white font-medium">${order.itemsSummary || '-'}</div>`;
+
+                document.getElementById('receipt-content').innerHTML = `
+                    <div class="grid grid-cols-2 gap-2 bg-ivory p-3 border border-cream">
+                        <div><span class="text-muted">Order #:</span> <strong>${orderNum}</strong></div>
+                        <div><span class="text-muted">Date:</span> <strong>${order.date}</strong></div>
+                        <div><span class="text-muted">Customer / לקוח:</span> <strong>${order.customerName}</strong></div>
+                        <div><span class="text-muted">Representative:</span> <strong>${order.merchantName}</strong></div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-muted mb-1.5">
+                            Ordered Items (פירוט פריטים)
                         </div>
-                        ${itemIls !== null ? `
-                            <div class="font-serif font-bold text-charcoal whitespace-nowrap">
-                                ₪${itemIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </div>
-                        ` : ''}
+                        ${itemsHtml}
+                    </div>
+                    <div class="border-t border-cream pt-3">
+                        <div class="flex justify-between text-base font-serif font-bold text-charcoal">
+                            <span>Total (סה"כ):</span>
+                            <span>₪${exactDividedIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
                     </div>
                 `;
-            }).join('')}
-        </div>
-    ` : `<div class="p-3 border border-cream bg-white font-medium">${order.itemsSummary || '-'}</div>`;
+                return;
+            }
 
-    const cleanNotes = getCleanCustomerNotes(order.paymentNotes);
+            const sign = isReturn ? -1 : 1;
+            const subIlsVal = (Math.abs(Number(order.subtotal || 0)) * ILS_FIXED_RATE * sign);
+            const taxIlsVal = (Math.abs(Number(order.taxAmount || 0)) * ILS_FIXED_RATE * sign);
+            const nisSplit = extractOrderNisBreakdown(order);
+            const finIlsVal = nisSplit.total ? (Math.abs(nisSplit.total) * sign) : (Math.abs(Number(order.finalTotal || 0)) * ILS_FIXED_RATE * sign);
 
-    const container = document.getElementById('receipt-content');
-    container.innerHTML = `
-        <div class="grid grid-cols-2 gap-2 bg-ivory p-3 border border-cream">
-            <div><span class="text-muted">Document #:</span> <strong>${order.orderId}</strong></div>
-            <div><span class="text-muted">Date:</span> <strong>${order.date}</strong></div>
-            <div><span class="text-muted">Customer / לקוח:</span> <strong>${order.customerName}</strong></div>
-            <div><span class="text-muted">Representative:</span> <strong>${order.merchantName}</strong></div>
-        </div>
-        <div>
-            <div class="text-[11px] uppercase tracking-wider text-muted mb-1.5">
-                ${isReturn ? 'Returned Items (פריטים שהוחזרו)' : 'Items Purchased (פריטים שנרכשו)'}
-            </div>
-            ${itemsHtml}
-        </div>
-        <div class="space-y-1.5 border-t border-cream pt-3">
-            <div class="flex justify-between"><span class="text-muted">Subtotal before VAT (לפני מע"מ):</span><span>₪${subIlsVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-            <div class="flex justify-between"><span class="text-muted">VAT 18% (מע"מ 18%):</span><span>₪${taxIlsVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-            <div class="flex justify-between text-base font-serif font-bold pt-2 border-t border-cream ${isReturn ? 'text-red-700' : ''}">
-                <span>${isReturn ? 'Total Credit (סה"כ זיכוי):' : 'Total incl. VAT (סה"כ כולל מע"מ):'}</span>
-                <span>₪${finIlsVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-            </div>
-        </div>
-        <div class="bg-ivory p-3 border border-cream space-y-1">
-            <div class="text-[10px] uppercase tracking-wider text-muted">${isReturn ? 'Refund / Credit Breakdown' : 'Payment Breakdown (פירוט תשלומים)'}</div>
-            ${nisSplit.cash !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Cash Refund:' : 'Cash Paid (מזומן):'}</span><span>₪${nisSplit.cash.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
-            ${nisSplit.check !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Check Refund:' : 'Check Paid (צ׳ק):'}</span><span>₪${nisSplit.check.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
-            ${nisSplit.bank !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Bank Refund:' : 'Bank Transfer (העברה בנקאית):'}</span><span>₪${nisSplit.bank.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
-            ${nisSplit.account !== 0 ? `<div class="flex justify-between text-amber-800 font-semibold"><span>${isReturn ? 'Credit On Account:' : 'Balance Placed On Account (חוב / חשבון):'}</span><span>₪${nisSplit.account.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
-            ${cleanNotes ? `<div class="text-muted pt-1">Notes: ${cleanNotes}</div>` : ''}
-        </div>
-    `;
-}
+            const itemsHtml = lineItems.length > 0 ? `
+                <div class="border border-cream divide-y divide-cream bg-white">
+                    ${lineItems.map(li => {
+                        const itemIls = li.amount !== null ? (Math.abs(li.amount) * ILS_FIXED_RATE * sign) : null;
+                        return `
+                            <div class="print-line-item p-3 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img src="${li.image || fallback}" alt="${li.name}"
+                                         onerror="this.src='${fallback}'"
+                                         class="w-11 h-11 object-contain bg-cream p-0.5 border border-cream shrink-0">
+                                    <div class="space-y-0.5 min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            ${li.serial ? `<span class="bg-charcoal text-ivory text-[10px] font-mono px-2 py-0.5">#${li.serial}</span>` : ''}
+                                            <span class="font-semibold text-charcoal">${li.name}</span>
+                                        </div>
+                                        ${li.desc ? `<div class="text-[11px] text-muted">${li.desc}</div>` : ''}
+                                        ${li.specs ? `<div class="text-[10px] text-champagne-dark font-medium">${li.specs}</div>` : ''}
+                                    </div>
+                                </div>
+                                ${itemIls !== null ? `
+                                    <div class="font-serif font-bold text-charcoal whitespace-nowrap">
+                                        ₪${itemIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            ` : `<div class="p-3 border border-cream bg-white font-medium">${order.itemsSummary || '-'}</div>`;
+
+            const cleanNotes = getCleanCustomerNotes(order.paymentNotes);
+
+            document.getElementById('receipt-content').innerHTML = `
+                <div class="grid grid-cols-2 gap-2 bg-ivory p-3 border border-cream">
+                    <div><span class="text-muted">Order #:</span> <strong>${orderNum}</strong></div>
+                    <div><span class="text-muted">Date:</span> <strong>${order.date}</strong></div>
+                    <div><span class="text-muted">Customer / לקוח:</span> <strong>${order.customerName}</strong></div>
+                    <div><span class="text-muted">Representative:</span> <strong>${order.merchantName}</strong></div>
+                </div>
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-muted mb-1.5">
+                        ${isReturn ? 'Returned Items (פריטים שהוחזרו)' : 'Items Purchased (פריטים שנרכשו)'}
+                    </div>
+                    ${itemsHtml}
+                </div>
+                <div class="space-y-1.5 border-t border-cream pt-3">
+                    <div class="flex justify-between"><span class="text-muted">Subtotal before VAT (לפני מע"מ):</span><span>₪${subIlsVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                    <div class="flex justify-between"><span class="text-muted">VAT 18% (מע"מ 18%):</span><span>₪${taxIlsVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                    <div class="flex justify-between text-base font-serif font-bold pt-2 border-t border-cream ${isReturn ? 'text-red-700' : ''}">
+                        <span>${isReturn ? 'Total Credit (סה"כ זיכוי):' : 'Total incl. VAT (סה"כ כולל מע"מ):'}</span>
+                        <span>₪${finIlsVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>
+                </div>
+                <div class="bg-ivory p-3 border border-cream space-y-1">
+                    <div class="text-[10px] uppercase tracking-wider text-muted">${isReturn ? 'Refund / Credit Breakdown' : 'Payment Breakdown (פירוט תשלומים)'}</div>
+                    ${nisSplit.cash !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Cash Refund:' : 'Cash Paid (מזומן):'}</span><span>₪${nisSplit.cash.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
+                    ${nisSplit.check !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Check Refund:' : 'Check Paid (צ׳ק):'}</span><span>₪${nisSplit.check.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
+                    ${nisSplit.bank !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Bank Refund:' : 'Bank Transfer (העברה בנקאית):'}</span><span>₪${nisSplit.bank.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
+                    ${nisSplit.account !== 0 ? `<div class="flex justify-between text-amber-800 font-semibold"><span>${isReturn ? 'Credit On Account:' : 'Balance Placed On Account (חוב / חשבון):'}</span><span>₪${nisSplit.account.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>` : ''}
+                    ${cleanNotes ? `<div class="text-muted pt-1">Notes: ${cleanNotes}</div>` : ''}
+                </div>
+            `;
+        }
 
         function printActiveDocument() {
             if (!activeReceiptOrder) return;
