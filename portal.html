@@ -652,7 +652,72 @@
                         </table>
                     </div>
                 </div>
+<!-- Analytics by Customer (Admin Only) -->
+<div class="bg-white border border-cream shadow-sm">
+    <div class="p-5 border-b border-cream flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+            <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Client Ledger &amp; History</span>
+            <h3 class="font-serif text-xl">Analytics by Customer (Owes, Paid, Items &amp; History)</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <select id="customer-analytics-filter" onchange="renderCustomerAnalyticsTable()" class="px-3 py-2 bg-ivory border border-cream text-xs">
+                <option value="all">All Customers</option>
+                <option value="owes">Owes Balance Only (&gt; $0)</option>
+                <option value="settled">Settled / Zero Balance</option>
+            </select>
+            <input type="text" id="customer-analytics-search" oninput="renderCustomerAnalyticsTable()" placeholder="Search customer, serial #, item..."
+                   class="px-3 py-2 bg-ivory border border-cream text-xs w-56 focus:outline-none focus:border-champagne">
+            <button onclick="exportCustomerAnalyticsCsv()" class="bg-charcoal text-ivory px-4 py-2 text-[11px] uppercase tracking-wider hover:bg-champagne transition">
+                <i class="fas fa-download mr-1.5"></i> Export CSV
+            </button>
+        </div>
+    </div>
 
+    <div class="overflow-x-auto max-h-[520px] overflow-y-auto">
+        <table class="w-full text-left text-xs">
+            <thead class="bg-cream/70 uppercase tracking-wider text-muted border-b border-cream sticky top-0">
+                <tr>
+                    <th class="p-4">Customer</th>
+                    <th class="p-4">Owes (Balance)</th>
+                    <th class="p-4">Paid (Cash / Check / Bank)</th>
+                    <th class="p-4">Total Billed</th>
+                    <th class="p-4">Items (Serials &amp; Models)</th>
+                    <th class="p-4">Orders &amp; Last Activity</th>
+                    <th class="p-4 text-right">History</th>
+                </tr>
+            </thead>
+            <tbody id="analytics-customer-body" class="divide-y divide-cream"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Customer History Detail Modal -->
+<div id="customer-history-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-3xl w-full p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-start justify-between border-b border-cream pb-4 gap-4">
+            <div>
+                <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Full Client Ledger</span>
+                <h3 id="cust-hist-title" class="font-serif text-2xl text-charcoal mt-0.5"></h3>
+                <p id="cust-hist-meta" class="text-xs text-muted mt-1"></p>
+            </div>
+            <button type="button" onclick="closeCustomerHistoryModal()" class="text-muted hover:text-charcoal p-1">
+                <i class="fas fa-times text-lg"></i>
+            </button>
+        </div>
+
+        <div id="cust-hist-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <div>
+            <h4 class="text-xs uppercase tracking-widest font-semibold text-charcoal mb-2">Purchased &amp; Returned Items</h4>
+            <div id="cust-hist-items" class="bg-ivory border border-cream p-3 text-xs space-y-1.5"></div>
+        </div>
+
+        <div>
+            <h4 class="text-xs uppercase tracking-widest font-semibold text-charcoal mb-2">Order &amp; Return History</h4>
+            <div id="cust-hist-orders" class="border border-cream divide-y divide-cream text-xs"></div>
+        </div>
+    </div>
+</div>
                 <!-- Grouped Reports: By Model, Category & Description -->
                 <div class="bg-white border border-cream shadow-sm">
                     <div class="p-5 border-b border-cream flex flex-col lg:flex-row lg:items-center justify-between gap-4">
