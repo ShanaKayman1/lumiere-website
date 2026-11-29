@@ -2137,63 +2137,62 @@ function renderAllocationsSummary() {
             renderAnalyticsCharts();
         }
 
-        function renderMerchantBulkTable() {
-            const tbody = document.getElementById('analytics-merchant-body');
-            if (!tbody) return;
+       function renderMerchantBulkTable() {
+    const tbody = document.getElementById('analytics-merchant-body');
+    if (!tbody) return;
 
-            const inv = portalData.inventory || [];
-            const orders = portalData.orders || [];
-            const activeItems = inv.filter(i => (i.status || '').toLowerCase() !== 'sold');
+    const inv = portalData.inventory || [];
+    const orders = portalData.orders || [];
+    const activeItems = inv.filter(i => String(i.status || '').toLowerCase() !== 'sold');
 
-            const buckets = [{ name: 'Main Vault (Unassigned)', role: 'Vault', isVault: true }];
-            (portalData.merchants || []).forEach(m => {
-                buckets.push({ name: m.name, role: m.role, isVault: false });
-            });
+    const buckets = [{ name: 'Main Vault (Unassigned)', role: 'Vault', isVault: true }];
+    getResolvedMerchantsList().forEach(m => {
+        buckets.push({ name: m.name, role: m.role, isVault: false });
+    });
 
-            lastMerchantBulkRows = buckets.map(b => {
-                const stock = b.isVault
-                    ? activeItems.filter(i => !i.assignedTo)
-                    : activeItems.filter(i => i.assignedTo.toLowerCase() === b.name.toLowerCase());
+    lastMerchantBulkRows = buckets.map(b => {
+        const stock = b.isVault
+            ? activeItems.filter(i => !String(i.assignedTo || '').trim())
+            : activeItems.filter(i => String(i.assignedTo || '').trim().toLowerCase() === b.name.toLowerCase());
 
-                const merchOrders = b.isVault
-                    ? []
-                    : orders.filter(o => (o.merchantName || '').toLowerCase() === b.name.toLowerCase());
+        const merchOrders = b.isVault
+            ? []
+            : orders.filter(o => String(o.merchantName || '').trim().toLowerCase() === b.name.toLowerCase());
 
-                return {
-                    name: b.name,
-                    role: b.role,
-                    isVault: b.isVault,
-                    pieceCount: stock.length,
-                    retailValue: stock.reduce((s, i) => s + (Number(i.price) || 0), 0),
-                    costValue: stock.reduce((s, i) => s + (Number(i.cost) || 0), 0),
-                    ordersCount: merchOrders.length,
-                    salesRevenue: merchOrders.reduce((s, o) => s + (Number(o.finalTotal) || 0), 0),
-                    accountOwed: merchOrders.reduce((s, o) => s + (Number(o.accountOwed) || 0), 0),
-                    serials: stock.map(i => i.id)
-                };
-            });
+        return {
+            name: b.name,
+            role: b.role,
+            isVault: b.isVault,
+            pieceCount: stock.length,
+            retailValue: stock.reduce((s, i) => s + (Number(i.price) || 0), 0),
+            costValue: stock.reduce((s, i) => s + (Number(i.cost) || 0), 0),
+            ordersCount: merchOrders.length,
+            salesRevenue: merchOrders.reduce((s, o) => s + (Number(o.finalTotal) || 0), 0),
+            accountOwed: merchOrders.reduce((s, o) => s + (Number(o.accountOwed) || 0), 0),
+            serials: stock.map(i => i.id)
+        };
+    });
 
-            tbody.innerHTML = lastMerchantBulkRows.map((r, idx) => `
-                <tr class="hover:bg-ivory/60">
-                    <td class="p-4">
-                        <div class="font-semibold text-charcoal">${r.name}</div>
-                        <div class="text-[10px] uppercase tracking-wider text-muted">${r.role}</div>
-                    </td>
-                    <td class="p-4 font-bold text-charcoal">${r.pieceCount} pcs</td>
-                    <td class="p-4 font-serif font-semibold">$${r.retailValue.toLocaleString()}</td>
-                    <td class="p-4 text-muted">$${r.costValue.toLocaleString()}</td>
-                    <td class="p-4">${r.isVault ? '-' : r.ordersCount}</td>
-                    <td class="p-4 font-serif font-bold text-emerald-700">${r.isVault ? '-' : '$' + r.salesRevenue.toLocaleString()}</td>
-                    <td class="p-4 ${r.accountOwed > 0 ? 'text-amber-700 font-semibold' : 'text-muted'}">${r.isVault ? '-' : '$' + r.accountOwed.toLocaleString()}</td>
-                    <td class="p-4 text-right">
-                        <button onclick="copyMerchantAuditList(${idx})" class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
-                            Copy Count Sheet
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
+    tbody.innerHTML = lastMerchantBulkRows.map((r, idx) => `
+        <tr class="hover:bg-ivory/60">
+            <td class="p-4">
+                <div class="font-semibold text-charcoal">${r.name}</div>
+                <div class="text-[10px] uppercase tracking-wider text-muted">${r.role}</div>
+            </td>
+            <td class="p-4 font-bold text-charcoal">${r.pieceCount} pcs</td>
+            <td class="p-4 font-serif font-semibold">$${r.retailValue.toLocaleString()}</td>
+            <td class="p-4 text-muted">$${r.costValue.toLocaleString()}</td>
+            <td class="p-4">${r.isVault ? '-' : r.ordersCount}</td>
+            <td class="p-4 font-serif font-bold text-emerald-700">${r.isVault ? '-' : '$' + r.salesRevenue.toLocaleString()}</td>
+            <td class="p-4 ${r.accountOwed > 0 ? 'text-amber-700 font-semibold' : 'text-muted'}">${r.isVault ? '-' : '$' + r.accountOwed.toLocaleString()}</td>
+            <td class="p-4 text-right">
+                <button onclick="copyMerchantAuditList(${idx})" class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
+                    Copy Count Sheet
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
         function buildCustomerAnalyticsList() {
             const customers = portalData.customers || [];
             const orders = portalData.orders || [];
