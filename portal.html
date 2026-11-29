@@ -1954,9 +1954,10 @@
             document.getElementById('kpi-active-stock').textContent = activeItems.length;
             document.getElementById('kpi-active-value').textContent = `$${activeRetailVal.toLocaleString()}`;
 
-            renderMerchantBulkTable();
-            renderGroupedReportTable();
-            renderAnalyticsCharts();
+        renderMerchantBulkTable();
+renderCustomerAnalyticsTable();
+renderGroupedReportTable();
+renderAnalyticsCharts();
         }
 
         function renderMerchantBulkTable() {
@@ -2015,7 +2016,266 @@
                 </tr>
             `).join('');
         }
+function buildCustomerAnalyticsList() {
+    const customers = portalData.customers || [];
+    const orders = portalData.orders || [];
+    const map = {};
 
+    customers.forEach(c => {
+        const key = (c.customerId || c.fullName || '').trim().toLowerCase();
+        map[key] = {
+            customerId: c.customerId || '',
+            fullName: c.fullName || 'Walk-In Client',
+            company: c.company || '',
+            phone: c.phone || '',
+            email: c.email || '',
+            merchant: c.merchant || '',
+            currentBalanceOwed: Number(c.balanceOwed) || 0,
+            cashPaid: 0,
+            checkPaid: 0,
+            bankPaid: 0,
+            totalPaid: 0,
+            netAccountPosted: 0,
+            totalBilled: 0,
+            orderCount: 0,
+            returnCount: 0,
+            lastDate: '',
+            serials: [],
+            itemsSummaryList: [],
+            history: []
+        };
+    });
+
+    orders.forEach(o => {
+        const custObj = customers.find(c =>
+            (o.customerId && c.customerId === o.customerId) ||
+            (o.customerName && c.fullName.toLowerCase() === String(o.customerName).toLowerCase())
+        );
+        const key = custObj
+            ? (custObj.customerId || custObj.fullName).trim().toLowerCase()
+            : (o.customerId || o.customerName || 'walk-in').trim().toLowerCase();
+
+        if (!map[key]) {
+            map[key] = {
+                customerId: o.customerId || '',
+                fullName: o.customerName || 'Walk-In Client',
+                company: '',
+                phone: '',
+                email: '',
+                merchant: o.merchantName || '',
+                currentBalanceOwed: 0,
+                cashPaid: 0,
+                checkPaid: 0,
+                bankPaid: 0,
+                totalPaid: 0,
+                netAccountPosted: 0,
+                totalBilled: 0,
+                orderCount: 0,
+                returnCount: 0,
+                lastDate: '',
+                serials: [],
+                itemsSummaryList: [],
+                history: []
+            };
+        }
+
+        const entry = map[key];
+        const cash = Number(o.cashPaid) || 0;
+        const check = Number(o.checkPaid) || 0;
+        const bank = Number(o.bankPaid) || 0;
+        const acct = Number(o.accountOwed) || 0;
+        const billed = Number(o.finalTotal) || 0;
+        const isRet = String(o.orderId || '').startsWith('RET-') || billed < 0;
+
+        entry.cashPaid += cash;
+        entry.checkPaid += check;
+        entry.bankPaid += bank;
+        entry.totalPaid += (cash + check + bank);
+        entry.netAccountPosted += acct;
+        entry.totalBilled += billed;
+
+        if (isRet) entry.returnCount++;
+        else entry.orderCount++;
+
+        if (o.date && (!entry.lastDate || String(o.date) > String(entry.lastDate))) {
+            entry.lastDate = o.date;
+        }
+
+        String(o.serialNumbers || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean)
+            .forEach(sn => {
+                if (!entry.serials.includes(sn)) entry.serials.push(sn);
+            });
+
+        if (o.itemsSummary) {
+            entry.itemsSummaryList.push(`${o.orderId}: ${o.itemsSummary}`);
+        }
+
+        entry.history.push(o);
+    });
+
+    return Object.values(map).sort((a, b) => {
+        if (b.currentBalanceOwed !== a.currentBalanceOwed) {
+            return b.currentBalanceOwed - a.currentBalanceOwed;
+        }
+        return b.totalBilled - a.totalBilled;
+    });
+}
+
+function renderCustomerAnalyticsTable() {
+    const tbody = document.getElementById('analytics-customer-body');
+    if (!tbody || !currentUser || currentUser.role !== 'Admin') return;
+
+    const filterVal = document.getElementById('customer-analytics-filter').value;
+    const searchQ = (document.getElementById('customer-analytics-search').value || '').toLowerCase();
+
+    const allRows = buildCustomerAnalyticsList();
+    lastCustomerAnalyticsRows = allRows.filter(r => {
+        if (filterVal === 'owes' && r.currentBalanceOwed <= 0) return false;
+        if (filterVal === 'settled' && r.currentBalanceOwed > 0) return false;
+        if (!searchQ) return true;
+
+        const hay = [
+            r.fullName,
+            r.company,
+            r.phone,
+            r.email,
+            r.merchant,
+            r.serials.join(' '),
+            r.itemsSummaryList.join(' ')
+        ].join(' ').toLowerCase();
+
+        return hay.includes(searchQ);
+    });
+
+    if (lastCustomerAnalyticsRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-muted">No customers match the current filter.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = lastCustomerAnalyticsRows.map((r, idx) => {
+        const paidParts = [];
+        if (r.cashPaid !== 0) paidParts.push(`Cash: $${r.cashPaid.toLocaleString()}`);
+        if (r.checkPaid !== 0) paidParts.push(`Check: $${r.checkPaid.toLocaleString()}`);
+        if (r.bankPaid !== 0) paidParts.push(`Bank: $${r.bankPaid.toLocaleString()}`);
+
+        const serialPreview = r.serials.length
+            ? r.serials.slice(0, 6).map(s => `<span class="inline-block bg-cream px-1.5 py-0.5 font-mono text-[10px] mr-1 mb-1">#${s}</span>`).join('') +
+              (r.serials.length > 6 ? `<span class="text-[10px] text-muted">+${r.serials.length - 6} more</span>` : '')
+            : '<span class="text-muted">None</span>';
+
+        return `
+            <tr class="hover:bg-ivory/60 align-top">
+                <td class="p-4">
+                    <div class="font-semibold text-charcoal">${r.fullName}</div>
+                    <div class="text-[10px] text-muted">${r.company || r.phone || r.email || r.customerId}</div>
+                    ${r.merchant ? `<div class="text-[10px] text-champagne-dark mt-0.5">Rep: ${r.merchant}</div>` : ''}
+                </td>
+                <td class="p-4 font-serif font-bold ${r.currentBalanceOwed > 0 ? 'text-amber-700' : 'text-emerald-700'}">
+                    $${r.currentBalanceOwed.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </td>
+                <td class="p-4">
+                    <div class="font-serif font-bold text-emerald-700">$${r.totalPaid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                    <div class="text-[10px] text-muted mt-0.5 space-y-0.5">${paidParts.join('<br>') || '-'}</div>
+                </td>
+                <td class="p-4 font-serif font-semibold text-charcoal">
+                    $${r.totalBilled.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </td>
+                <td class="p-4 max-w-xs">
+                    <div>${serialPreview}</div>
+                    <div class="text-[10px] text-muted line-clamp-2 mt-0.5">${r.itemsSummaryList.slice(-2).join(' • ') || '-'}</div>
+                </td>
+                <td class="p-4 text-[11px]">
+                    <div><strong>${r.orderCount}</strong> order(s)${r.returnCount ? ` • <span class="text-red-700">${r.returnCount} return(s)</span>` : ''}</div>
+                    <div class="text-[10px] text-muted mt-0.5">Last: ${r.lastDate || '-'}</div>
+                </td>
+                <td class="p-4 text-right">
+                    <button type="button" onclick="openCustomerHistoryModal(${idx})"
+                            class="bg-charcoal text-ivory px-3 py-1.5 text-[10px] uppercase tracking-wider hover:bg-champagne transition">
+                        History (${r.history.length})
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function openCustomerHistoryModal(idx) {
+    const r = lastCustomerAnalyticsRows[idx];
+    if (!r) return;
+
+    document.getElementById('cust-hist-title').textContent = r.fullName;
+    document.getElementById('cust-hist-meta').textContent =
+        [r.company, r.phone, r.email, r.customerId ? `ID: ${r.customerId}` : '', r.merchant ? `Rep: ${r.merchant}` : '']
+            .filter(Boolean).join(' • ');
+
+    document.getElementById('cust-hist-kpis').innerHTML = `
+        <div class="bg-ivory border border-cream p-3">
+            <div class="text-[10px] uppercase tracking-wider text-muted">Current Owes</div>
+            <div class="font-serif text-lg font-bold ${r.currentBalanceOwed > 0 ? 'text-amber-700' : 'text-emerald-700'} mt-1">$${r.currentBalanceOwed.toFixed(2)}</div>
+        </div>
+        <div class="bg-ivory border border-cream p-3">
+            <div class="text-[10px] uppercase tracking-wider text-muted">Total Paid</div>
+            <div class="font-serif text-lg font-bold text-emerald-700 mt-1">$${r.totalPaid.toFixed(2)}</div>
+        </div>
+        <div class="bg-ivory border border-cream p-3">
+            <div class="text-[10px] uppercase tracking-wider text-muted">Total Billed</div>
+            <div class="font-serif text-lg font-bold text-charcoal mt-1">$${r.totalBilled.toFixed(2)}</div>
+        </div>
+        <div class="bg-ivory border border-cream p-3">
+            <div class="text-[10px] uppercase tracking-wider text-muted">Transactions</div>
+            <div class="font-serif text-lg font-bold text-charcoal mt-1">${r.orderCount} Ord / ${r.returnCount} Ret</div>
+        </div>
+    `;
+
+    document.getElementById('cust-hist-items').innerHTML = r.itemsSummaryList.length
+        ? r.itemsSummaryList.map(line => `<div class="border-b border-cream/70 last:border-0 pb-1 last:pb-0">${line}</div>`).join('')
+        : '<div class="text-muted">No items recorded yet.</div>';
+
+    document.getElementById('cust-hist-orders').innerHTML = r.history.length
+        ? r.history.map(o => {
+            const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
+            return `
+                <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isRet ? 'bg-red-50/30' : ''}">
+                    <div class="space-y-0.5">
+                        <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${o.orderId} <span class="text-[11px] font-normal text-muted">• ${o.date} • ${o.merchantName}</span></div>
+                        <div class="text-[11px] text-charcoal">${o.itemsSummary || o.serialNumbers || '-'}</div>
+                        ${o.paymentNotes ? `<div class="text-[10px] text-muted">Notes: ${o.paymentNotes}</div>` : ''}
+                    </div>
+                    <div class="sm:text-right shrink-0 space-y-0.5">
+                        <div class="font-serif font-bold text-sm ${isRet ? 'text-red-700' : 'text-charcoal'}">$${Number(o.finalTotal || 0).toFixed(2)}</div>
+                        <div class="text-[10px] text-muted">
+                            Cash $${Number(o.cashPaid || 0).toFixed(0)} • Check $${Number(o.checkPaid || 0).toFixed(0)} • Bank $${Number(o.bankPaid || 0).toFixed(0)} • Acct $${Number(o.accountOwed || 0).toFixed(0)}
+                        </div>
+                        <button type="button" onclick='closeCustomerHistoryModal(); openReceiptModal(${JSON.stringify(o)});'
+                                class="text-[10px] underline text-champagne-dark font-semibold">Open Document</button>
+                    </div>
+                </div>
+            `;
+        }).join('')
+        : '<div class="p-4 text-muted">No orders or returns on record for this client.</div>';
+
+    document.getElementById('customer-history-modal').classList.remove('hidden');
+}
+
+function closeCustomerHistoryModal() {
+    document.getElementById('customer-history-modal').classList.add('hidden');
+}
+
+function exportCustomerAnalyticsCsv() {
+    const rows = [
+        ['Customer ID', 'Customer Name', 'Company', 'Phone', 'Email', 'Rep', 'Owes ($)', 'Total Paid ($)', 'Cash ($)', 'Check ($)', 'Bank ($)', 'Total Billed ($)', 'Orders', 'Returns', 'Last Activity', 'Serial Numbers', 'Items Summary'],
+        ...lastCustomerAnalyticsRows.map(r => [
+            r.customerId, r.fullName, r.company, r.phone, r.email, r.merchant,
+            r.currentBalanceOwed.toFixed(2), r.totalPaid.toFixed(2), r.cashPaid.toFixed(2),
+            r.checkPaid.toFixed(2), r.bankPaid.toFixed(2), r.totalBilled.toFixed(2),
+            r.orderCount, r.returnCount, r.lastDate, r.serials.join(' '), r.itemsSummaryList.join(' | ')
+        ])
+    ];
+    downloadCsvFile('lumiere-analytics-by-customer.csv', rows);
+}
         function copyMerchantAuditList(idx) {
             const row = lastMerchantBulkRows[idx];
             if (!row) return;
