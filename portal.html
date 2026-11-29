@@ -875,28 +875,6 @@
         </main>
     </div>
 
-    <!-- CASH TAX PROMPT MODAL ("Include taxes? Yes or No") -->
-    <div id="cash-tax-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
-        <div class="bg-white max-w-sm w-full p-7 border border-cream shadow-2xl space-y-5 text-center">
-            <div class="space-y-1">
-                <span class="text-[10px] uppercase tracking-[0.2em] text-champagne-dark font-semibold">Cash Payment Option</span>
-                <h3 class="font-serif text-2xl text-charcoal">Include taxes?</h3>
-                <p id="cash-tax-modal-detail" class="text-xs text-muted pt-1"></p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3 pt-1">
-                <button type="button" onclick="resolveCashTaxChoice(true)"
-                        class="bg-charcoal text-ivory py-3.5 text-xs uppercase tracking-widest font-bold hover:bg-champagne transition">
-                    Yes (Incl. 18%)
-                </button>
-                <button type="button" onclick="resolveCashTaxChoice(false)"
-                        class="bg-ivory border-2 border-champagne text-charcoal py-3.5 text-xs uppercase tracking-widest font-bold hover:bg-champagne hover:text-white transition">
-                    No (Excl. 18%)
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- NEW CUSTOMER MODAL -->
     <div id="new-customer-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
         <div class="bg-white max-w-md w-full p-8 space-y-5 shadow-2xl">
