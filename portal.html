@@ -498,133 +498,132 @@
             </div>
 
             <!-- TAB 4: SMART RETURNS & CREDIT NOTES -->
-            <div id="view-returns" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div class="lg:col-span-7 bg-white p-6 border border-cream shadow-sm space-y-5">
-                    <div>
-                        <span class="text-[11px] uppercase tracking-widest text-champagne-dark font-semibold">Post-Sale Adjustments</span>
-                        <h2 class="font-serif text-2xl mt-1">Smart Return &amp; חשבונית זיכוי</h2>
-                        <p class="text-xs text-muted mt-1">Select an order or scan sold 8... serial numbers to restore stock, update balances, and issue a Return Invoice.</p>
-                    </div>
+<div id="view-returns" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-7 bg-white p-6 border border-cream shadow-sm space-y-5">
+        <div>
+            <span class="text-[11px] uppercase tracking-widest text-champagne-dark font-semibold">Post-Sale Adjustments</span>
+            <h2 class="font-serif text-2xl mt-1">Smart Return &amp; חשבונית זיכוי (₪ NIS)</h2>
+            <p class="text-xs text-muted mt-1">Select an order or scan sold 8... serial numbers to restore stock, update balances, and issue a Return Invoice in ₪.</p>
+        </div>
 
-                    <!-- Quick Fill From Recent Order -->
-                    <div class="bg-ivory p-3.5 border border-cream space-y-1.5 text-xs">
-                        <label class="block text-[11px] uppercase tracking-wider text-muted font-semibold">Quick-Load From Order (Optional)</label>
-                        <select id="ret-order-picker" onchange="loadOrderIntoReturnForm()" class="w-full p-2.5 bg-white border border-cream">
-                            <option value="">-- Select a Recorded Order to Auto-Fill --</option>
-                        </select>
-                    </div>
+        <!-- Quick Fill From Recent Order -->
+        <div class="bg-ivory p-3.5 border border-cream space-y-1.5 text-xs">
+            <label class="block text-[11px] uppercase tracking-wider text-muted font-semibold">Quick-Load From Order (Optional)</label>
+            <select id="ret-order-picker" onchange="loadOrderIntoReturnForm()" class="w-full p-2.5 bg-white border border-cream">
+                <option value="">-- Select a Recorded Order to Auto-Fill --</option>
+            </select>
+        </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                        <div>
-                            <label class="block text-muted mb-1">Customer</label>
-                            <select id="ret-customer-select" class="w-full p-2.5 bg-ivory border border-cream">
-                                <option value="">-- Walk-In / Select Customer --</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-muted mb-1">Original Order ID</label>
-                            <input type="text" id="ret-orig-order" placeholder="e.g. ORD-261129-104"
-                                   class="w-full p-2.5 bg-ivory border border-cream font-mono">
-                        </div>
-                    </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+                <label class="block text-muted mb-1">Customer</label>
+                <select id="ret-customer-select" class="w-full p-2.5 bg-ivory border border-cream">
+                    <option value="">-- Walk-In / Select Customer --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-muted mb-1">Original Order ID</label>
+                <input type="text" id="ret-orig-order" placeholder="e.g. ORD-261129-104"
+                       class="w-full p-2.5 bg-ivory border border-cream font-mono">
+            </div>
+        </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                        <div>
-                            <label class="block text-muted mb-1">Return Stock Destination</label>
-                            <select id="ret-destination" class="w-full p-2.5 bg-ivory border border-cream font-medium">
-                                <option value="merchant">Return to My Stock (Assigned to Me)</option>
-                                <option value="vault">Return to Main Vault</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-muted mb-1">Return Reason</label>
-                            <select id="ret-reason" class="w-full p-2.5 bg-ivory border border-cream">
-                                <option value="Client Return">Client Return</option>
-                                <option value="Model / Size Exchange">Model / Size Exchange</option>
-                                <option value="Unsold Consignment Return">Unsold Consignment Return</option>
-                                <option value="Quality / Repair Inspection">Quality / Repair Inspection</option>
-                            </select>
-                        </div>
-                    </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+                <label class="block text-muted mb-1">Return Stock Destination</label>
+                <select id="ret-destination" class="w-full p-2.5 bg-ivory border border-cream font-medium">
+                    <option value="merchant">Return to My Stock (Assigned to Me)</option>
+                    <option value="vault">Return to Main Vault</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-muted mb-1">Return Reason</label>
+                <select id="ret-reason" class="w-full p-2.5 bg-ivory border border-cream">
+                    <option value="Client Return">Client Return</option>
+                    <option value="Model / Size Exchange">Model / Size Exchange</option>
+                    <option value="Unsold Consignment Return">Unsold Consignment Return</option>
+                    <option value="Quality / Repair Inspection">Quality / Repair Inspection</option>
+                </select>
+            </div>
+        </div>
 
-                    <div class="text-xs">
-                        <label class="block text-muted mb-1">Sold Serial Numbers to Return (comma or line separated, e.g. 80446) *</label>
-                        <textarea id="ret-serials-input" rows="3" placeholder="80446, 80447"
-                                  class="w-full p-3 bg-ivory border border-cream font-mono text-sm focus:outline-none focus:border-champagne"></textarea>
-                    </div>
+        <div class="text-xs">
+            <label class="block text-muted mb-1">Sold Serial Numbers to Return (comma or line separated, e.g. 80446) *</label>
+            <textarea id="ret-serials-input" rows="3" placeholder="80446, 80447"
+                      class="w-full p-3 bg-ivory border border-cream font-mono text-sm focus:outline-none focus:border-champagne"></textarea>
+        </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-cream">
-                        <div>
-                            <label class="block text-muted mb-1">Original Catalog ($)</label>
-                            <input type="number" id="ret-orig-value" step="0.01" min="0" placeholder="0.00" oninput="recalculateReturnTotals()"
-                                   class="w-full p-2.5 bg-ivory border border-cream font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-muted mb-1">Divisor Tier</label>
-                            <select id="ret-divisor" onchange="recalculateReturnTotals()" class="w-full p-2.5 bg-ivory border border-cream font-semibold">
-                                <option value="1">Original (÷1)</option>
-                                <option value="2">÷ 2</option>
-                                <option value="3">÷ 3</option>
-                                <option value="3.4">÷ 3.4</option>
-                                <option value="3.6">÷ 3.6</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-muted mb-1">Return Credit Total (incl. 18% VAT)</label>
-                            <div id="ret-credit-total-display" class="p-2.5 bg-ivory border border-cream font-serif font-bold text-sm text-red-700">-$0.00</div>
-                        </div>
-                    </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-cream">
+            <div>
+                <label class="block text-muted mb-1">Original Catalog (₪)</label>
+                <input type="number" id="ret-orig-value" step="0.01" min="0" placeholder="0.00" oninput="recalculateReturnTotals()"
+                       class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+            </div>
+            <div>
+                <label class="block text-muted mb-1">Divisor Tier</label>
+                <select id="ret-divisor" onchange="recalculateReturnTotals()" class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+                    <option value="1">Original (÷1)</option>
+                    <option value="2">÷ 2</option>
+                    <option value="3">÷ 3</option>
+                    <option value="3.4">÷ 3.4</option>
+                    <option value="3.6">÷ 3.6</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-muted mb-1">Return Credit Total (incl. 18% VAT, ₪)</label>
+                <div id="ret-credit-total-display" class="p-2.5 bg-ivory border border-cream font-serif font-bold text-sm text-red-700">-₪0.00</div>
+            </div>
+        </div>
 
-                    <div class="space-y-3 pt-2 border-t border-cream">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">Refund / Credit Split</h3>
-                            <button type="button" onclick="autoFillReturnCredit('account')" class="text-[11px] text-champagne-dark underline">
-                                Auto-fill Credit On Account
-                            </button>
-                        </div>
-                        <div class="grid grid-cols-2 gap-3 text-xs">
-                            <div>
-                                <label class="block text-muted mb-1">Cash Refund ($)</label>
-                                <input type="number" id="ret-cash" step="0.01" min="0" placeholder="0.00"
-                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold">
-                            </div>
-                            <div>
-                                <label class="block text-muted mb-1">Check Refund ($)</label>
-                                <input type="number" id="ret-check" step="0.01" min="0" placeholder="0.00"
-                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold">
-                            </div>
-                            <div>
-                                <label class="block text-muted mb-1">Bank Transfer Refund ($)</label>
-                                <input type="number" id="ret-bank" step="0.01" min="0" placeholder="0.00"
-                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold">
-                            </div>
-                            <div>
-                                <label class="block text-muted mb-1">Credit On Account ($)</label>
-                                <input type="number" id="ret-account" step="0.01" min="0" placeholder="0.00"
-                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold">
-                            </div>
-                        </div>
-                        <input type="text" id="ret-notes" placeholder="Additional return notes, inspection details, or check/transfer ref..."
-                               class="w-full p-2.5 bg-ivory border border-cream text-xs">
-                    </div>
-
-                    <button type="button" id="submit-return-btn" onclick="submitReturnOrder()"
-                            class="w-full bg-charcoal text-ivory py-4 text-xs uppercase tracking-[0.2em] font-bold hover:bg-champagne transition">
-                        Issue Return &amp; Open Return Invoice
-                    </button>
+        <div class="space-y-3 pt-2 border-t border-cream">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">Refund / Credit Split (₪ NIS)</h3>
+                <button type="button" onclick="autoFillReturnCredit('account')" class="text-[11px] text-champagne-dark underline">
+                    Auto-fill Credit On Account (₪)
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block text-muted mb-1">Cash Refund (₪)</label>
+                    <input type="number" id="ret-cash" step="0.01" min="0" placeholder="0.00"
+                           class="w-full p-2.5 bg-ivory border border-cream font-semibold">
                 </div>
-
-                <div class="lg:col-span-5 bg-white p-6 border border-cream shadow-sm space-y-4">
-                    <h3 class="font-serif text-xl">How Smart Returns Save</h3>
-                    <ul class="text-xs text-muted space-y-2.5 list-disc pl-4">
-                        <li><strong class="text-charcoal">Inventory Tab:</strong> Sold serial numbers are restored back to <strong class="text-charcoal">Assigned: [Merchant]</strong> or <strong class="text-charcoal">Main Vault</strong> (blank) so they can be sold again.</li>
-                        <li><strong class="text-charcoal">Orders Tab:</strong> Logs a <strong class="text-charcoal">RET-...</strong> credit entry with negative credit amounts, serial numbers, and return reason.</li>
-                        <li><strong class="text-charcoal">Customers Tab:</strong> Any <strong class="text-charcoal">Credit On Account</strong> reduces the customer's open <strong class="text-charcoal">Balance Owed ($)</strong>.</li>
-                        <li><strong class="text-charcoal">חשבונית זיכוי / Return Invoice:</strong> Opens immediately so you can print or email the PDF.</li>
-                    </ul>
+                <div>
+                    <label class="block text-muted mb-1">Check Refund (₪)</label>
+                    <input type="number" id="ret-check" step="0.01" min="0" placeholder="0.00"
+                           class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+                </div>
+                <div>
+                    <label class="block text-muted mb-1">Bank Transfer Refund (₪)</label>
+                    <input type="number" id="ret-bank" step="0.01" min="0" placeholder="0.00"
+                           class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+                </div>
+                <div>
+                    <label class="block text-muted mb-1">Credit On Account (₪)</label>
+                    <input type="number" id="ret-account" step="0.01" min="0" placeholder="0.00"
+                           class="w-full p-2.5 bg-ivory border border-cream font-semibold">
                 </div>
             </div>
+            <input type="text" id="ret-notes" placeholder="Additional return notes, inspection details, or check/transfer ref..."
+                   class="w-full p-2.5 bg-ivory border border-cream text-xs">
+        </div>
 
+        <button type="button" id="submit-return-btn" onclick="submitReturnOrder()"
+                class="w-full bg-charcoal text-ivory py-4 text-xs uppercase tracking-[0.2em] font-bold hover:bg-champagne transition">
+            Issue Return &amp; Open Return Invoice
+        </button>
+    </div>
+
+    <div class="lg:col-span-5 bg-white p-6 border border-cream shadow-sm space-y-4">
+        <h3 class="font-serif text-xl">How Smart Returns Save</h3>
+        <ul class="text-xs text-muted space-y-2.5 list-disc pl-4">
+            <li><strong class="text-charcoal">Inventory Tab:</strong> Sold serial numbers are restored back to <strong class="text-charcoal">Assigned: [Merchant]</strong> or <strong class="text-charcoal">Main Vault</strong> (blank) so they can be sold again.</li>
+            <li><strong class="text-charcoal">Orders Tab:</strong> Logs a <strong class="text-charcoal">RET-...</strong> credit entry with negative credit amounts, serial numbers, and return reason.</li>
+            <li><strong class="text-charcoal">Customers Tab:</strong> Any <strong class="text-charcoal">Credit On Account</strong> reduces the customer's open <strong class="text-charcoal">Balance Owed</strong>.</li>
+            <li><strong class="text-charcoal">חשבונית זיכוי / Return Invoice:</strong> Opens immediately so you can print or email the PDF.</li>
+        </ul>
+    </div>
+</div>
             <!-- TAB 5: CUSTOMERS & ACCOUNT BALANCES -->
             <div id="view-customers" class="tab-view hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 border border-cream">
@@ -1650,141 +1649,155 @@
 
         /* ---------------- SMART RETURNS & RETURN INVOICE ---------------- */
 
-        function populateReturnOrderPicker() {
-            const sel = document.getElementById('ret-order-picker');
-            if (!sel) return;
-            const currentVal = sel.value;
-            const salesOrders = (portalData.orders || []).filter(o => Number(o.finalTotal) > 0 && !String(o.orderId || '').startsWith('RET-'));
-            sel.innerHTML = `<option value="">-- Select a Recorded Order to Auto-Fill --</option>` +
-                salesOrders.slice(0, 50).map(o =>
-                    `<option value="${o.orderId}">${o.orderId} • ${o.customerName} • $${Number(o.finalTotal).toLocaleString()} (#${o.serialNumbers})</option>`
-                ).join('');
-            sel.value = currentVal;
-        }
+   function populateReturnOrderPicker() {
+    const sel = document.getElementById('ret-order-picker');
+    if (!sel) return;
+    const currentVal = sel.value;
+    const salesOrders = (portalData.orders || []).filter(o => Number(o.finalTotal) > 0 && !String(o.orderId || '').startsWith('RET-'));
+    sel.innerHTML = `<option value="">-- Select a Recorded Order to Auto-Fill --</option>` +
+        salesOrders.slice(0, 50).map(o => {
+            const totalIls = Number(o.finalTotal || 0) * ILS_FIXED_RATE;
+            return `<option value="${o.orderId}">${o.orderId} • ${o.customerName} • ₪${totalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (#${o.serialNumbers})</option>`;
+        }).join('');
+    sel.value = currentVal;
+}
 
-        function loadOrderIntoReturnForm() {
-            const orderId = document.getElementById('ret-order-picker').value;
-            if (!orderId) return;
-            const ord = (portalData.orders || []).find(o => o.orderId === orderId);
-            if (!ord) return;
+function loadOrderIntoReturnForm() {
+    const orderId = document.getElementById('ret-order-picker').value;
+    if (!orderId) return;
+    const ord = (portalData.orders || []).find(o => o.orderId === orderId);
+    if (!ord) return;
 
-            document.getElementById('ret-orig-order').value = ord.orderId;
-            if (ord.customerId) {
-                document.getElementById('ret-customer-select').value = ord.customerId;
+    document.getElementById('ret-orig-order').value = ord.orderId;
+    if (ord.customerId) {
+        document.getElementById('ret-customer-select').value = ord.customerId;
+    }
+    document.getElementById('ret-serials-input').value = ord.serialNumbers || '';
+    const origIls = Math.abs(Number(ord.originalTotal || 0)) * ILS_FIXED_RATE;
+    document.getElementById('ret-orig-value').value = origIls.toFixed(2);
+
+    const divMatch = String(ord.divisionTier || '').match(/÷\s*([\d.]+)/);
+    const divVal = divMatch ? divMatch[1] : '1';
+    const divSelect = document.getElementById('ret-divisor');
+    if ([...divSelect.options].some(opt => opt.value === divVal)) {
+        divSelect.value = divVal;
+    } else {
+        divSelect.value = '1';
+    }
+
+    recalculateReturnTotals();
+    autoFillReturnCredit('account');
+    showToast(`Loaded ${ord.orderId} into return form`);
+}
+
+function recalculateReturnTotals() {
+    const origIls = parseFloat(document.getElementById('ret-orig-value').value) || 0;
+    const div = parseFloat(document.getElementById('ret-divisor').value) || 1;
+    const subtotalIls = origIls / div;
+    const taxIls = subtotalIls * TAX_RATE;
+    const totalIls = subtotalIls + taxIls;
+
+    document.getElementById('ret-credit-total-display').textContent =
+        `-₪${totalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    return { origIls, div, subtotalIls, taxIls, totalIls };
+}
+
+function autoFillReturnCredit(targetField) {
+    const totals = recalculateReturnTotals();
+    ['cash', 'check', 'bank', 'account'].forEach(k => {
+        document.getElementById('ret-' + k).value = '';
+    });
+    document.getElementById('ret-' + targetField).value = totals.totalIls.toFixed(2);
+}
+
+async function submitReturnOrder() {
+    const rawSerials = document.getElementById('ret-serials-input').value;
+    const serials = rawSerials.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
+    if (serials.length === 0) {
+        showToast('Enter at least one sold serial number to return.');
+        return;
+    }
+
+    const totals = recalculateReturnTotals();
+    const custId = document.getElementById('ret-customer-select').value;
+    const custObj = (portalData.customers || []).find(c => c.customerId === custId);
+    const cashRefundIls = parseFloat(document.getElementById('ret-cash').value) || 0;
+    const checkRefundIls = parseFloat(document.getElementById('ret-check').value) || 0;
+    const bankRefundIls = parseFloat(document.getElementById('ret-bank').value) || 0;
+    const accountCreditIls = parseFloat(document.getElementById('ret-account').value) || 0;
+
+    if (accountCreditIls > 0 && !custObj) {
+        showToast('Select a customer when applying Credit On Account.');
+        return;
+    }
+
+    const origUsd = Number((totals.origIls / ILS_FIXED_RATE).toFixed(2));
+    const subtotalUsd = Number((totals.subtotalIls / ILS_FIXED_RATE).toFixed(2));
+    const taxUsd = Number((totals.taxIls / ILS_FIXED_RATE).toFixed(2));
+    const totalUsd = Number((totals.totalIls / ILS_FIXED_RATE).toFixed(2));
+
+    const cashRefundUsd = Number((cashRefundIls / ILS_FIXED_RATE).toFixed(2));
+    const checkRefundUsd = Number((checkRefundIls / ILS_FIXED_RATE).toFixed(2));
+    const bankRefundUsd = Number((bankRefundIls / ILS_FIXED_RATE).toFixed(2));
+    const accountCreditUsd = Number((accountCreditIls / ILS_FIXED_RATE).toFixed(2));
+
+    const userNotes = document.getElementById('ret-notes').value.trim();
+    const nisSummaryTag = `NIS_SPLIT|cash=${cashRefundIls.toFixed(2)}|check=${checkRefundIls.toFixed(2)}|bank=${bankRefundIls.toFixed(2)}|acct=${accountCreditIls.toFixed(2)}|total=${totals.totalIls.toFixed(2)}`;
+    const combinedNotes = [userNotes, nisSummaryTag].filter(Boolean).join(' • ');
+
+    const btn = document.getElementById('submit-return-btn');
+    btn.disabled = true;
+    btn.textContent = 'Processing Return...';
+
+    try {
+        const res = await apiPost({
+            action: 'createReturn',
+            returnData: {
+                customerId: custObj ? custObj.customerId : '',
+                customerName: custObj ? custObj.fullName : 'Walk-In Client',
+                originalOrderId: document.getElementById('ret-orig-order').value.trim(),
+                returnDestination: document.getElementById('ret-destination').value,
+                reason: document.getElementById('ret-reason').value,
+                serials: serials,
+                originalCatalogValue: origUsd,
+                divisionTier: totals.div === 1 ? 'Original' : `÷ ${totals.div}`,
+                creditSubtotal: subtotalUsd,
+                taxEnabled: true,
+                creditTax: taxUsd,
+                creditTotal: totalUsd,
+                cashRefund: cashRefundUsd,
+                checkRefund: checkRefundUsd,
+                bankRefund: bankRefundUsd,
+                accountCredit: accountCreditUsd,
+                notes: combinedNotes
             }
-            document.getElementById('ret-serials-input').value = ord.serialNumbers || '';
-            document.getElementById('ret-orig-value').value = Math.abs(Number(ord.originalTotal || 0)).toFixed(2);
+        });
 
-            const divMatch = String(ord.divisionTier || '').match(/÷\s*([\d.]+)/);
-            const divVal = divMatch ? divMatch[1] : '1';
-            const divSelect = document.getElementById('ret-divisor');
-            if ([...divSelect.options].some(opt => opt.value === divVal)) {
-                divSelect.value = divVal;
-            } else {
-                divSelect.value = '1';
+        portalData = res.data;
+        ['ret-order-picker', 'ret-serials-input', 'ret-orig-order', 'ret-orig-value', 'ret-cash', 'ret-check', 'ret-bank', 'ret-account', 'ret-notes']
+            .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        recalculateReturnTotals();
+        syncAllViews();
+        openReceiptModal({
+            ...res.returnOrder,
+            isReturn: true,
+            nisPayments: {
+                cash: -cashRefundIls,
+                check: -checkRefundIls,
+                bank: -bankRefundIls,
+                account: -accountCreditIls,
+                total: -totals.totalIls
             }
-
-            recalculateReturnTotals();
-            autoFillReturnCredit('account');
-            showToast(`Loaded ${ord.orderId} into return form`);
-        }
-
-        function populateReturnCustomerDropdown() {
-            const sel = document.getElementById('ret-customer-select');
-            if (!sel) return;
-            const currentVal = sel.value;
-            sel.innerHTML = `<option value="">-- Walk-In / Select Customer --</option>` +
-                (portalData.customers || []).map(c =>
-                    `<option value="${c.customerId}">${c.fullName}${c.company ? ' (' + c.company + ')' : ''}</option>`
-                ).join('');
-            sel.value = currentVal;
-        }
-
-        function recalculateReturnTotals() {
-            const orig = parseFloat(document.getElementById('ret-orig-value').value) || 0;
-            const div = parseFloat(document.getElementById('ret-divisor').value) || 1;
-            const subtotal = orig / div;
-            const tax = subtotal * TAX_RATE;
-            const total = subtotal + tax;
-
-            document.getElementById('ret-credit-total-display').textContent =
-                `-$${total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-            return { orig, div, subtotal, tax, total };
-        }
-
-        function autoFillReturnCredit(targetField) {
-            const totals = recalculateReturnTotals();
-            ['cash', 'check', 'bank', 'account'].forEach(k => {
-                document.getElementById('ret-' + k).value = '';
-            });
-            document.getElementById('ret-' + targetField).value = totals.total.toFixed(2);
-        }
-
-        async function submitReturnOrder() {
-            const rawSerials = document.getElementById('ret-serials-input').value;
-            const serials = rawSerials.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
-            if (serials.length === 0) {
-                showToast('Enter at least one sold serial number to return.');
-                return;
-            }
-
-            const totals = recalculateReturnTotals();
-            const custId = document.getElementById('ret-customer-select').value;
-            const custObj = (portalData.customers || []).find(c => c.customerId === custId);
-            const cashRefund = parseFloat(document.getElementById('ret-cash').value) || 0;
-            const checkRefund = parseFloat(document.getElementById('ret-check').value) || 0;
-            const bankRefund = parseFloat(document.getElementById('ret-bank').value) || 0;
-            const accountCredit = parseFloat(document.getElementById('ret-account').value) || 0;
-
-            if (accountCredit > 0 && !custObj) {
-                showToast('Select a customer when applying Credit On Account.');
-                return;
-            }
-
-            const btn = document.getElementById('submit-return-btn');
-            btn.disabled = true;
-            btn.textContent = 'Processing Return...';
-
-            try {
-                const res = await apiPost({
-                    action: 'createReturn',
-                    returnData: {
-                        customerId: custObj ? custObj.customerId : '',
-                        customerName: custObj ? custObj.fullName : 'Walk-In Client',
-                        originalOrderId: document.getElementById('ret-orig-order').value.trim(),
-                        returnDestination: document.getElementById('ret-destination').value,
-                        reason: document.getElementById('ret-reason').value,
-                        serials: serials,
-                        originalCatalogValue: Number(totals.orig.toFixed(2)),
-                        divisionTier: totals.div === 1 ? 'Original' : `÷ ${totals.div}`,
-                        creditSubtotal: Number(totals.subtotal.toFixed(2)),
-                        taxEnabled: true,
-                        creditTax: Number(totals.tax.toFixed(2)),
-                        creditTotal: Number(totals.total.toFixed(2)),
-                        cashRefund: cashRefund,
-                        checkRefund: checkRefund,
-                        bankRefund: bankRefund,
-                        accountCredit: accountCredit,
-                        notes: document.getElementById('ret-notes').value.trim()
-                    }
-                });
-
-                portalData = res.data;
-                ['ret-order-picker', 'ret-serials-input', 'ret-orig-order', 'ret-orig-value', 'ret-cash', 'ret-check', 'ret-bank', 'ret-account', 'ret-notes']
-                    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-                recalculateReturnTotals();
-                syncAllViews();
-                openReceiptModal({ ...res.returnOrder, isReturn: true });
-                showToast(`Return ${res.returnOrder.orderId} recorded!`);
-            } catch (err) {
-                showToast('Return Error: ' + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Issue Return & Open Return Invoice';
-            }
-        }
-
+        });
+        showToast(`Return ${res.returnOrder.orderId} recorded!`);
+    } catch (err) {
+        showToast('Return Error: ' + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Issue Return & Open Return Invoice';
+    }
+}
         /* ---------------- STOCK, ORDERS & CUSTOMERS ---------------- */
 
         function renderStockTable() {
