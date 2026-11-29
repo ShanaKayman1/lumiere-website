@@ -1171,6 +1171,17 @@
             }
         }
 
+     function populateReturnCustomerDropdown() {
+            const sel = document.getElementById('ret-customer-select');
+            if (!sel) return;
+            const currentVal = sel.value;
+            sel.innerHTML = `<option value="">-- Walk-In / Select Customer --</option>` +
+                (portalData.customers || []).map(c =>
+                    `<option value="${c.customerId}">${c.fullName}${c.company ? ' (' + c.company + ')' : ''}${c.balanceOwed > 0 ? ' — Owes $' + c.balanceOwed : ''}</option>`
+                ).join('');
+            sel.value = currentVal;
+        }
+
         function syncAllViews() {
             const data = portalData || {};
             const myList = data.myStock || [];
@@ -1205,7 +1216,6 @@
                 }
             });
         }
-
         /* ---------------- POS, BLUETOOTH SCANNER & AUTOCOMPLETE ---------------- */
 
         function toggleScannerKeyboard() {
