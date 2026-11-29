@@ -2464,8 +2464,6 @@ function exportCustomerAnalyticsCsv() {
             document.getElementById('receipt-modal').classList.remove('hidden');
         }
 
-       const ILS_FIXED_RATE = 3.2;
-
 function getFinalTotalIlsNumber() {
     const divisor = getEffectiveDivisor();
     const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
