@@ -37,8 +37,17 @@
     <style>
         @media print {
             body * { visibility: hidden; }
-            #receipt-modal, #receipt-modal * { visibility: visible; }
-            #receipt-modal { position: absolute; left: 0; top: 0; width: 100%; background: white; }
+            #print-document-sheet, #print-document-sheet * { visibility: visible; }
+            #print-document-sheet {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff !important;
+                padding: 24px !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
             .no-print { display: none !important; }
         }
     </style>
@@ -296,7 +305,7 @@
 
                         <button type="button" id="complete-order-btn" onclick="submitOrder()"
                                 class="w-full bg-champagne text-white py-4 text-xs tracking-[0.2em] uppercase font-bold hover:bg-champagne-dark transition shadow-md">
-                            Complete Sale &amp; Open Receipt
+                            Complete Sale &amp; Open חשבונית מס / Receipt
                         </button>
                     </div>
                 </div>
@@ -389,7 +398,7 @@
                                 <th class="p-4">Tier / Tax</th>
                                 <th class="p-4">Final Total</th>
                                 <th class="p-4">Payment Split</th>
-                                <th class="p-4 text-right">Receipt</th>
+                                <th class="p-4 text-right">חשבונית מס / Receipt</th>
                             </tr>
                         </thead>
                         <tbody id="orders-table-body" class="divide-y divide-cream"></tbody>
@@ -402,7 +411,7 @@
                 <div class="lg:col-span-7 bg-white p-6 border border-cream shadow-sm space-y-5">
                     <div>
                         <span class="text-[11px] uppercase tracking-widest text-champagne-dark font-semibold">Post-Sale Adjustments</span>
-                        <h2 class="font-serif text-2xl mt-1">Smart Return &amp; Return Invoice</h2>
+                        <h2 class="font-serif text-2xl mt-1">Smart Return &amp; חשבונית זיכוי</h2>
                         <p class="text-xs text-muted mt-1">Select an order or scan sold 8... serial numbers to restore stock, update balances, and issue a Return Invoice.</p>
                     </div>
 
@@ -520,7 +529,7 @@
                         <li><strong class="text-charcoal">Inventory Tab:</strong> Sold serial numbers are restored back to <strong class="text-charcoal">Assigned: [Merchant]</strong> or <strong class="text-charcoal">Main Vault</strong> (blank) so they can be sold again.</li>
                         <li><strong class="text-charcoal">Orders Tab:</strong> Logs a <strong class="text-charcoal">RET-...</strong> credit entry with negative credit amounts, serial numbers, and return reason.</li>
                         <li><strong class="text-charcoal">Customers Tab:</strong> Any <strong class="text-charcoal">Credit On Account</strong> reduces the customer's open <strong class="text-charcoal">Balance Owed ($)</strong>.</li>
-                        <li><strong class="text-charcoal">Return Invoice PDF:</strong> Opens immediately so you can print or email the credit note to the client.</li>
+                        <li><strong class="text-charcoal">חשבונית זיכוי / Return Invoice:</strong> Opens immediately so you can print or email the PDF.</li>
                     </ul>
                 </div>
             </div>
@@ -769,28 +778,49 @@
         </div>
     </div>
 
-    <!-- PRINTABLE & EMAILABLE RECEIPT / TAX INVOICE / RETURN INVOICE MODAL -->
+    <!-- PRINTABLE & EMAILABLE חשבונית מס / RECEIPT / RETURN INVOICE MODAL -->
     <div id="receipt-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
-        <div class="bg-white max-w-lg w-full p-8 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-            <div class="text-center border-b border-cream pb-4 space-y-1">
-                <div class="text-champagne text-lg"><i class="far fa-gem"></i></div>
-                <h2 class="font-serif text-2xl tracking-widest font-bold">LUMIÈRE</h2>
-                <p id="receipt-doc-subtitle" class="text-[11px] uppercase tracking-widest text-muted">Fine Lab-Grown Diamond Jewelry • Official Tax Invoice</p>
+        <div class="bg-white max-w-2xl w-full p-8 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <!-- Document Format Switcher (חשבונית מס / קבלה / חשבונית זיכוי) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-ivory p-2.5 border border-cream no-print">
+                <span class="text-[10px] uppercase tracking-widest font-semibold text-muted px-1">Document Type:</span>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setModalDocumentKind('tax_invoice')" id="doc-kind-tax_invoice"
+                            class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-charcoal text-ivory">
+                        חשבונית מס (Tax Invoice)
+                    </button>
+                    <button type="button" onclick="setModalDocumentKind('receipt')" id="doc-kind-receipt"
+                            class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne">
+                        קבלה (Receipt)
+                    </button>
+                    <button type="button" onclick="setModalDocumentKind('credit_note')" id="doc-kind-credit_note"
+                            class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne">
+                        חשבונית זיכוי (Return)
+                    </button>
+                </div>
             </div>
 
-            <div id="receipt-content" class="space-y-4 text-xs"></div>
+            <!-- Printable Sheet -->
+            <div id="print-document-sheet" class="space-y-4">
+                <div class="text-center border-b border-cream pb-4 space-y-1">
+                    <div class="text-champagne text-lg"><i class="far fa-gem"></i></div>
+                    <h2 class="font-serif text-2xl tracking-widest font-bold">LUMIÈRE</h2>
+                    <p id="receipt-doc-title-he" dir="rtl" class="text-sm font-bold text-charcoal">חשבונית מס</p>
+                    <p id="receipt-doc-subtitle" class="text-[11px] uppercase tracking-widest text-muted">Fine Lab-Grown Diamond Jewelry • Official Tax Invoice</p>
+                </div>
+
+                <div id="receipt-content" class="space-y-4 text-xs"></div>
+            </div>
 
             <!-- Send PDF via Email Box -->
             <div class="bg-ivory p-4 border border-cream space-y-3 no-print">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                     <span class="text-[11px] uppercase tracking-wider font-semibold text-charcoal">
                         <i class="far fa-envelope mr-1 text-champagne-dark"></i> Email Branded PDF
                     </span>
-                    <select id="receipt-doc-type" class="bg-white border border-cream px-2.5 py-1 text-[11px]">
-                        <option value="auto">Auto (Invoice / Credit Note)</option>
-                        <option value="invoice">Tax Invoice / Credit Note</option>
-                        <option value="receipt">Official Receipt</option>
-                    </select>
+                    <span id="receipt-active-doc-pill" class="text-[11px] font-semibold bg-white border border-cream px-2.5 py-1 text-charcoal">
+                        Sending: חשבונית מס (Tax Invoice)
+                    </span>
                 </div>
                 <div class="flex gap-2">
                     <input type="email" id="receipt-email-input" placeholder="customer@email.com"
@@ -804,10 +834,10 @@
             </div>
 
             <div class="flex gap-3 pt-2 border-t border-cream no-print">
-                <button onclick="window.print()" class="flex-1 bg-charcoal text-ivory py-3 text-xs uppercase tracking-widest hover:bg-champagne transition">
+                <button type="button" onclick="printActiveDocument()" class="flex-1 bg-charcoal text-ivory py-3 text-xs uppercase tracking-widest hover:bg-champagne transition">
                     <i class="fas fa-print mr-1.5"></i> Print / Save PDF
                 </button>
-                <button onclick="document.getElementById('receipt-modal').classList.add('hidden')" class="px-6 py-3 border border-cream text-xs uppercase tracking-widest">
+                <button type="button" onclick="document.getElementById('receipt-modal').classList.add('hidden')" class="px-6 py-3 border border-cream text-xs uppercase tracking-widest">
                     Close
                 </button>
             </div>
@@ -827,6 +857,7 @@
         let lastPromptedCashValue = null;
         let chartInstances = {};
         let activeReceiptOrder = null;
+        let activeDocKind = 'tax_invoice';
         let scannerReadonly = false;
         let reportGroupBy = 'modelNumber';
         let lastMerchantBulkRows = [];
@@ -1414,7 +1445,7 @@
                 showToast('Order Error: ' + err.message);
             } finally {
                 btn.disabled = false;
-                btn.textContent = 'Complete Sale & Open Receipt';
+                btn.textContent = 'Complete Sale & Open חשבונית מס / Receipt';
             }
         }
 
@@ -1669,7 +1700,7 @@
                         <td class="p-4 text-[11px] space-y-0.5">${splits.join('<br>') || '-'}</td>
                         <td class="p-4 text-right">
                             <button onclick='openReceiptModal(${JSON.stringify(o)})' class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
-                                View / Email
+                                חשבונית מס / View
                             </button>
                         </td>
                     </tr>
@@ -2119,23 +2150,85 @@
             });
         }
 
-        /* ---------------- RECEIPT / TAX INVOICE / RETURN INVOICE & EMAIL ---------------- */
+        /* ---------------- חשבונית מס / RECEIPT / RETURN INVOICE & EMAIL ---------------- */
+
+        function parseLineItemsForDisplay(order) {
+            const divisor = parseDivisorFromTier(order.divisionTier);
+            if (Array.isArray(order.items) && order.items.length > 0) {
+                return order.items.map(it => {
+                    const basePrice = Number(it.price || 0);
+                    const linePrice = basePrice / divisor;
+                    const specParts = [
+                        it.caratWeight ? `${it.caratWeight} CT` : '',
+                        (it.color || it.clarity) ? `${it.color || ''}/${it.clarity || ''}` : '',
+                        it.goldColor || it.metal || ''
+                    ].filter(Boolean).join(' • ');
+                    return {
+                        serial: it.id || '',
+                        name: it.modelNumber || it.category || 'Diamond Item',
+                        desc: it.details || it.category || '',
+                        specs: specParts,
+                        amount: linePrice
+                    };
+                });
+            }
+
+            const rawSummary = String(order.itemsSummary || '');
+            const chunks = rawSummary.split('|').map(s => s.trim()).filter(Boolean);
+            const serials = String(order.serialNumbers || '').split(',').map(s => s.trim()).filter(Boolean);
+
+            return chunks.map((chunk, idx) => {
+                const serialMatch = chunk.match(/#?(\d{4,})/);
+                const serial = serialMatch ? serialMatch[1] : (serials[idx] || '');
+                const invMatch = serial ? (portalData.inventory || []).find(i => i.id === serial) : null;
+                const cleanTitle = chunk.replace(/#\d+\s*/, '').trim() || (invMatch ? (invMatch.modelNumber || invMatch.category) : 'Jewelry Item');
+                const lineAmount = invMatch ? (Number(invMatch.price || 0) / divisor) : null;
+                return {
+                    serial: serial,
+                    name: cleanTitle,
+                    desc: invMatch ? (invMatch.details || '') : '',
+                    specs: invMatch ? [invMatch.caratWeight ? `${invMatch.caratWeight} CT` : '', invMatch.goldColor || invMatch.metal || ''].filter(Boolean).join(' • ') : '',
+                    amount: lineAmount
+                };
+            });
+        }
+
+        function parseDivisorFromTier(tier) {
+            const m = String(tier || '').match(/÷\s*([\d.]+)/);
+            return m && parseFloat(m[1]) > 0 ? parseFloat(m[1]) : 1;
+        }
+
+        function setModalDocumentKind(kind) {
+            activeDocKind = kind;
+            document.querySelectorAll('.doc-kind-btn').forEach(btn => {
+                if (btn.id === 'doc-kind-' + kind) {
+                    btn.className = 'doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-charcoal text-ivory';
+                } else {
+                    btn.className = 'doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne';
+                }
+            });
+
+            const labels = {
+                tax_invoice: 'חשבונית מס (Tax Invoice)',
+                receipt: 'קבלה (Official Receipt)',
+                credit_note: 'חשבונית זיכוי (Return Invoice)'
+            };
+            document.getElementById('receipt-active-doc-pill').textContent = `Sending: ${labels[kind] || labels.tax_invoice}`;
+            if (activeReceiptOrder) {
+                renderReceiptBody(activeReceiptOrder, kind);
+            }
+        }
 
         function openReceiptModal(order) {
             activeReceiptOrder = order;
             const isReturn = Boolean(order.isReturn) || Number(order.finalTotal) < 0 || String(order.orderId || '').startsWith('RET-');
-            const isTax = order.taxEnabled === 'Yes' || order.taxEnabled === true;
-
-            document.getElementById('receipt-doc-subtitle').textContent = isReturn
-                ? (isTax ? 'Fine Lab-Grown Diamond Jewelry • Return Invoice / Credit Note (חשבונית זיכוי)' : 'Fine Lab-Grown Diamond Jewelry • Official Return Credit Note')
-                : (isTax ? 'Fine Lab-Grown Diamond Jewelry • Official Tax Invoice' : 'Fine Lab-Grown Diamond Jewelry • Official Sales Receipt');
+            const defaultKind = isReturn ? 'credit_note' : 'tax_invoice';
 
             const cust = (portalData.customers || []).find(c =>
                 (order.customerId && c.customerId === order.customerId) ||
                 (order.customerName && c.fullName === order.customerName)
             );
             document.getElementById('receipt-email-input').value = (cust && cust.email) ? cust.email : '';
-            document.getElementById('receipt-doc-type').value = 'auto';
 
             const linkBox = document.getElementById('receipt-drive-link');
             if (order.pdfUrl) {
@@ -2145,43 +2238,97 @@
                 linkBox.classList.add('hidden');
             }
 
+            setModalDocumentKind(defaultKind);
+            document.getElementById('receipt-modal').classList.remove('hidden');
+        }
+
+        function renderReceiptBody(order, docKind) {
+            const isReturn = docKind === 'credit_note';
+            const isReceipt = docKind === 'receipt';
+
+            document.getElementById('receipt-doc-title-he').textContent = isReturn
+                ? 'חשבונית זיכוי'
+                : (isReceipt ? 'קבלה' : 'חשבונית מס');
+
+            document.getElementById('receipt-doc-subtitle').textContent = isReturn
+                ? 'Fine Lab-Grown Diamond Jewelry • Return Tax Invoice / Credit Note (חשבונית זיכוי)'
+                : (isReceipt
+                    ? 'Fine Lab-Grown Diamond Jewelry • Official Payment Receipt (קבלה)'
+                    : 'Fine Lab-Grown Diamond Jewelry • Official Tax Invoice (חשבונית מס)');
+
+            const sign = isReturn ? -1 : 1;
+            const origVal = Math.abs(Number(order.originalTotal || 0)) * sign;
+            const subVal = Math.abs(Number(order.subtotal || 0)) * sign;
+            const taxVal = Math.abs(Number(order.taxAmount || 0)) * sign;
+            const finVal = Math.abs(Number(order.finalTotal || 0)) * sign;
+
+            const lineItems = parseLineItemsForDisplay(order);
+            const itemsHtml = lineItems.length > 0 ? `
+                <div class="border border-cream divide-y divide-cream bg-white">
+                    ${lineItems.map(li => `
+                        <div class="p-3 flex items-start justify-between gap-3">
+                            <div class="space-y-0.5 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    ${li.serial ? `<span class="bg-charcoal text-ivory text-[10px] font-mono px-2 py-0.5">#${li.serial}</span>` : ''}
+                                    <span class="font-semibold text-charcoal">${li.name}</span>
+                                </div>
+                                ${li.desc ? `<div class="text-[11px] text-muted">${li.desc}</div>` : ''}
+                                ${li.specs ? `<div class="text-[10px] text-champagne-dark font-medium">${li.specs}</div>` : ''}
+                            </div>
+                            ${li.amount !== null ? `
+                                <div class="font-serif font-bold text-charcoal whitespace-nowrap">
+                                    ${isReturn ? '-' : ''}$${Math.abs(li.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            ` : `<div class="p-3 border border-cream bg-white font-medium">${order.itemsSummary || '-'}</div>`;
+
             const container = document.getElementById('receipt-content');
             container.innerHTML = `
                 <div class="grid grid-cols-2 gap-2 bg-ivory p-3 border border-cream">
                     <div><span class="text-muted">Document #:</span> <strong>${order.orderId}</strong></div>
                     <div><span class="text-muted">Date:</span> <strong>${order.date}</strong></div>
-                    <div><span class="text-muted">Customer:</span> <strong>${order.customerName}</strong></div>
+                    <div><span class="text-muted">Customer / לקוח:</span> <strong>${order.customerName}</strong></div>
                     <div><span class="text-muted">Representative:</span> <strong>${order.merchantName}</strong></div>
                 </div>
                 <div>
-                    <div class="text-[11px] uppercase tracking-wider text-muted mb-1">${isReturn ? 'Returned Items' : 'Items Purchased'}</div>
-                    <div class="p-3 border border-cream bg-white font-medium">${order.itemsSummary}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-muted mb-1.5">
+                        ${isReturn ? 'Returned Items (פריטים שהוחזרו)' : 'Items Purchased (פריטים שנרכשו)'}
+                    </div>
+                    ${itemsHtml}
                 </div>
                 <div class="space-y-1.5 border-t border-cream pt-3">
-                    <div class="flex justify-between"><span class="text-muted">Original Value:</span><span>$${Number(order.originalTotal).toLocaleString()}</span></div>
+                    <div class="flex justify-between"><span class="text-muted">Original Catalog Value:</span><span>$${origVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
                     <div class="flex justify-between"><span class="text-muted">Pricing Tier:</span><span>${order.divisionTier}</span></div>
-                    <div class="flex justify-between"><span class="text-muted">Subtotal:</span><span>$${Number(order.subtotal).toLocaleString()}</span></div>
-                    <div class="flex justify-between"><span class="text-muted">VAT (18%):</span><span>$${Number(order.taxAmount).toLocaleString()}</span></div>
+                    <div class="flex justify-between"><span class="text-muted">Subtotal before VAT (לפני מע"מ):</span><span>$${subVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                    <div class="flex justify-between"><span class="text-muted">VAT 18% (מע"מ 18%):</span><span>$${taxVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
                     <div class="flex justify-between text-base font-serif font-bold pt-2 border-t border-cream ${isReturn ? 'text-red-700' : ''}">
-                        <span>${isReturn ? 'Credit Total:' : 'Total Due:'}</span><span>$${Number(order.finalTotal).toLocaleString()}</span>
+                        <span>${isReturn ? 'Total Credit (סה"כ זיכוי):' : 'Total incl. VAT (סה"כ כולל מע"מ):'}</span>
+                        <span>$${finVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                 </div>
                 <div class="bg-ivory p-3 border border-cream space-y-1">
-                    <div class="text-[10px] uppercase tracking-wider text-muted">${isReturn ? 'Refund / Credit Breakdown' : 'Payment Breakdown'}</div>
-                    ${order.cashPaid !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Cash Refund:' : 'Cash Paid:'}</span><span>$${Number(order.cashPaid).toLocaleString()}</span></div>` : ''}
-                    ${order.checkPaid !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Check Refund:' : 'Check Paid:'}</span><span>$${Number(order.checkPaid).toLocaleString()}</span></div>` : ''}
-                    ${order.bankPaid !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Bank Refund:' : 'Bank Transfer:'}</span><span>$${Number(order.bankPaid).toLocaleString()}</span></div>` : ''}
-                    ${order.accountOwed !== 0 ? `<div class="flex justify-between text-amber-800 font-semibold"><span>${isReturn ? 'Credit On Account:' : 'Balance Placed On Account:'}</span><span>$${Number(order.accountOwed).toLocaleString()}</span></div>` : ''}
+                    <div class="text-[10px] uppercase tracking-wider text-muted">${isReturn ? 'Refund / Credit Breakdown' : 'Payment Breakdown (פירוט תשלומים)'}</div>
+                    ${order.cashPaid !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Cash Refund:' : 'Cash Paid (מזומן):'}</span><span>$${Number(order.cashPaid).toLocaleString()}</span></div>` : ''}
+                    ${order.checkPaid !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Check Refund:' : 'Check Paid (צ׳ק):'}</span><span>$${Number(order.checkPaid).toLocaleString()}</span></div>` : ''}
+                    ${order.bankPaid !== 0 ? `<div class="flex justify-between"><span>${isReturn ? 'Bank Refund:' : 'Bank Transfer (העברה בנקאית):'}</span><span>$${Number(order.bankPaid).toLocaleString()}</span></div>` : ''}
+                    ${order.accountOwed !== 0 ? `<div class="flex justify-between text-amber-800 font-semibold"><span>${isReturn ? 'Credit On Account:' : 'Balance Placed On Account (חוב / חשבון):'}</span><span>$${Number(order.accountOwed).toLocaleString()}</span></div>` : ''}
                     ${order.paymentNotes ? `<div class="text-muted pt-1">Notes: ${order.paymentNotes}</div>` : ''}
                 </div>
             `;
-            document.getElementById('receipt-modal').classList.remove('hidden');
+        }
+
+        function printActiveDocument() {
+            if (!activeReceiptOrder) return;
+            renderReceiptBody(activeReceiptOrder, activeDocKind);
+            window.print();
         }
 
         async function sendDocumentEmail() {
             if (!activeReceiptOrder) return;
             const email = document.getElementById('receipt-email-input').value.trim();
-            const docType = document.getElementById('receipt-doc-type').value;
             const btn = document.getElementById('send-receipt-email-btn');
 
             if (!email || !email.includes('@')) {
@@ -2197,12 +2344,12 @@
                     action: 'sendDocument',
                     order: activeReceiptOrder,
                     recipientEmail: email,
-                    docType: docType
+                    docType: activeDocKind
                 });
                 portalData = res.data;
-                activeReceiptOrder.pdfUrl = res.pdfUrl;
+                activeReceiptOrder.pdfUrl = res.pdfUrl || activeReceiptOrder.pdfUrl;
                 syncAllViews();
-                showToast(res.message);
+                showToast(res.message || 'PDF sent!');
 
                 const linkBox = document.getElementById('receipt-drive-link');
                 if (res.pdfUrl) {
