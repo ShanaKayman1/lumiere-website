@@ -1048,47 +1048,78 @@
             }
         }
 
-        function switchTab(tabName) {
-            if (!currentUser) return;
-            if (currentUser.role !== 'Admin' && (tabName === 'assign' || tabName === 'analytics')) {
-                tabName = 'pos';
+function switchTab(tabName) {
+    if (!currentUser) return;
+    if (currentUser.role !== 'Admin' && (tabName === 'assign' || tabName === 'analytics')) {
+        tabName = 'pos';
+    }
+
+    const targetView = document.getElementById('view-' + tabName);
+    if (!targetView) {
+        console.warn('Missing view container for tab:', tabName);
+        return;
+    }
+
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+    targetView.classList.remove('hidden');
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+            btn.classList.add('border-champagne', 'text-champagne');
+            btn.classList.remove('border-transparent', 'text-gray-400');
+        } else {
+            btn.classList.remove('border-champagne', 'text-champagne');
+            btn.classList.add('border-transparent', 'text-gray-400');
+        }
+    });
+
+    if (tabName === 'pos') {
+        const scannerEl = document.getElementById('scanner-input');
+        if (scannerEl) scannerEl.focus();
+    }
+    if (tabName === 'analytics' && typeof renderAnalyticsView === 'function') {
+        try {
+            renderAnalyticsView();
+        } catch (err) {
+            console.error('Analytics render error:', err);
+        }
+    }
+}
+
+function syncAllViews() {
+    const data = portalData || {};
+    const myList = data.myStock || [];
+    const allActive = (data.inventory || []).filter(i => (i.status || '').toLowerCase() !== 'sold');
+
+    const myStockCountEl = document.getElementById('mystock-tab-count');
+    if (myStockCountEl) myStockCountEl.textContent = myList.length;
+
+    const allInvCountEl = document.getElementById('allinv-tab-count');
+    if (allInvCountEl) allInvCountEl.textContent = allActive.length;
+
+    const tasks = [
+        populateCustomerDropdown,
+        populateReturnCustomerDropdown,
+        populateReturnOrderPicker,
+        populateMerchantAssignDropdown,
+        renderCart,
+        renderStockTable,
+        renderAllInventoryTable,
+        renderOrdersTable,
+        renderCustomersTable,
+        renderAllocationsSummary
+    ];
+
+    tasks.forEach(fn => {
+        if (typeof fn === 'function') {
+            try {
+                fn();
+            } catch (err) {
+                console.error('Error in ' + fn.name + ':', err);
             }
-
-            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-            document.getElementById('view-' + tabName).classList.remove('hidden');
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.classList.add('border-champagne', 'text-champagne');
-                    btn.classList.remove('border-transparent', 'text-gray-400');
-                } else {
-                    btn.classList.remove('border-champagne', 'text-champagne');
-                    btn.classList.add('border-transparent', 'text-gray-400');
-                }
-            });
-
-            if (tabName === 'pos') document.getElementById('scanner-input').focus();
-            if (tabName === 'analytics') renderAnalyticsView();
         }
-
-        function syncAllViews() {
-            const myList = portalData.myStock || [];
-            const allActive = (portalData.inventory || []).filter(i => (i.status || '').toLowerCase() !== 'sold');
-
-            document.getElementById('mystock-tab-count').textContent = myList.length;
-            document.getElementById('allinv-tab-count').textContent = allActive.length;
-
-            populateCustomerDropdown();
-            populateReturnCustomerDropdown();
-            populateReturnOrderPicker();
-            populateMerchantAssignDropdown();
-            renderCart();
-            renderStockTable();
-            renderAllInventoryTable();
-            renderOrdersTable();
-            renderCustomersTable();
-            renderAllocationsSummary();
-        }
+    });
+}
 
         /* ---------------- POS, BLUETOOTH SCANNER & AUTOCOMPLETE ---------------- */
 
