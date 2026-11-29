@@ -681,8 +681,13 @@
                         </button>
                     </div>
 
-                    <div class="lg:col-span-7 bg-white p-6 border border-cream shadow-sm space-y-4">
-                        <h3 class="font-serif text-xl">Current Merchant Allocations</h3>
+<div class="lg:col-span-7 bg-white p-6 border border-cream shadow-sm space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-serif text-xl">Current Merchant Allocations</h3>
+                            <button type="button" onclick="openNewMerchantModal()" class="bg-charcoal text-ivory px-4 py-2 text-[10px] uppercase tracking-widest font-semibold hover:bg-champagne transition">
+                                + New Merchant
+                            </button>
+                        </div>
                         <div id="merchant-allocations-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
                     </div>
                 </div>
@@ -989,6 +994,75 @@
         </div>
     </div>
 
+<!-- MERCHANT STOCK INSPECTOR MODAL -->
+    <div id="merchant-stock-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
+        <div class="bg-white max-w-4xl w-full p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between border-b border-cream pb-4 gap-4">
+                <div>
+                    <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Assigned Stock Breakdown</span>
+                    <h3 id="merch-stock-title" class="font-serif text-2xl text-charcoal mt-0.5"></h3>
+                    <p id="merch-stock-subtitle" class="text-xs text-muted mt-1"></p>
+                </div>
+                <button type="button" onclick="closeMerchantStockModal()" class="text-muted hover:text-charcoal p-1">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto border border-cream">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-cream/70 uppercase tracking-wider text-muted border-b border-cream">
+                        <tr>
+                            <th class="p-3">Photo</th>
+                            <th class="p-3">Serial #</th>
+                            <th class="p-3">Model &amp; Details</th>
+                            <th class="p-3">Specs</th>
+                            <th class="p-3">Price</th>
+                            <th class="p-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="merch-stock-table-body" class="divide-y divide-cream"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<!-- NEW MERCHANT MODAL (ADMIN ONLY) -->
+    <div id="new-merchant-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full p-8 space-y-5 shadow-2xl border border-cream">
+            <div class="flex items-center justify-between border-b border-cream pb-3">
+                <h3 class="font-serif text-xl">Add New Merchant</h3>
+                <button type="button" onclick="closeNewMerchantModal()" class="text-muted hover:text-charcoal"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="submitNewMerchant(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-muted mb-1">Full Name *</label>
+                    <input type="text" id="merch-name" required placeholder="e.g. David Levi"
+                           class="w-full p-2.5 bg-ivory border border-cream">
+                </div>
+                <div>
+                    <label class="block text-muted mb-1">Login PIN / Password *</label>
+                    <input type="text" id="merch-pin" required placeholder="e.g. 4829"
+                           class="w-full p-2.5 bg-ivory border border-cream font-mono">
+                </div>
+                <div>
+                    <label class="block text-muted mb-1">Email</label>
+                    <input type="email" id="merch-email" placeholder="merchant@lumiere.com"
+                           class="w-full p-2.5 bg-ivory border border-cream">
+                </div>
+                <div>
+                    <label class="block text-muted mb-1">Role</label>
+                    <select id="merch-role" class="w-full p-2.5 bg-ivory border border-cream">
+                        <option value="Merchant">Merchant</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-charcoal text-ivory py-3.5 uppercase tracking-widest font-semibold hover:bg-champagne transition mt-2">
+                    Create Merchant Account
+                </button>
+            </form>
+        </div>
+    </div>
+    
     <script src="config.js"></script>
     <script>
         const STORAGE_PIN_KEY = 'lumiere_portal_pin';
@@ -1953,7 +2027,7 @@ async function submitReturnOrder() {
             }
         }
 
-        function openNewCustomerModal() {
+function openNewCustomerModal() {
             document.getElementById('new-customer-modal').classList.remove('hidden');
         }
 
@@ -1986,6 +2060,37 @@ async function submitReturnOrder() {
             }
         }
 
+        function openNewMerchantModal() {
+            if (!currentUser || currentUser.role !== 'Admin') return;
+            document.getElementById('new-merchant-modal').classList.remove('hidden');
+        }
+
+        function closeNewMerchantModal() {
+            document.getElementById('new-merchant-modal').classList.add('hidden');
+        }
+
+        async function submitNewMerchant(e) {
+            e.preventDefault();
+            try {
+                const res = await apiPost({
+                    action: 'createMerchant',
+                    merchant: {
+                        name: document.getElementById('merch-name').value.trim(),
+                        password: document.getElementById('merch-pin').value.trim(),
+                        email: document.getElementById('merch-email').value.trim(),
+                        role: document.getElementById('merch-role').value
+                    }
+                });
+                portalData = res.data;
+                syncAllViews();
+                document.getElementById('assign-merchant-select').value = res.merchant.name;
+                closeNewMerchantModal();
+                e.target.reset();
+                showToast(`Merchant ${res.merchant.name} added!`);
+            } catch (err) {
+                showToast('Error: ' + err.message);
+            }
+        }    
         function renderCustomersTable() {
             const tbody = document.getElementById('customers-table-body');
             tbody.innerHTML = (portalData.customers || []).map(c => `
@@ -2053,43 +2158,99 @@ function populateMerchantAssignDropdown() {
         merchants.map(m => `<option value="${m.name}">${m.name} (${m.role})</option>`).join('');
 }
 
-function renderAllocationsSummary() {
-    const container = document.getElementById('merchant-allocations-summary');
-    if (!container || !currentUser || currentUser.role !== 'Admin') return;
+let inspectedMerchantName = "";
 
-    const active = (portalData.inventory || []).filter(i => String(i.status || '').toLowerCase() !== 'sold');
-    const vaultItems = active.filter(i => !String(i.assignedTo || '').trim());
-    const merchants = getResolvedMerchantsList();
+        function renderAllocationsSummary() {
+            const container = document.getElementById('merchant-allocations-summary');
+            if (!container || !currentUser || currentUser.role !== 'Admin') return;
 
-    let cards = `
-        <div class="p-4 bg-ivory border border-cream">
-            <span class="text-[10px] uppercase tracking-widest text-muted">Unassigned</span>
-            <h4 class="font-serif text-lg font-bold">Main Vault</h4>
-            <p class="text-xs text-charcoal mt-1">${vaultItems.length} pieces • $${vaultItems.reduce((s, i) => s + (Number(i.price) || 0), 0).toLocaleString()}</p>
-        </div>
-    `;
+            const active = (portalData.inventory || []).filter(i => String(i.status || '').toLowerCase() !== 'sold');
+            const vaultItems = active.filter(i => !String(i.assignedTo || '').trim());
+            const merchants = getResolvedMerchantsList();
 
-    merchants.forEach(m => {
-        const mItems = active.filter(i => String(i.assignedTo || '').trim().toLowerCase() === m.name.toLowerCase());
-        cards += `
-            <div class="p-4 bg-ivory border border-cream">
-                <span class="text-[10px] uppercase tracking-widest text-champagne-dark">${m.role}</span>
-                <h4 class="font-serif text-lg font-bold">${m.name}</h4>
-                <p class="text-xs text-charcoal mt-1">${mItems.length} pieces • $${mItems.reduce((s, i) => s + (Number(i.price) || 0), 0).toLocaleString()}</p>
-            </div>
-        `;
-    });
+            let cards = `
+                <button type="button" onclick="openMerchantStockModal('__VAULT__')"
+                        class="text-left p-4 bg-ivory border border-cream hover:border-champagne transition">
+                    <span class="text-[10px] uppercase tracking-widest text-muted">Unassigned • Click to View</span>
+                    <h4 class="font-serif text-lg font-bold">Main Vault</h4>
+                    <p class="text-xs text-charcoal mt-1">${vaultItems.length} pieces • $${vaultItems.reduce((s, i) => s + (Number(i.price) || 0), 0).toLocaleString()}</p>
+                </button>
+            `;
 
-    if (merchants.length === 0) {
-        cards += `
-            <div class="p-4 bg-amber-50 border border-amber-200 text-xs text-amber-900 sm:col-span-2">
-                No merchants found in <code>portalData.merchants</code>. Check your Apps Script <strong>Merchants / Users</strong> sheet tab name and make sure <code>merchants</code> is returned in the login/refresh payload.
-            </div>
-        `;
-    }
+            merchants.forEach(m => {
+                const mItems = active.filter(i => String(i.assignedTo || '').trim().toLowerCase() === m.name.toLowerCase());
+                const safeName = m.name.replace(/'/g, "\\'");
+                cards += `
+                    <button type="button" onclick="openMerchantStockModal('${safeName}')"
+                            class="text-left p-4 bg-ivory border border-cream hover:border-champagne transition">
+                        <span class="text-[10px] uppercase tracking-widest text-champagne-dark">${m.role} • Click to View</span>
+                        <h4 class="font-serif text-lg font-bold">${m.name}</h4>
+                        <p class="text-xs text-charcoal mt-1">${mItems.length} pieces • $${mItems.reduce((s, i) => s + (Number(i.price) || 0), 0).toLocaleString()}</p>
+                    </button>
+                `;
+            });
 
-    container.innerHTML = cards;
-}
+            container.innerHTML = cards;
+        }
+
+        function openMerchantStockModal(merchantKey) {
+            inspectedMerchantName = merchantKey;
+            const isVault = merchantKey === '__VAULT__';
+            const active = (portalData.inventory || []).filter(i => String(i.status || '').toLowerCase() !== 'sold');
+            const items = isVault
+                ? active.filter(i => !String(i.assignedTo || '').trim())
+                : active.filter(i => String(i.assignedTo || '').trim().toLowerCase() === merchantKey.toLowerCase());
+
+            const totalVal = items.reduce((s, i) => s + (Number(i.price) || 0), 0);
+            document.getElementById('merch-stock-title').textContent = isVault ? 'Main Vault (Unassigned)' : merchantKey;
+            document.getElementById('merch-stock-subtitle').textContent = `${items.length} active pieces • $${totalVal.toLocaleString()} retail value`;
+
+            const fallback = getFallbackImage();
+            const tbody = document.getElementById('merch-stock-table-body');
+
+            tbody.innerHTML = items.length ? items.map(item => `
+                <tr class="hover:bg-ivory/60">
+                    <td class="p-3"><img src="${item.image || fallback}" class="w-11 h-11 object-contain bg-cream p-0.5" onerror="this.src='${fallback}'"></td>
+                    <td class="p-3 font-mono font-bold text-charcoal">#${item.id}</td>
+                    <td class="p-3">
+                        <div class="font-semibold text-charcoal">${item.modelNumber || item.category}</div>
+                        <div class="text-muted">${item.details || ''}</div>
+                    </td>
+                    <td class="p-3 text-muted">${item.caratWeight || '-'} CT • ${item.goldColor || item.metal || '-'}</td>
+                    <td class="p-3 font-serif font-semibold">$${Number(item.price || 0).toLocaleString()}</td>
+                    <td class="p-3 text-right">
+                        <button type="button" onclick="returnSingleItemToVault('${item.id}')"
+                                class="border border-cream px-2.5 py-1 text-[10px] uppercase tracking-wider hover:border-champagne">
+                            ${isVault ? 'Assign...' : 'Unassign'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('') : `<tr><td colspan="6" class="p-6 text-center text-muted">No active items currently assigned here.</td></tr>`;
+
+            document.getElementById('merchant-stock-modal').classList.remove('hidden');
+        }
+
+        function closeMerchantStockModal() {
+            document.getElementById('merchant-stock-modal').classList.add('hidden');
+        }
+
+        async function returnSingleItemToVault(serialId) {
+            if (inspectedMerchantName === '__VAULT__') {
+                closeMerchantStockModal();
+                document.getElementById('assign-serials-input').value = serialId;
+                showToast(`Loaded #${serialId} into assignment box—choose a merchant and click Update.`);
+                return;
+            }
+            try {
+                const res = await apiPost({ action: 'assignStock', serials: [serialId], merchantName: '' });
+                portalData = res.data;
+                syncAllViews();
+                openMerchantStockModal(inspectedMerchantName);
+                showToast(`Unassigned #${serialId} back to Main Vault.`);
+            } catch (err) {
+                showToast('Error: ' + err.message);
+            }
+        }
         async function submitStockAssignment() {
             if (!currentUser || currentUser.role !== 'Admin') return;
             const merchantName = document.getElementById('assign-merchant-select').value;
