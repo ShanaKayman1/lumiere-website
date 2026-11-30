@@ -263,7 +263,7 @@
                             </div>
                         </div>
 
-                        <!-- Totals Breakdown (Always includes 18% VAT + fixed 3.2 USD->ILS conversion) -->
+                        <!-- Totals Breakdown (Always includes 18% VAT + fixed 3.28 USD->ILS conversion) -->
                         <div class="bg-ivory p-4 border border-cream space-y-2 text-xs">
                             <div class="flex justify-between text-muted">
                                 <span>Original Catalog Total:</span>
@@ -282,7 +282,7 @@
                                 <span id="summary-final">$0.00</span>
                             </div>
                             <div class="flex justify-between text-sm font-bold text-champagne-dark pt-1.5 border-t border-cream/70">
-                                <span>Total incl. VAT in NIS (× 3.2):</span>
+                                <span>Total incl. VAT in NIS (× 3.28):</span>
                                 <span id="summary-final-ils">₪0.00</span>
                             </div>
                         </div>
@@ -1073,7 +1073,7 @@
     <script>
         const STORAGE_PIN_KEY = 'lumiere_portal_pin';
         const TAX_RATE = 0.18;
-        const ILS_FIXED_RATE = 3.2;
+        const ILS_FIXED_RATE = 3.28;
         const LUMIERE_LOGO_FALLBACK = 'https://raw.githubusercontent.com/ShanaKayman1/lumiere-website/main/lumiere-logo.png';
         let sessionPassword = "";
         let currentUser = null;
@@ -1142,7 +1142,7 @@
             'Original': 'מקורי',
             'VAT Tax (18%):': 'מע״מ (18%):',
             'Total Due (incl. 18% VAT):': 'סה״כ לתשלום (כולל 18% מע״מ):',
-            'Total incl. VAT in NIS (× 3.2):': 'סה״כ כולל מע״מ בש״ח (× 3.2):',
+            'Total incl. VAT in NIS (× 3.28):': 'סה״כ כולל מע״מ בש״ח (× 3.28):',
             '3. Payment (₪ NIS)': '3. תשלום (₪ ש״ח)',
             'Reset': 'איפוס',
             'Pay 100% of Order in 1 Tap:': 'תשלום 100% מההזמנה בלחיצה אחת:',
