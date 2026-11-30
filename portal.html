@@ -123,11 +123,11 @@
                     <span id="user-badge" class="bg-champagne/20 text-champagne border border-champagne/40 px-2.5 py-0.5 text-[11px] uppercase tracking-wider font-medium"></span>
                 </div>
 
-<div class="flex items-center gap-3">
+                <div class="flex items-center gap-3">
                     <button type="button" id="lang-toggle-btn" onclick="togglePortalLanguage()"
-        class="text-xs text-champagne hover:text-white px-3 py-1.5 border border-champagne/40 transition whitespace-nowrap">
-    עברית
-</button>
+                            class="text-xs text-champagne hover:text-white px-3 py-1.5 border border-champagne/40 transition whitespace-nowrap">
+                        עברית
+                    </button>
                     <button onclick="refreshPortalData()" id="refresh-btn" class="text-xs text-gray-300 hover:text-champagne px-3 py-1.5 border border-gray-700 transition" title="Sync with Google Sheet">
                         <i class="fas fa-sync-alt mr-1"></i> Sync
                     </button>
@@ -288,124 +288,125 @@
                         </div>
                     </div>
 
-<!-- Step 3: Guided Split Payment (in NIS ₪) -->
-<div class="bg-white p-6 border border-cream shadow-sm space-y-4">
-    <div class="flex items-center justify-between">
-        <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">3. Payment (₪ NIS)</h3>
-        <button type="button" onclick="clearAllPayments()" class="text-[11px] text-muted hover:text-red-600 underline">
-            Reset
-        </button>
-    </div>
+                    <!-- Step 3: Guided Split Payment (in NIS ₪) -->
+                    <div class="bg-white p-6 border border-cream shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">3. Payment (₪ NIS)</h3>
+                            <button type="button" onclick="clearAllPayments()" class="text-[11px] text-muted hover:text-red-600 underline">
+                                Reset
+                            </button>
+                        </div>
 
-    <!-- One-Tap Full Order Shortcuts -->
-    <div class="bg-ivory p-3 border border-cream space-y-2">
-        <span class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Pay 100% of Order in 1 Tap:</span>
-        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-            <button type="button" onclick="payFullOrder('cash_tax')"
-                    class="py-2 px-2.5 bg-charcoal text-ivory font-semibold hover:bg-champagne transition">
-                Full Cash (With Tax)
-            </button>
-            <button type="button" onclick="payFullOrder('cash_notax')"
-                    class="py-2 px-2.5 bg-white border border-champagne text-charcoal font-semibold hover:bg-champagne hover:text-white transition">
-                Full Cash (No Tax)
-            </button>
-            <button type="button" onclick="payFullOrder('bank')"
-                    class="py-1.5 px-2 bg-white border border-cream text-charcoal hover:border-champagne">
-                Full Bank Transfer
-            </button>
-            <button type="button" onclick="payFullOrder('account')"
-                    class="py-1.5 px-2 bg-white border border-cream text-charcoal hover:border-champagne">
-                Full On Account
-            </button>
-        </div>
-    </div>
+                        <!-- One-Tap Full Order Shortcuts -->
+                        <div class="bg-ivory p-3 border border-cream space-y-2">
+                            <span class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Pay 100% of Order in 1 Tap:</span>
+                            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                                <button type="button" onclick="payFullOrder('cash_tax')"
+                                        class="py-2 px-2.5 bg-charcoal text-ivory font-semibold hover:bg-champagne transition">
+                                    Full Cash (With Tax)
+                                </button>
+                                <button type="button" onclick="payFullOrder('cash_notax')"
+                                        class="py-2 px-2.5 bg-white border border-champagne text-charcoal font-semibold hover:bg-champagne hover:text-white transition">
+                                    Full Cash (No Tax)
+                                </button>
+                                <button type="button" onclick="payFullOrder('bank')"
+                                        class="py-1.5 px-2 bg-white border border-cream text-charcoal hover:border-champagne">
+                                    Full Bank Transfer
+                                </button>
+                                <button type="button" onclick="payFullOrder('account')"
+                                        class="py-1.5 px-2 bg-white border border-cream text-charcoal hover:border-champagne">
+                                    Full On Account
+                                </button>
+                            </div>
+                        </div>
 
-    <!-- Split Payment Fields -->
-    <div class="space-y-3 text-xs">
-        <!-- Cash with Inline Tax Toggle (No interrupting popup) -->
-        <div class="bg-ivory/70 p-3 border border-cream space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-                <label class="text-charcoal font-semibold">
-                    <i class="fas fa-money-bill-wave mr-1 text-emerald-700"></i> Cash Given (₪)
-                </label>
-                <div class="inline-flex border border-cream bg-white p-0.5 text-[10px] font-semibold">
-                    <button type="button" id="cash-tax-yes-btn" onclick="setCashTaxMode(true)"
-                            class="px-2 py-0.5 bg-emerald-700 text-white">
-                        With 18% Tax
-                    </button>
-                    <button type="button" id="cash-tax-no-btn" onclick="setCashTaxMode(false)"
-                            class="px-2 py-0.5 text-muted hover:text-charcoal">
-                        No Tax
-                    </button>
+                        <!-- Split Payment Fields -->
+                        <div class="space-y-3 text-xs">
+                            <!-- Cash with Inline Tax Toggle (No interrupting popup) -->
+                            <div class="bg-ivory/70 p-3 border border-cream space-y-2">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <label class="text-charcoal font-semibold">
+                                        <i class="fas fa-money-bill-wave mr-1 text-emerald-700"></i> Cash Given (₪)
+                                    </label>
+                                    <div class="inline-flex border border-cream bg-white p-0.5 text-[10px] font-semibold">
+                                        <button type="button" id="cash-tax-yes-btn" onclick="setCashTaxMode(true)"
+                                                class="px-2 py-0.5 bg-emerald-700 text-white">
+                                            With 18% Tax
+                                        </button>
+                                        <button type="button" id="cash-tax-no-btn" onclick="setCashTaxMode(false)"
+                                                class="px-2 py-0.5 text-muted hover:text-charcoal">
+                                            No Tax
+                                        </button>
+                                    </div>
+                                </div>
+                                <input type="number" id="pay-cash" step="0.01" min="0" placeholder="Enter cash amount in ₪..."
+                                       oninput="recalculatePayments()"
+                                       class="w-full p-2.5 bg-white border border-cream text-sm font-semibold focus:border-champagne focus:outline-none">
+                                <div id="cash-credit-hint" class="text-[11px] text-muted">Covers ₪0.00 of total due</div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[11px] text-muted mb-1">Check (₪)</label>
+                                    <input type="number" id="pay-check" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                                           class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-muted mb-1">Bank (₪)</label>
+                                    <input type="number" id="pay-bank" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                                           class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-muted mb-1">On Account (₪)</label>
+                                    <input type="number" id="pay-account" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
+                                           class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Remaining Balance + One-Tap "Put Rest In..." Bar -->
+                        <div id="remaining-action-box" class="bg-ivory p-3 border border-cream space-y-2 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted font-medium">Remaining Balance (₪):</span>
+                                <span id="unallocated-balance" class="font-serif text-base font-bold text-charcoal">₪0.00</span>
+                            </div>
+                            <div id="quick-rest-buttons" class="hidden flex flex-wrap gap-1.5 pt-1">
+                                <button type="button" onclick="fillRemainingTo('cash_notax')"
+                                        class="text-[10px] px-2 py-1 bg-amber-100 text-amber-950 font-semibold hover:opacity-80">
+                                    + Rest Cash (No Tax)
+                                </button>
+                                <button type="button" onclick="fillRemainingTo('cash')"
+                                        class="text-[10px] px-2 py-1 bg-emerald-100 text-emerald-900 font-semibold hover:opacity-80">
+                                    + Rest Cash (With Tax)
+                                </button>
+                                <button type="button" onclick="fillRemainingTo('check')"
+                                        class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
+                                    + Rest Check
+                                </button>
+                                <button type="button" onclick="fillRemainingTo('bank')"
+                                        class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
+                                    + Rest Bank
+                                </button>
+                                <button type="button" onclick="fillRemainingTo('account')"
+                                        class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
+                                    + Rest On Account
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <input type="text" id="pay-notes" placeholder="Check #, bank reference, or due date notes..."
+                                   class="w-full p-2.5 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
+                        </div>
+
+                        <button type="button" id="complete-order-btn" onclick="submitOrder()"
+                                class="w-full bg-champagne text-white py-4 text-xs tracking-[0.2em] uppercase font-bold hover:bg-champagne-dark transition shadow-md">
+                            Complete Sale &amp; Open תעודת משלוח
+                        </button>
+                    </div>
                 </div>
             </div>
-            <input type="number" id="pay-cash" step="0.01" min="0" placeholder="Enter cash amount in ₪..."
-                   oninput="recalculatePayments()"
-                   class="w-full p-2.5 bg-white border border-cream text-sm font-semibold focus:border-champagne focus:outline-none">
-            <div id="cash-credit-hint" class="text-[11px] text-muted">Covers ₪0.00 of total due</div>
-        </div>
 
-        <div class="grid grid-cols-3 gap-2">
-            <div>
-                <label class="block text-[11px] text-muted mb-1">Check (₪)</label>
-                <input type="number" id="pay-check" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                       class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-            </div>
-            <div>
-                <label class="block text-[11px] text-muted mb-1">Bank (₪)</label>
-                <input type="number" id="pay-bank" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                       class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-            </div>
-            <div>
-                <label class="block text-[11px] text-muted mb-1">On Account (₪)</label>
-                <input type="number" id="pay-account" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                       class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
-            </div>
-        </div>
-    </div>
-
-    <!-- Dynamic Remaining Balance + One-Tap "Put Rest In..." Bar -->
-    <div id="remaining-action-box" class="bg-ivory p-3 border border-cream space-y-2 text-xs">
-        <div class="flex items-center justify-between">
-            <span class="text-muted font-medium">Remaining Balance (₪):</span>
-            <span id="unallocated-balance" class="font-serif text-base font-bold text-charcoal">₪0.00</span>
-        </div>
-        <div id="quick-rest-buttons" class="hidden flex flex-wrap gap-1.5 pt-1">
-            <button type="button" onclick="fillRemainingTo('cash_notax')"
-                    class="text-[10px] px-2 py-1 bg-amber-100 text-amber-950 font-semibold hover:opacity-80">
-                + Rest Cash (No Tax)
-            </button>
-            <button type="button" onclick="fillRemainingTo('cash')"
-                    class="text-[10px] px-2 py-1 bg-emerald-100 text-emerald-900 font-semibold hover:opacity-80">
-                + Rest Cash (With Tax)
-            </button>
-            <button type="button" onclick="fillRemainingTo('check')"
-                    class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
-                + Rest Check
-            </button>
-            <button type="button" onclick="fillRemainingTo('bank')"
-                    class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
-                + Rest Bank
-            </button>
-            <button type="button" onclick="fillRemainingTo('account')"
-                    class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
-                + Rest On Account
-            </button>
-        </div>
-    </div>
-
-    <div>
-        <input type="text" id="pay-notes" placeholder="Check #, bank reference, or due date notes..."
-               class="w-full p-2.5 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
-    </div>
-
-    <button type="button" id="complete-order-btn" onclick="submitOrder()"
-            class="w-full bg-champagne text-white py-4 text-xs tracking-[0.2em] uppercase font-bold hover:bg-champagne-dark transition shadow-md">
-        Complete Sale &amp; Open תעודת משלוח
-    </button>
-</div>
-                    </div>
-            </div>
             <!-- TAB 2A: MY STOCK (Merchant Assigned Items) -->
             <div id="view-mystock" class="tab-view hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 border border-cream">
@@ -502,132 +503,133 @@
             </div>
 
             <!-- TAB 4: SMART RETURNS & CREDIT NOTES -->
-<div id="view-returns" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
-    <div class="lg:col-span-7 bg-white p-6 border border-cream shadow-sm space-y-5">
-        <div>
-            <span class="text-[11px] uppercase tracking-widest text-champagne-dark font-semibold">Post-Sale Adjustments</span>
-            <h2 class="font-serif text-2xl mt-1">Smart Return &amp; חשבונית זיכוי (₪ NIS)</h2>
-            <p class="text-xs text-muted mt-1">Select an order or scan sold 8... serial numbers to restore stock, update balances, and issue a Return Invoice in ₪.</p>
-        </div>
+            <div id="view-returns" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-7 bg-white p-6 border border-cream shadow-sm space-y-5">
+                    <div>
+                        <span class="text-[11px] uppercase tracking-widest text-champagne-dark font-semibold">Post-Sale Adjustments</span>
+                        <h2 class="font-serif text-2xl mt-1">Smart Return &amp; חשבונית זיכוי (₪ NIS)</h2>
+                        <p class="text-xs text-muted mt-1">Select an order or scan sold 8... serial numbers to restore stock, update balances, and issue a Return Invoice in ₪.</p>
+                    </div>
 
-        <!-- Quick Fill From Recent Order -->
-        <div class="bg-ivory p-3.5 border border-cream space-y-1.5 text-xs">
-            <label class="block text-[11px] uppercase tracking-wider text-muted font-semibold">Quick-Load From Order (Optional)</label>
-            <select id="ret-order-picker" onchange="loadOrderIntoReturnForm()" class="w-full p-2.5 bg-white border border-cream">
-                <option value="">-- Select a Recorded Order to Auto-Fill --</option>
-            </select>
-        </div>
+                    <!-- Quick Fill From Recent Order -->
+                    <div class="bg-ivory p-3.5 border border-cream space-y-1.5 text-xs">
+                        <label class="block text-[11px] uppercase tracking-wider text-muted font-semibold">Quick-Load From Order (Optional)</label>
+                        <select id="ret-order-picker" onchange="loadOrderIntoReturnForm()" class="w-full p-2.5 bg-white border border-cream">
+                            <option value="">-- Select a Recorded Order to Auto-Fill --</option>
+                        </select>
+                    </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
-                <label class="block text-muted mb-1">Customer</label>
-                <select id="ret-customer-select" class="w-full p-2.5 bg-ivory border border-cream">
-                    <option value="">-- Walk-In / Select Customer --</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-muted mb-1">Original Order ID</label>
-                <input type="text" id="ret-orig-order" placeholder="e.g. ORD-261129-104"
-                       class="w-full p-2.5 bg-ivory border border-cream font-mono">
-            </div>
-        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div>
+                            <label class="block text-muted mb-1">Customer</label>
+                            <select id="ret-customer-select" class="w-full p-2.5 bg-ivory border border-cream">
+                                <option value="">-- Walk-In / Select Customer --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-muted mb-1">Original Order ID</label>
+                            <input type="text" id="ret-orig-order" placeholder="e.g. ORD-261129-104"
+                                   class="w-full p-2.5 bg-ivory border border-cream font-mono">
+                        </div>
+                    </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
-                <label class="block text-muted mb-1">Return Stock Destination</label>
-                <select id="ret-destination" class="w-full p-2.5 bg-ivory border border-cream font-medium">
-                    <option value="merchant">Return to My Stock (Assigned to Me)</option>
-                    <option value="vault">Return to Main Vault</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-muted mb-1">Return Reason</label>
-                <select id="ret-reason" class="w-full p-2.5 bg-ivory border border-cream">
-                    <option value="Client Return">Client Return</option>
-                    <option value="Model / Size Exchange">Model / Size Exchange</option>
-                    <option value="Unsold Consignment Return">Unsold Consignment Return</option>
-                    <option value="Quality / Repair Inspection">Quality / Repair Inspection</option>
-                </select>
-            </div>
-        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div>
+                            <label class="block text-muted mb-1">Return Stock Destination</label>
+                            <select id="ret-destination" class="w-full p-2.5 bg-ivory border border-cream font-medium">
+                                <option value="merchant">Return to My Stock (Assigned to Me)</option>
+                                <option value="vault">Return to Main Vault</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-muted mb-1">Return Reason</label>
+                            <select id="ret-reason" class="w-full p-2.5 bg-ivory border border-cream">
+                                <option value="Client Return">Client Return</option>
+                                <option value="Model / Size Exchange">Model / Size Exchange</option>
+                                <option value="Unsold Consignment Return">Unsold Consignment Return</option>
+                                <option value="Quality / Repair Inspection">Quality / Repair Inspection</option>
+                            </select>
+                        </div>
+                    </div>
 
-        <div class="text-xs">
-            <label class="block text-muted mb-1">Sold Serial Numbers to Return (comma or line separated, e.g. 80446) *</label>
-            <textarea id="ret-serials-input" rows="3" placeholder="80446, 80447"
-                      class="w-full p-3 bg-ivory border border-cream font-mono text-sm focus:outline-none focus:border-champagne"></textarea>
-        </div>
+                    <div class="text-xs">
+                        <label class="block text-muted mb-1">Sold Serial Numbers to Return (comma or line separated, e.g. 80446) *</label>
+                        <textarea id="ret-serials-input" rows="3" placeholder="80446, 80447"
+                                  class="w-full p-3 bg-ivory border border-cream font-mono text-sm focus:outline-none focus:border-champagne"></textarea>
+                    </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-cream">
-            <div>
-                <label class="block text-muted mb-1">Original Catalog (₪)</label>
-                <input type="number" id="ret-orig-value" step="0.01" min="0" placeholder="0.00" oninput="recalculateReturnTotals()"
-                       class="w-full p-2.5 bg-ivory border border-cream font-semibold">
-            </div>
-            <div>
-                <label class="block text-muted mb-1">Divisor Tier</label>
-                <select id="ret-divisor" onchange="recalculateReturnTotals()" class="w-full p-2.5 bg-ivory border border-cream font-semibold">
-                    <option value="1">Original (÷1)</option>
-                    <option value="2">÷ 2</option>
-                    <option value="3">÷ 3</option>
-                    <option value="3.4">÷ 3.4</option>
-                    <option value="3.6">÷ 3.6</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-muted mb-1">Return Credit Total (incl. 18% VAT, ₪)</label>
-                <div id="ret-credit-total-display" class="p-2.5 bg-ivory border border-cream font-serif font-bold text-sm text-red-700">-₪0.00</div>
-            </div>
-        </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-cream">
+                        <div>
+                            <label class="block text-muted mb-1">Original Catalog (₪)</label>
+                            <input type="number" id="ret-orig-value" step="0.01" min="0" placeholder="0.00" oninput="recalculateReturnTotals()"
+                                   class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-muted mb-1">Divisor Tier</label>
+                            <select id="ret-divisor" onchange="recalculateReturnTotals()" class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+                                <option value="1">Original (÷1)</option>
+                                <option value="2">÷ 2</option>
+                                <option value="3">÷ 3</option>
+                                <option value="3.4">÷ 3.4</option>
+                                <option value="3.6">÷ 3.6</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-muted mb-1">Return Credit Total (incl. 18% VAT, ₪)</label>
+                            <div id="ret-credit-total-display" class="p-2.5 bg-ivory border border-cream font-serif font-bold text-sm text-red-700">-₪0.00</div>
+                        </div>
+                    </div>
 
-        <div class="space-y-3 pt-2 border-t border-cream">
-            <div class="flex items-center justify-between">
-                <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">Refund / Credit Split (₪ NIS)</h3>
-                <button type="button" onclick="autoFillReturnCredit('account')" class="text-[11px] text-champagne-dark underline">
-                    Auto-fill Credit On Account (₪)
-                </button>
-            </div>
-            <div class="grid grid-cols-2 gap-3 text-xs">
-                <div>
-                    <label class="block text-muted mb-1">Cash Refund (₪)</label>
-                    <input type="number" id="ret-cash" step="0.01" min="0" placeholder="0.00"
-                           class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+                    <div class="space-y-3 pt-2 border-t border-cream">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">Refund / Credit Split (₪ NIS)</h3>
+                            <button type="button" onclick="autoFillReturnCredit('account')" class="text-[11px] text-champagne-dark underline">
+                                Auto-fill Credit On Account (₪)
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label class="block text-muted mb-1">Cash Refund (₪)</label>
+                                <input type="number" id="ret-cash" step="0.01" min="0" placeholder="0.00"
+                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-muted mb-1">Check Refund (₪)</label>
+                                <input type="number" id="ret-check" step="0.01" min="0" placeholder="0.00"
+                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-muted mb-1">Bank Transfer Refund (₪)</label>
+                                <input type="number" id="ret-bank" step="0.01" min="0" placeholder="0.00"
+                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-muted mb-1">Credit On Account (₪)</label>
+                                <input type="number" id="ret-account" step="0.01" min="0" placeholder="0.00"
+                                       class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+                            </div>
+                        </div>
+                        <input type="text" id="ret-notes" placeholder="Additional return notes, inspection details, or check/transfer ref..."
+                               class="w-full p-2.5 bg-ivory border border-cream text-xs">
+                    </div>
+
+                    <button type="button" id="submit-return-btn" onclick="submitReturnOrder()"
+                            class="w-full bg-charcoal text-ivory py-4 text-xs uppercase tracking-[0.2em] font-bold hover:bg-champagne transition">
+                        Issue Return &amp; Open Return Invoice
+                    </button>
                 </div>
-                <div>
-                    <label class="block text-muted mb-1">Check Refund (₪)</label>
-                    <input type="number" id="ret-check" step="0.01" min="0" placeholder="0.00"
-                           class="w-full p-2.5 bg-ivory border border-cream font-semibold">
-                </div>
-                <div>
-                    <label class="block text-muted mb-1">Bank Transfer Refund (₪)</label>
-                    <input type="number" id="ret-bank" step="0.01" min="0" placeholder="0.00"
-                           class="w-full p-2.5 bg-ivory border border-cream font-semibold">
-                </div>
-                <div>
-                    <label class="block text-muted mb-1">Credit On Account (₪)</label>
-                    <input type="number" id="ret-account" step="0.01" min="0" placeholder="0.00"
-                           class="w-full p-2.5 bg-ivory border border-cream font-semibold">
+
+                <div class="lg:col-span-5 bg-white p-6 border border-cream shadow-sm space-y-4">
+                    <h3 class="font-serif text-xl">How Smart Returns Save</h3>
+                    <ul class="text-xs text-muted space-y-2.5 list-disc pl-4">
+                        <li><strong class="text-charcoal">Inventory Tab:</strong> Sold serial numbers are restored back to <strong class="text-charcoal">Assigned: [Merchant]</strong> or <strong class="text-charcoal">Main Vault</strong> (blank) so they can be sold again.</li>
+                        <li><strong class="text-charcoal">Orders Tab:</strong> Logs a <strong class="text-charcoal">RET-...</strong> credit entry with negative credit amounts, serial numbers, and return reason.</li>
+                        <li><strong class="text-charcoal">Customers Tab:</strong> Any <strong class="text-charcoal">Credit On Account</strong> reduces the customer's open <strong class="text-charcoal">Balance Owed</strong>.</li>
+                        <li><strong class="text-charcoal">חשבונית זיכוי / Return Invoice:</strong> Opens immediately so you can print or email the PDF.</li>
+                    </ul>
                 </div>
             </div>
-            <input type="text" id="ret-notes" placeholder="Additional return notes, inspection details, or check/transfer ref..."
-                   class="w-full p-2.5 bg-ivory border border-cream text-xs">
-        </div>
 
-        <button type="button" id="submit-return-btn" onclick="submitReturnOrder()"
-                class="w-full bg-charcoal text-ivory py-4 text-xs uppercase tracking-[0.2em] font-bold hover:bg-champagne transition">
-            Issue Return &amp; Open Return Invoice
-        </button>
-    </div>
-
-    <div class="lg:col-span-5 bg-white p-6 border border-cream shadow-sm space-y-4">
-        <h3 class="font-serif text-xl">How Smart Returns Save</h3>
-        <ul class="text-xs text-muted space-y-2.5 list-disc pl-4">
-            <li><strong class="text-charcoal">Inventory Tab:</strong> Sold serial numbers are restored back to <strong class="text-charcoal">Assigned: [Merchant]</strong> or <strong class="text-charcoal">Main Vault</strong> (blank) so they can be sold again.</li>
-            <li><strong class="text-charcoal">Orders Tab:</strong> Logs a <strong class="text-charcoal">RET-...</strong> credit entry with negative credit amounts, serial numbers, and return reason.</li>
-            <li><strong class="text-charcoal">Customers Tab:</strong> Any <strong class="text-charcoal">Credit On Account</strong> reduces the customer's open <strong class="text-charcoal">Balance Owed</strong>.</li>
-            <li><strong class="text-charcoal">חשבונית זיכוי / Return Invoice:</strong> Opens immediately so you can print or email the PDF.</li>
-        </ul>
-    </div>
-</div>
             <!-- TAB 5: CUSTOMERS & ACCOUNT BALANCES -->
             <div id="view-customers" class="tab-view hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 border border-cream">
@@ -685,7 +687,7 @@
                         </button>
                     </div>
 
-<div class="lg:col-span-7 bg-white p-6 border border-cream shadow-sm space-y-4">
+                    <div class="lg:col-span-7 bg-white p-6 border border-cream shadow-sm space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <h3 class="font-serif text-xl">Current Merchant Allocations</h3>
                             <button type="button" onclick="openNewMerchantModal()" class="bg-charcoal text-ivory px-4 py-2 text-[10px] uppercase tracking-widest font-semibold hover:bg-champagne transition">
@@ -792,8 +794,8 @@
                 </div>
 
                 <!-- Customer History Detail Modal -->
-                <div id="customer-history-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
-                    <div class="bg-white max-w-3xl w-full p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+                <div id="customer-history-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
+                    <div class="bg-white max-w-3xl w-full my-auto p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
                         <div class="flex items-start justify-between border-b border-cream pb-4 gap-4">
                             <div>
                                 <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Full Client Ledger</span>
@@ -888,8 +890,8 @@
     </div>
 
     <!-- NEW CUSTOMER MODAL -->
-    <div id="new-customer-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
-        <div class="bg-white max-w-md w-full p-8 space-y-5 shadow-2xl">
+    <div id="new-customer-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white max-w-md w-full my-auto p-8 space-y-5 shadow-2xl">
             <div class="flex items-center justify-between border-b border-cream pb-3">
                 <h3 class="font-serif text-xl">Add New Customer</h3>
                 <button onclick="closeNewCustomerModal()" class="text-muted hover:text-charcoal"><i class="fas fa-times"></i></button>
@@ -923,8 +925,8 @@
     </div>
 
     <!-- PRINTABLE & EMAILABLE תעודת משלוח / RECEIPT / RETURN INVOICE / פירוט הזמנה MODAL -->
-    <div id="receipt-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
-        <div class="bg-white max-w-2xl w-full p-8 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div id="receipt-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white max-w-2xl w-full my-auto p-8 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
             <!-- Document Format Switcher (תעודת משלוח / קבלה / חשבונית זיכוי / פירוט הזמנה) -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-ivory p-2.5 border border-cream no-print">
                 <span class="text-[10px] uppercase tracking-widest font-semibold text-muted px-1">Document Type:</span>
@@ -998,9 +1000,9 @@
         </div>
     </div>
 
-<!-- MERCHANT STOCK INSPECTOR MODAL -->
-    <div id="merchant-stock-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
-        <div class="bg-white max-w-4xl w-full p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+    <!-- MERCHANT STOCK INSPECTOR MODAL -->
+    <div id="merchant-stock-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white max-w-4xl w-full my-auto p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-start justify-between border-b border-cream pb-4 gap-4">
                 <div>
                     <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Assigned Stock Breakdown</span>
@@ -1030,9 +1032,9 @@
         </div>
     </div>
 
-<!-- NEW MERCHANT MODAL (ADMIN ONLY) -->
-    <div id="new-merchant-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
-        <div class="bg-white max-w-md w-full p-8 space-y-5 shadow-2xl border border-cream">
+    <!-- NEW MERCHANT MODAL (ADMIN ONLY) -->
+    <div id="new-merchant-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white max-w-md w-full my-auto p-8 space-y-5 shadow-2xl border border-cream">
             <div class="flex items-center justify-between border-b border-cream pb-3">
                 <h3 class="font-serif text-xl">Add New Merchant</h3>
                 <button type="button" onclick="closeNewMerchantModal()" class="text-muted hover:text-charcoal"><i class="fas fa-times"></i></button>
@@ -1066,7 +1068,7 @@
             </form>
         </div>
     </div>
-    
+
     <script src="config.js"></script>
     <script>
         const STORAGE_PIN_KEY = 'lumiere_portal_pin';
@@ -1088,137 +1090,177 @@
         let lastMerchantBulkRows = [];
         let lastCustomerAnalyticsRows = [];
         let lastGroupedReportRows = [];
-const STORAGE_LANG_KEY = 'lumiere_portal_lang';
-const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v2';
-let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
-let heCache = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY) || '{}');
-const originalTextMap = new WeakMap();
+        const STORAGE_LANG_KEY = 'lumiere_portal_lang';
+        const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v2';
+        let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
+        let heCache = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY) || '{}');
+        const originalTextMap = new WeakMap();
+        const originalOptionTextMap = new WeakMap();
 
-async function fetchMissingHebrewBatch(uniqueStrings) {
-    const missing = uniqueStrings.filter(s =>
-        s &&
-        !/^[\d\s$₪.,:;()/#+\-•×÷=<>%]+$/.test(s) &&
-        !heCache[s]
-    );
-    if (missing.length === 0) return;
+        async function fetchMissingHebrewBatch(uniqueStrings) {
+            const missing = uniqueStrings.filter(s =>
+                s &&
+                !/^[\d\s$₪.,:;()/#+\-•×÷=<>%]+$/.test(s) &&
+                !heCache[s]
+            );
+            if (missing.length === 0) return;
 
-    try {
-        const res = await apiPost({
-            action: 'translate',
-            targetLang: 'he',
-            texts: missing
-        });
-        if (res && res.translations) {
-            Object.assign(heCache, res.translations);
-            localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(heCache));
+            try {
+                const res = await apiPost({
+                    action: 'translate',
+                    targetLang: 'he',
+                    texts: missing
+                });
+                if (res && res.translations) {
+                    Object.assign(heCache, res.translations);
+                    localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(heCache));
+                }
+            } catch (err) {
+                console.error('Apps Script translation failed:', err);
+                showToast('Translation sync error: ' + err.message);
+            }
         }
-    } catch (err) {
-        console.error('Apps Script translation failed:', err);
-        showToast('Translation sync error: ' + err.message);
-    }
-}
 
-async function applyPortalLanguage(lang) {
-    currentLang = lang === 'he' ? 'he' : 'en';
-    localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+        async function translateSelectOptions(container, isHe) {
+            const options = [...container.querySelectorAll('option')];
+            if (!options.length) return;
 
-    const isHe = currentLang === 'he';
-    document.documentElement.lang = isHe ? 'he' : 'en';
-    document.documentElement.dir = isHe ? 'rtl' : 'ltr';
+            if (!isHe) {
+                options.forEach(opt => {
+                    if (originalOptionTextMap.has(opt)) {
+                        opt.textContent = originalOptionTextMap.get(opt);
+                    }
+                });
+                return;
+            }
 
-    const toggleBtn = document.getElementById('lang-toggle-btn');
-    if (toggleBtn) toggleBtn.textContent = isHe ? 'EN' : 'עברית';
+            const candidates = new Set();
+            options.forEach(opt => {
+                if (!originalOptionTextMap.has(opt)) {
+                    originalOptionTextMap.set(opt, opt.textContent);
+                }
+                const raw = originalOptionTextMap.get(opt).trim();
+                if (raw && !/^ORD-|^RET-|^#?\d+$/.test(raw)) {
+                    candidates.add(raw);
+                }
+            });
 
-    const root = document.getElementById('portal-app');
-    if (!root) return;
+            if (candidates.size > 0) {
+                await fetchMissingHebrewBatch([...candidates]);
+            }
 
-    const skipSelector = 'script, style, #lang-toggle-btn, #user-badge, #mystock-tab-count, #allinv-tab-count, #cart-count, #summary-tier-label';
-
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-        acceptNode(node) {
-            if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-            const parent = node.parentElement;
-            if (!parent || parent.closest(skipSelector)) return NodeFilter.FILTER_REJECT;
-            return NodeFilter.FILTER_ACCEPT;
+            options.forEach(opt => {
+                const orig = originalOptionTextMap.get(opt);
+                const trimmed = orig.trim();
+                if (trimmed && heCache[trimmed]) {
+                    opt.textContent = orig.replace(trimmed, heCache[trimmed]);
+                }
+            });
         }
-    });
 
-    const textNodes = [];
-    while (walker.nextNode()) {
-        textNodes.push(walker.currentNode);
-    }
+        async function applyPortalLanguage(lang) {
+            currentLang = lang === 'he' ? 'he' : 'en';
+            localStorage.setItem(STORAGE_LANG_KEY, currentLang);
 
-    const placeholderEls = [...root.querySelectorAll('input[placeholder], textarea[placeholder]')];
+            const isHe = currentLang === 'he';
+            document.documentElement.lang = isHe ? 'he' : 'en';
+            document.documentElement.dir = isHe ? 'rtl' : 'ltr';
 
-    if (!isHe) {
-        textNodes.forEach(node => {
-            if (originalTextMap.has(node)) {
-                node.nodeValue = originalTextMap.get(node);
+            const toggleBtn = document.getElementById('lang-toggle-btn');
+            if (toggleBtn) toggleBtn.textContent = isHe ? 'EN' : 'עברית';
+
+            const root = document.getElementById('portal-app');
+            if (!root) return;
+
+            const skipSelector = 'script, style, #lang-toggle-btn, #user-badge, #mystock-tab-count, #allinv-tab-count, #cart-count, #summary-tier-label';
+
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                    const parent = node.parentElement;
+                    if (!parent || parent.closest(skipSelector)) return NodeFilter.FILTER_REJECT;
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            });
+
+            const textNodes = [];
+            while (walker.nextNode()) {
+                textNodes.push(walker.currentNode);
+            }
+
+            const placeholderEls = [...root.querySelectorAll('input[placeholder], textarea[placeholder]')];
+
+            if (!isHe) {
+                textNodes.forEach(node => {
+                    if (originalTextMap.has(node)) {
+                        node.nodeValue = originalTextMap.get(node);
+                    }
+                });
+                placeholderEls.forEach(el => {
+                    if (el.dataset.origPlaceholder !== undefined) {
+                        el.placeholder = el.dataset.origPlaceholder;
+                    }
+                });
+                await translateSelectOptions(root, false);
+                return;
+            }
+
+            const stringsToTranslate = new Set();
+
+            textNodes.forEach(node => {
+                if (!originalTextMap.has(node)) {
+                    originalTextMap.set(node, node.nodeValue);
+                }
+                const trimmed = originalTextMap.get(node).trim();
+                if (trimmed) stringsToTranslate.add(trimmed);
+            });
+
+            placeholderEls.forEach(el => {
+                if (el.dataset.origPlaceholder === undefined) {
+                    el.dataset.origPlaceholder = el.placeholder;
+                }
+                const trimmed = el.dataset.origPlaceholder.trim();
+                if (trimmed) stringsToTranslate.add(trimmed);
+            });
+
+            await fetchMissingHebrewBatch([...stringsToTranslate]);
+
+            textNodes.forEach(node => {
+                const source = originalTextMap.get(node);
+                const trimmed = source.trim();
+                if (trimmed && heCache[trimmed]) {
+                    node.nodeValue = source.replace(trimmed, heCache[trimmed]);
+                }
+            });
+
+            placeholderEls.forEach(el => {
+                const source = el.dataset.origPlaceholder;
+                const trimmed = source.trim();
+                if (trimmed && heCache[trimmed]) {
+                    el.placeholder = source.replace(trimmed, heCache[trimmed]);
+                }
+            });
+
+            await translateSelectOptions(root, true);
+        }
+
+        function togglePortalLanguage() {
+            applyPortalLanguage(currentLang === 'he' ? 'en' : 'he');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (currentLang === 'he') {
+                document.documentElement.lang = 'he';
+                document.documentElement.dir = 'rtl';
+                const toggleBtn = document.getElementById('lang-toggle-btn');
+                if (toggleBtn) toggleBtn.textContent = 'EN';
+            }
+            const savedPin = localStorage.getItem(STORAGE_PIN_KEY);
+            if (savedPin) {
+                document.getElementById('login-pin').value = savedPin;
+                authenticateWithPin(savedPin, true);
             }
         });
-        placeholderEls.forEach(el => {
-            if (el.dataset.origPlaceholder !== undefined) {
-                el.placeholder = el.dataset.origPlaceholder;
-            }
-        });
-        return;
-    }
-
-    const stringsToTranslate = new Set();
-
-    textNodes.forEach(node => {
-        if (!originalTextMap.has(node)) {
-            originalTextMap.set(node, node.nodeValue);
-        }
-        const trimmed = originalTextMap.get(node).trim();
-        if (trimmed) stringsToTranslate.add(trimmed);
-    });
-
-    placeholderEls.forEach(el => {
-        if (el.dataset.origPlaceholder === undefined) {
-            el.dataset.origPlaceholder = el.placeholder;
-        }
-        const trimmed = el.dataset.origPlaceholder.trim();
-        if (trimmed) stringsToTranslate.add(trimmed);
-    });
-
-    await fetchMissingHebrewBatch([...stringsToTranslate]);
-
-    textNodes.forEach(node => {
-        const source = originalTextMap.get(node);
-        const trimmed = source.trim();
-        if (trimmed && heCache[trimmed]) {
-            node.nodeValue = source.replace(trimmed, heCache[trimmed]);
-        }
-    });
-
-    placeholderEls.forEach(el => {
-        const source = el.dataset.origPlaceholder;
-        const trimmed = source.trim();
-        if (trimmed && heCache[trimmed]) {
-            el.placeholder = source.replace(trimmed, heCache[trimmed]);
-        }
-    });
-}
-
-function togglePortalLanguage() {
-    applyPortalLanguage(currentLang === 'he' ? 'en' : 'he');
-}
-        
-document.addEventListener('DOMContentLoaded', () => {
-    if (currentLang === 'he') {
-        document.documentElement.lang = 'he';
-        document.documentElement.dir = 'rtl';
-        const toggleBtn = document.getElementById('lang-toggle-btn');
-        if (toggleBtn) toggleBtn.textContent = 'EN';
-    }
-    const savedPin = localStorage.getItem(STORAGE_PIN_KEY);
-    if (savedPin) {
-        document.getElementById('login-pin').value = savedPin;
-        authenticateWithPin(savedPin, true);
-    }
-});
-
 
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -1292,8 +1334,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 syncAllViews();
                 switchTab('pos');
                 if (currentLang === 'he') {
-    await applyPortalLanguage('he');
-}
+                    await applyPortalLanguage('he');
+                }
             } catch (err) {
                 sessionPassword = "";
                 if (isAutoLogin) {
@@ -1377,9 +1419,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 applyPortalLanguage('he');
             }
         }
-        
 
-     function populateReturnCustomerDropdown() {
+        function populateReturnCustomerDropdown() {
             const sel = document.getElementById('ret-customer-select');
             if (!sel) return;
             const currentVal = sel.value;
@@ -1424,9 +1465,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
             if (currentLang === 'he') {
-                applyPortalLanguage('he');
+                Promise.resolve().then(() => applyPortalLanguage('he'));
             }
         }
+
         /* ---------------- POS, BLUETOOTH SCANNER & AUTOCOMPLETE ---------------- */
 
         function toggleScannerKeyboard() {
@@ -1648,7 +1690,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return subtotalUsd * (1 + TAX_RATE) * ILS_FIXED_RATE;
         }
 
-/* ---------------- CASH TAX & SPLIT PAYMENT CALCULATION (IN NIS ₪) ---------------- */
+        /* ---------------- CASH TAX & SPLIT PAYMENT CALCULATION (IN NIS ₪) ---------------- */
 
         function getCashEnteredAmount() {
             return parseFloat(document.getElementById('pay-cash').value) || 0;
@@ -1870,155 +1912,156 @@ document.addEventListener('DOMContentLoaded', () => {
 
         /* ---------------- SMART RETURNS & RETURN INVOICE ---------------- */
 
-   function populateReturnOrderPicker() {
-    const sel = document.getElementById('ret-order-picker');
-    if (!sel) return;
-    const currentVal = sel.value;
-    const salesOrders = (portalData.orders || []).filter(o => Number(o.finalTotal) > 0 && !String(o.orderId || '').startsWith('RET-'));
-    sel.innerHTML = `<option value="">-- Select a Recorded Order to Auto-Fill --</option>` +
-        salesOrders.slice(0, 50).map(o => {
-            const totalIls = Number(o.finalTotal || 0) * ILS_FIXED_RATE;
-            return `<option value="${o.orderId}">${o.orderId} • ${o.customerName} • ₪${totalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (#${o.serialNumbers})</option>`;
-        }).join('');
-    sel.value = currentVal;
-}
+        function populateReturnOrderPicker() {
+            const sel = document.getElementById('ret-order-picker');
+            if (!sel) return;
+            const currentVal = sel.value;
+            const salesOrders = (portalData.orders || []).filter(o => Number(o.finalTotal) > 0 && !String(o.orderId || '').startsWith('RET-'));
+            sel.innerHTML = `<option value="">-- Select a Recorded Order to Auto-Fill --</option>` +
+                salesOrders.slice(0, 50).map(o => {
+                    const totalIls = Number(o.finalTotal || 0) * ILS_FIXED_RATE;
+                    return `<option value="${o.orderId}">${o.orderId} • ${o.customerName} • ₪${totalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (#${o.serialNumbers})</option>`;
+                }).join('');
+            sel.value = currentVal;
+        }
 
-function loadOrderIntoReturnForm() {
-    const orderId = document.getElementById('ret-order-picker').value;
-    if (!orderId) return;
-    const ord = (portalData.orders || []).find(o => o.orderId === orderId);
-    if (!ord) return;
+        function loadOrderIntoReturnForm() {
+            const orderId = document.getElementById('ret-order-picker').value;
+            if (!orderId) return;
+            const ord = (portalData.orders || []).find(o => o.orderId === orderId);
+            if (!ord) return;
 
-    document.getElementById('ret-orig-order').value = ord.orderId;
-    if (ord.customerId) {
-        document.getElementById('ret-customer-select').value = ord.customerId;
-    }
-    document.getElementById('ret-serials-input').value = ord.serialNumbers || '';
-    const origIls = Math.abs(Number(ord.originalTotal || 0)) * ILS_FIXED_RATE;
-    document.getElementById('ret-orig-value').value = origIls.toFixed(2);
-
-    const divMatch = String(ord.divisionTier || '').match(/÷\s*([\d.]+)/);
-    const divVal = divMatch ? divMatch[1] : '1';
-    const divSelect = document.getElementById('ret-divisor');
-    if ([...divSelect.options].some(opt => opt.value === divVal)) {
-        divSelect.value = divVal;
-    } else {
-        divSelect.value = '1';
-    }
-
-    recalculateReturnTotals();
-    autoFillReturnCredit('account');
-    showToast(`Loaded ${ord.orderId} into return form`);
-}
-
-function recalculateReturnTotals() {
-    const origIls = parseFloat(document.getElementById('ret-orig-value').value) || 0;
-    const div = parseFloat(document.getElementById('ret-divisor').value) || 1;
-    const subtotalIls = origIls / div;
-    const taxIls = subtotalIls * TAX_RATE;
-    const totalIls = subtotalIls + taxIls;
-
-    document.getElementById('ret-credit-total-display').textContent =
-        `-₪${totalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-    return { origIls, div, subtotalIls, taxIls, totalIls };
-}
-
-function autoFillReturnCredit(targetField) {
-    const totals = recalculateReturnTotals();
-    ['cash', 'check', 'bank', 'account'].forEach(k => {
-        document.getElementById('ret-' + k).value = '';
-    });
-    document.getElementById('ret-' + targetField).value = totals.totalIls.toFixed(2);
-}
-
-async function submitReturnOrder() {
-    const rawSerials = document.getElementById('ret-serials-input').value;
-    const serials = rawSerials.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
-    if (serials.length === 0) {
-        showToast('Enter at least one sold serial number to return.');
-        return;
-    }
-
-    const totals = recalculateReturnTotals();
-    const custId = document.getElementById('ret-customer-select').value;
-    const custObj = (portalData.customers || []).find(c => c.customerId === custId);
-    const cashRefundIls = parseFloat(document.getElementById('ret-cash').value) || 0;
-    const checkRefundIls = parseFloat(document.getElementById('ret-check').value) || 0;
-    const bankRefundIls = parseFloat(document.getElementById('ret-bank').value) || 0;
-    const accountCreditIls = parseFloat(document.getElementById('ret-account').value) || 0;
-
-    if (accountCreditIls > 0 && !custObj) {
-        showToast('Select a customer when applying Credit On Account.');
-        return;
-    }
-
-    const origUsd = Number((totals.origIls / ILS_FIXED_RATE).toFixed(2));
-    const subtotalUsd = Number((totals.subtotalIls / ILS_FIXED_RATE).toFixed(2));
-    const taxUsd = Number((totals.taxIls / ILS_FIXED_RATE).toFixed(2));
-    const totalUsd = Number((totals.totalIls / ILS_FIXED_RATE).toFixed(2));
-
-    const cashRefundUsd = Number((cashRefundIls / ILS_FIXED_RATE).toFixed(2));
-    const checkRefundUsd = Number((checkRefundIls / ILS_FIXED_RATE).toFixed(2));
-    const bankRefundUsd = Number((bankRefundIls / ILS_FIXED_RATE).toFixed(2));
-    const accountCreditUsd = Number((accountCreditIls / ILS_FIXED_RATE).toFixed(2));
-
-    const userNotes = document.getElementById('ret-notes').value.trim();
-    const nisSummaryTag = `NIS_SPLIT|cash=${cashRefundIls.toFixed(2)}|check=${checkRefundIls.toFixed(2)}|bank=${bankRefundIls.toFixed(2)}|acct=${accountCreditIls.toFixed(2)}|total=${totals.totalIls.toFixed(2)}`;
-    const combinedNotes = [userNotes, nisSummaryTag].filter(Boolean).join(' • ');
-
-    const btn = document.getElementById('submit-return-btn');
-    btn.disabled = true;
-    btn.textContent = 'Processing Return...';
-
-    try {
-        const res = await apiPost({
-            action: 'createReturn',
-            returnData: {
-                customerId: custObj ? custObj.customerId : '',
-                customerName: custObj ? custObj.fullName : 'Walk-In Client',
-                originalOrderId: document.getElementById('ret-orig-order').value.trim(),
-                returnDestination: document.getElementById('ret-destination').value,
-                reason: document.getElementById('ret-reason').value,
-                serials: serials,
-                originalCatalogValue: origUsd,
-                divisionTier: totals.div === 1 ? 'Original' : `÷ ${totals.div}`,
-                creditSubtotal: subtotalUsd,
-                taxEnabled: true,
-                creditTax: taxUsd,
-                creditTotal: totalUsd,
-                cashRefund: cashRefundUsd,
-                checkRefund: checkRefundUsd,
-                bankRefund: bankRefundUsd,
-                accountCredit: accountCreditUsd,
-                notes: combinedNotes
+            document.getElementById('ret-orig-order').value = ord.orderId;
+            if (ord.customerId) {
+                document.getElementById('ret-customer-select').value = ord.customerId;
             }
-        });
+            document.getElementById('ret-serials-input').value = ord.serialNumbers || '';
+            const origIls = Math.abs(Number(ord.originalTotal || 0)) * ILS_FIXED_RATE;
+            document.getElementById('ret-orig-value').value = origIls.toFixed(2);
 
-        portalData = res.data;
-        ['ret-order-picker', 'ret-serials-input', 'ret-orig-order', 'ret-orig-value', 'ret-cash', 'ret-check', 'ret-bank', 'ret-account', 'ret-notes']
-            .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-        recalculateReturnTotals();
-        syncAllViews();
-        openReceiptModal({
-            ...res.returnOrder,
-            isReturn: true,
-            nisPayments: {
-                cash: -cashRefundIls,
-                check: -checkRefundIls,
-                bank: -bankRefundIls,
-                account: -accountCreditIls,
-                total: -totals.totalIls
+            const divMatch = String(ord.divisionTier || '').match(/÷\s*([\d.]+)/);
+            const divVal = divMatch ? divMatch[1] : '1';
+            const divSelect = document.getElementById('ret-divisor');
+            if ([...divSelect.options].some(opt => opt.value === divVal)) {
+                divSelect.value = divVal;
+            } else {
+                divSelect.value = '1';
             }
-        });
-        showToast(`Return ${res.returnOrder.orderId} recorded!`);
-    } catch (err) {
-        showToast('Return Error: ' + err.message);
-    } finally {
-        btn.disabled = false;
-        btn.textContent = 'Issue Return & Open Return Invoice';
-    }
-}
+
+            recalculateReturnTotals();
+            autoFillReturnCredit('account');
+            showToast(`Loaded ${ord.orderId} into return form`);
+        }
+
+        function recalculateReturnTotals() {
+            const origIls = parseFloat(document.getElementById('ret-orig-value').value) || 0;
+            const div = parseFloat(document.getElementById('ret-divisor').value) || 1;
+            const subtotalIls = origIls / div;
+            const taxIls = subtotalIls * TAX_RATE;
+            const totalIls = subtotalIls + taxIls;
+
+            document.getElementById('ret-credit-total-display').textContent =
+                `-₪${totalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            return { origIls, div, subtotalIls, taxIls, totalIls };
+        }
+
+        function autoFillReturnCredit(targetField) {
+            const totals = recalculateReturnTotals();
+            ['cash', 'check', 'bank', 'account'].forEach(k => {
+                document.getElementById('ret-' + k).value = '';
+            });
+            document.getElementById('ret-' + targetField).value = totals.totalIls.toFixed(2);
+        }
+
+        async function submitReturnOrder() {
+            const rawSerials = document.getElementById('ret-serials-input').value;
+            const serials = rawSerials.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
+            if (serials.length === 0) {
+                showToast('Enter at least one sold serial number to return.');
+                return;
+            }
+
+            const totals = recalculateReturnTotals();
+            const custId = document.getElementById('ret-customer-select').value;
+            const custObj = (portalData.customers || []).find(c => c.customerId === custId);
+            const cashRefundIls = parseFloat(document.getElementById('ret-cash').value) || 0;
+            const checkRefundIls = parseFloat(document.getElementById('ret-check').value) || 0;
+            const bankRefundIls = parseFloat(document.getElementById('ret-bank').value) || 0;
+            const accountCreditIls = parseFloat(document.getElementById('ret-account').value) || 0;
+
+            if (accountCreditIls > 0 && !custObj) {
+                showToast('Select a customer when applying Credit On Account.');
+                return;
+            }
+
+            const origUsd = Number((totals.origIls / ILS_FIXED_RATE).toFixed(2));
+            const subtotalUsd = Number((totals.subtotalIls / ILS_FIXED_RATE).toFixed(2));
+            const taxUsd = Number((totals.taxIls / ILS_FIXED_RATE).toFixed(2));
+            const totalUsd = Number((totals.totalIls / ILS_FIXED_RATE).toFixed(2));
+
+            const cashRefundUsd = Number((cashRefundIls / ILS_FIXED_RATE).toFixed(2));
+            const checkRefundUsd = Number((checkRefundIls / ILS_FIXED_RATE).toFixed(2));
+            const bankRefundUsd = Number((bankRefundIls / ILS_FIXED_RATE).toFixed(2));
+            const accountCreditUsd = Number((accountCreditIls / ILS_FIXED_RATE).toFixed(2));
+
+            const userNotes = document.getElementById('ret-notes').value.trim();
+            const nisSummaryTag = `NIS_SPLIT|cash=${cashRefundIls.toFixed(2)}|check=${checkRefundIls.toFixed(2)}|bank=${bankRefundIls.toFixed(2)}|acct=${accountCreditIls.toFixed(2)}|total=${totals.totalIls.toFixed(2)}`;
+            const combinedNotes = [userNotes, nisSummaryTag].filter(Boolean).join(' • ');
+
+            const btn = document.getElementById('submit-return-btn');
+            btn.disabled = true;
+            btn.textContent = 'Processing Return...';
+
+            try {
+                const res = await apiPost({
+                    action: 'createReturn',
+                    returnData: {
+                        customerId: custObj ? custObj.customerId : '',
+                        customerName: custObj ? custObj.fullName : 'Walk-In Client',
+                        originalOrderId: document.getElementById('ret-orig-order').value.trim(),
+                        returnDestination: document.getElementById('ret-destination').value,
+                        reason: document.getElementById('ret-reason').value,
+                        serials: serials,
+                        originalCatalogValue: origUsd,
+                        divisionTier: totals.div === 1 ? 'Original' : `÷ ${totals.div}`,
+                        creditSubtotal: subtotalUsd,
+                        taxEnabled: true,
+                        creditTax: taxUsd,
+                        creditTotal: totalUsd,
+                        cashRefund: cashRefundUsd,
+                        checkRefund: checkRefundUsd,
+                        bankRefund: bankRefundUsd,
+                        accountCredit: accountCreditUsd,
+                        notes: combinedNotes
+                    }
+                });
+
+                portalData = res.data;
+                ['ret-order-picker', 'ret-serials-input', 'ret-orig-order', 'ret-orig-value', 'ret-cash', 'ret-check', 'ret-bank', 'ret-account', 'ret-notes']
+                    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+                recalculateReturnTotals();
+                syncAllViews();
+                openReceiptModal({
+                    ...res.returnOrder,
+                    isReturn: true,
+                    nisPayments: {
+                        cash: -cashRefundIls,
+                        check: -checkRefundIls,
+                        bank: -bankRefundIls,
+                        account: -accountCreditIls,
+                        total: -totals.totalIls
+                    }
+                });
+                showToast(`Return ${res.returnOrder.orderId} recorded!`);
+            } catch (err) {
+                showToast('Return Error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Issue Return & Open Return Invoice';
+            }
+        }
+
         /* ---------------- STOCK, ORDERS & CUSTOMERS ---------------- */
 
         function renderStockTable() {
@@ -2100,6 +2143,7 @@ async function submitReturnOrder() {
 
         function renderOrdersTable() {
             const tbody = document.getElementById('orders-table-body');
+            if (!tbody) return;
             const q = (document.getElementById('orders-search').value || '').toLowerCase();
 
             const filtered = (portalData.orders || []).filter(o =>
@@ -2112,10 +2156,10 @@ async function submitReturnOrder() {
 
             tbody.innerHTML = filtered.map(o => {
                 const splits = [];
-                if (o.cashPaid !== 0) splits.push(`Cash: $${Number(o.cashPaid).toLocaleString()}`);
-                if (o.checkPaid !== 0) splits.push(`Check: $${Number(o.checkPaid).toLocaleString()}`);
-                if (o.bankPaid !== 0) splits.push(`Bank: $${Number(o.bankPaid).toLocaleString()}`);
-                if (o.accountOwed !== 0) splits.push(`<span class="text-amber-700 font-semibold">Acct: $${Number(o.accountOwed).toLocaleString()}</span>`);
+                if (o.cashPaid !== 0) splits.push(`<div><span>Cash</span>: $${Number(o.cashPaid).toLocaleString()}</div>`);
+                if (o.checkPaid !== 0) splits.push(`<div><span>Check</span>: $${Number(o.checkPaid).toLocaleString()}</div>`);
+                if (o.bankPaid !== 0) splits.push(`<div><span>Bank</span>: $${Number(o.bankPaid).toLocaleString()}</div>`);
+                if (o.accountOwed !== 0) splits.push(`<div class="text-amber-700 font-semibold"><span>Acct</span>: $${Number(o.accountOwed).toLocaleString()}</div>`);
 
                 const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
 
@@ -2130,7 +2174,7 @@ async function submitReturnOrder() {
                         <td class="p-4 font-mono text-[11px]">${o.serialNumbers}</td>
                         <td class="p-4">${o.divisionTier} ${o.taxEnabled === 'Yes' ? '(+18% VAT)' : ''}</td>
                         <td class="p-4 font-serif font-bold text-sm ${isRet ? 'text-red-700' : ''}">$${Number(o.finalTotal).toLocaleString()}</td>
-                        <td class="p-4 text-[11px] space-y-0.5">${splits.join('<br>') || '-'}</td>
+                        <td class="p-4 text-[11px] space-y-0.5">${splits.join('') || '-'}</td>
                         <td class="p-4 text-right">
                             <button onclick='openReceiptModal(${JSON.stringify(o)})' class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
                                 תעודת משלוח / View
@@ -2139,6 +2183,10 @@ async function submitReturnOrder() {
                     </tr>
                 `;
             }).join('');
+
+            if (currentLang === 'he') {
+                applyPortalLanguage('he');
+            }
         }
 
         function populateCustomerDropdown() {
@@ -2164,10 +2212,10 @@ async function submitReturnOrder() {
             }
         }
 
-function openNewCustomerModal() {
-    document.getElementById('new-customer-modal').classList.remove('hidden');
-    if (currentLang === 'he') applyPortalLanguage('he');
-}
+        function openNewCustomerModal() {
+            document.getElementById('new-customer-modal').classList.remove('hidden');
+            if (currentLang === 'he') applyPortalLanguage('he');
+        }
 
         function closeNewCustomerModal() {
             document.getElementById('new-customer-modal').classList.add('hidden');
@@ -2198,11 +2246,11 @@ function openNewCustomerModal() {
             }
         }
 
-function openNewMerchantModal() {
-    if (!currentUser || currentUser.role !== 'Admin') return;
-    document.getElementById('new-merchant-modal').classList.remove('hidden');
-    if (currentLang === 'he') applyPortalLanguage('he');
-}
+        function openNewMerchantModal() {
+            if (!currentUser || currentUser.role !== 'Admin') return;
+            document.getElementById('new-merchant-modal').classList.remove('hidden');
+            if (currentLang === 'he') applyPortalLanguage('he');
+        }
 
         function closeNewMerchantModal() {
             document.getElementById('new-merchant-modal').classList.add('hidden');
@@ -2229,9 +2277,11 @@ function openNewMerchantModal() {
             } catch (err) {
                 showToast('Error: ' + err.message);
             }
-        }    
+        }
+
         function renderCustomersTable() {
             const tbody = document.getElementById('customers-table-body');
+            if (!tbody) return;
             tbody.innerHTML = (portalData.customers || []).map(c => `
                 <tr class="hover:bg-ivory/60">
                     <td class="p-4">
@@ -2249,6 +2299,10 @@ function openNewMerchantModal() {
                     </td>
                 </tr>
             `).join('');
+
+            if (currentLang === 'he') {
+                applyPortalLanguage('he');
+            }
         }
 
         async function promptCustomerPayment(customerId, name, currentBal) {
@@ -2269,35 +2323,33 @@ function openNewMerchantModal() {
 
         /* ---------------- ADMIN ONLY: STOCK ASSIGNMENT & REPORTS ---------------- */
 
-   
-function getResolvedMerchantsList() {
-    const map = {};
-    (portalData.merchants || []).forEach(m => {
-        const name = String(m.name || m.merchantName || '').trim();
-        if (!name) return;
-        map[name.toLowerCase()] = { name: name, role: m.role || 'Merchant' };
-    });
+        function getResolvedMerchantsList() {
+            const map = {};
+            (portalData.merchants || []).forEach(m => {
+                const name = String(m.name || m.merchantName || '').trim();
+                if (!name) return;
+                map[name.toLowerCase()] = { name: name, role: m.role || 'Merchant' };
+            });
 
-    // Fallback: also detect any merchant names already present in Inventory "Assigned: ..."
-    (portalData.inventory || []).forEach(item => {
-        const assigned = String(item.assignedTo || '').trim();
-        if (assigned && !map[assigned.toLowerCase()]) {
-            map[assigned.toLowerCase()] = { name: assigned, role: 'Merchant' };
+            (portalData.inventory || []).forEach(item => {
+                const assigned = String(item.assignedTo || '').trim();
+                if (assigned && !map[assigned.toLowerCase()]) {
+                    map[assigned.toLowerCase()] = { name: assigned, role: 'Merchant' };
+                }
+            });
+
+            return Object.values(map);
         }
-    });
 
-    return Object.values(map);
-}
+        function populateMerchantAssignDropdown() {
+            const sel = document.getElementById('assign-merchant-select');
+            if (!sel) return;
+            const merchants = getResolvedMerchantsList();
+            sel.innerHTML = `<option value="">Return to Main Vault (Clear Assignment)</option>` +
+                merchants.map(m => `<option value="${m.name}">${m.name} (${m.role})</option>`).join('');
+        }
 
-function populateMerchantAssignDropdown() {
-    const sel = document.getElementById('assign-merchant-select');
-    if (!sel) return;
-    const merchants = getResolvedMerchantsList();
-    sel.innerHTML = `<option value="">Return to Main Vault (Clear Assignment)</option>` +
-        merchants.map(m => `<option value="${m.name}">${m.name} (${m.role})</option>`).join('');
-}
-
-let inspectedMerchantName = "";
+        let inspectedMerchantName = "";
 
         function renderAllocationsSummary() {
             const container = document.getElementById('merchant-allocations-summary');
@@ -2366,8 +2418,8 @@ let inspectedMerchantName = "";
                 </tr>
             `).join('') : `<tr><td colspan="6" class="p-6 text-center text-muted">No active items currently assigned here.</td></tr>`;
 
-document.getElementById('merchant-stock-modal').classList.remove('hidden');
-    if (currentLang === 'he') applyPortalLanguage('he');
+            document.getElementById('merchant-stock-modal').classList.remove('hidden');
+            if (currentLang === 'he') applyPortalLanguage('he');
         }
 
         function closeMerchantStockModal() {
@@ -2391,6 +2443,7 @@ document.getElementById('merchant-stock-modal').classList.remove('hidden');
                 showToast('Error: ' + err.message);
             }
         }
+
         async function submitStockAssignment() {
             if (!currentUser || currentUser.role !== 'Admin') return;
             const merchantName = document.getElementById('assign-merchant-select').value;
@@ -2424,7 +2477,6 @@ document.getElementById('merchant-stock-modal').classList.remove('hidden');
             }
         }
 
-       
         function renderAnalyticsView() {
             if (!currentUser || currentUser.role !== 'Admin') return;
 
@@ -2448,62 +2500,63 @@ document.getElementById('merchant-stock-modal').classList.remove('hidden');
             renderAnalyticsCharts();
         }
 
-       function renderMerchantBulkTable() {
-    const tbody = document.getElementById('analytics-merchant-body');
-    if (!tbody) return;
+        function renderMerchantBulkTable() {
+            const tbody = document.getElementById('analytics-merchant-body');
+            if (!tbody) return;
 
-    const inv = portalData.inventory || [];
-    const orders = portalData.orders || [];
-    const activeItems = inv.filter(i => String(i.status || '').toLowerCase() !== 'sold');
+            const inv = portalData.inventory || [];
+            const orders = portalData.orders || [];
+            const activeItems = inv.filter(i => String(i.status || '').toLowerCase() !== 'sold');
 
-    const buckets = [{ name: 'Main Vault (Unassigned)', role: 'Vault', isVault: true }];
-    getResolvedMerchantsList().forEach(m => {
-        buckets.push({ name: m.name, role: m.role, isVault: false });
-    });
+            const buckets = [{ name: 'Main Vault (Unassigned)', role: 'Vault', isVault: true }];
+            getResolvedMerchantsList().forEach(m => {
+                buckets.push({ name: m.name, role: m.role, isVault: false });
+            });
 
-    lastMerchantBulkRows = buckets.map(b => {
-        const stock = b.isVault
-            ? activeItems.filter(i => !String(i.assignedTo || '').trim())
-            : activeItems.filter(i => String(i.assignedTo || '').trim().toLowerCase() === b.name.toLowerCase());
+            lastMerchantBulkRows = buckets.map(b => {
+                const stock = b.isVault
+                    ? activeItems.filter(i => !String(i.assignedTo || '').trim())
+                    : activeItems.filter(i => String(i.assignedTo || '').trim().toLowerCase() === b.name.toLowerCase());
 
-        const merchOrders = b.isVault
-            ? []
-            : orders.filter(o => String(o.merchantName || '').trim().toLowerCase() === b.name.toLowerCase());
+                const merchOrders = b.isVault
+                    ? []
+                    : orders.filter(o => String(o.merchantName || '').trim().toLowerCase() === b.name.toLowerCase());
 
-        return {
-            name: b.name,
-            role: b.role,
-            isVault: b.isVault,
-            pieceCount: stock.length,
-            retailValue: stock.reduce((s, i) => s + (Number(i.price) || 0), 0),
-            costValue: stock.reduce((s, i) => s + (Number(i.cost) || 0), 0),
-            ordersCount: merchOrders.length,
-            salesRevenue: merchOrders.reduce((s, o) => s + (Number(o.finalTotal) || 0), 0),
-            accountOwed: merchOrders.reduce((s, o) => s + (Number(o.accountOwed) || 0), 0),
-            serials: stock.map(i => i.id)
-        };
-    });
+                return {
+                    name: b.name,
+                    role: b.role,
+                    isVault: b.isVault,
+                    pieceCount: stock.length,
+                    retailValue: stock.reduce((s, i) => s + (Number(i.price) || 0), 0),
+                    costValue: stock.reduce((s, i) => s + (Number(i.cost) || 0), 0),
+                    ordersCount: merchOrders.length,
+                    salesRevenue: merchOrders.reduce((s, o) => s + (Number(o.finalTotal) || 0), 0),
+                    accountOwed: merchOrders.reduce((s, o) => s + (Number(o.accountOwed) || 0), 0),
+                    serials: stock.map(i => i.id)
+                };
+            });
 
-    tbody.innerHTML = lastMerchantBulkRows.map((r, idx) => `
-        <tr class="hover:bg-ivory/60">
-            <td class="p-4">
-                <div class="font-semibold text-charcoal">${r.name}</div>
-                <div class="text-[10px] uppercase tracking-wider text-muted">${r.role}</div>
-            </td>
-            <td class="p-4 font-bold text-charcoal">${r.pieceCount} pcs</td>
-            <td class="p-4 font-serif font-semibold">$${r.retailValue.toLocaleString()}</td>
-            <td class="p-4 text-muted">$${r.costValue.toLocaleString()}</td>
-            <td class="p-4">${r.isVault ? '-' : r.ordersCount}</td>
-            <td class="p-4 font-serif font-bold text-emerald-700">${r.isVault ? '-' : '$' + r.salesRevenue.toLocaleString()}</td>
-            <td class="p-4 ${r.accountOwed > 0 ? 'text-amber-700 font-semibold' : 'text-muted'}">${r.isVault ? '-' : '$' + r.accountOwed.toLocaleString()}</td>
-            <td class="p-4 text-right">
-                <button onclick="copyMerchantAuditList(${idx})" class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
-                    Copy Count Sheet
-                </button>
-            </td>
-        </tr>
-    `).join('');
-}
+            tbody.innerHTML = lastMerchantBulkRows.map((r, idx) => `
+                <tr class="hover:bg-ivory/60">
+                    <td class="p-4">
+                        <div class="font-semibold text-charcoal">${r.name}</div>
+                        <div class="text-[10px] uppercase tracking-wider text-muted">${r.role}</div>
+                    </td>
+                    <td class="p-4 font-bold text-charcoal">${r.pieceCount} pcs</td>
+                    <td class="p-4 font-serif font-semibold">$${r.retailValue.toLocaleString()}</td>
+                    <td class="p-4 text-muted">$${r.costValue.toLocaleString()}</td>
+                    <td class="p-4">${r.isVault ? '-' : r.ordersCount}</td>
+                    <td class="p-4 font-serif font-bold text-emerald-700">${r.isVault ? '-' : '$' + r.salesRevenue.toLocaleString()}</td>
+                    <td class="p-4 ${r.accountOwed > 0 ? 'text-amber-700 font-semibold' : 'text-muted'}">${r.isVault ? '-' : '$' + r.accountOwed.toLocaleString()}</td>
+                    <td class="p-4 text-right">
+                        <button onclick="copyMerchantAuditList(${idx})" class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
+                            Copy Count Sheet
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
         function buildCustomerAnalyticsList() {
             const customers = portalData.customers || [];
             const orders = portalData.orders || [];
@@ -2745,9 +2798,9 @@ document.getElementById('merchant-stock-modal').classList.remove('hidden');
                 }).join('')
                 : '<div class="p-4 text-muted">No orders or returns on record for this client.</div>';
 
-       document.getElementById('customer-history-modal').classList.remove('hidden');
-    if (currentLang === 'he') applyPortalLanguage('he');
-}
+            document.getElementById('customer-history-modal').classList.remove('hidden');
+            if (currentLang === 'he') applyPortalLanguage('he');
+        }
 
         function closeCustomerHistoryModal() {
             document.getElementById('customer-history-modal').classList.add('hidden');
@@ -3269,7 +3322,7 @@ document.getElementById('merchant-stock-modal').classList.remove('hidden');
             `;
         }
 
-function printActiveDocument() {
+        function printActiveDocument() {
             if (!activeReceiptOrder) return;
             renderReceiptBody(activeReceiptOrder, activeDocKind);
             window.print();
