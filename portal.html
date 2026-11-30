@@ -2325,33 +2325,44 @@
             sel.value = currentVal;
         }
 
-        function loadOrderIntoReturnForm() {
-            const orderId = document.getElementById('ret-order-picker').value;
-            if (!orderId) return;
-            const ord = (portalData.orders || []).find(o => o.orderId === orderId);
-            if (!ord) return;
+function normalizeReturnDivisorValue(tier) {
+    const raw = String(tier || '').trim();
+    if (!raw || /^original$/i.test(raw)) return '1';
+    const match = raw.match(/(\d+(?:\.\d+)?)/);
+    if (!match) return '1';
+    const num = parseFloat(match[1]);
+    return Number.isFinite(num) && num > 0 ? String(num) : '1';
+}
 
-            document.getElementById('ret-orig-order').value = ord.orderId;
-            if (ord.customerId) {
-                document.getElementById('ret-customer-select').value = ord.customerId;
-            }
-            document.getElementById('ret-serials-input').value = ord.serialNumbers || '';
-            const origIls = Math.abs(Number(ord.originalTotal || 0)) * ILS_FIXED_RATE;
-            document.getElementById('ret-orig-value').value = origIls.toFixed(2);
+function loadOrderIntoReturnForm() {
+    const orderId = document.getElementById('ret-order-picker').value;
+    if (!orderId) return;
+    const ord = (portalData.orders || []).find(o => o.orderId === orderId);
+    if (!ord) return;
 
-            const divMatch = String(ord.divisionTier || '').match(/÷\s*([\d.]+)/);
-            const divVal = divMatch ? divMatch[1] : '1';
-            const divSelect = document.getElementById('ret-divisor');
-            if ([...divSelect.options].some(opt => opt.value === divVal)) {
-                divSelect.value = divVal;
-            } else {
-                divSelect.value = '1';
-            }
+    document.getElementById('ret-orig-order').value = ord.orderId;
+    if (ord.customerId) {
+        document.getElementById('ret-customer-select').value = ord.customerId;
+    }
+    document.getElementById('ret-serials-input').value = ord.serialNumbers || '';
+    const origIls = Math.abs(Number(ord.originalTotal || 0)) * ILS_FIXED_RATE;
+    document.getElementById('ret-orig-value').value = origIls.toFixed(2);
 
-            recalculateReturnTotals();
-            autoFillReturnCredit('account');
-            showToast(`Loaded ${ord.orderId} into return form`);
-        }
+    const divVal = normalizeReturnDivisorValue(ord.divisionTier);
+    const divSelect = document.getElementById('ret-divisor');
+    if (![...divSelect.options].some(opt => opt.value === divVal)) {
+        const customOpt = document.createElement('option');
+        customOpt.value = divVal;
+        customOpt.textContent = `÷ ${divVal}`;
+        customOpt.dataset.dynamicDivisor = 'true';
+        divSelect.appendChild(customOpt);
+    }
+    divSelect.value = divVal;
+
+    recalculateReturnTotals();
+    autoFillReturnCredit('account');
+    showToast(`Loaded ${ord.orderId} into return form`);
+}
 
         function recalculateReturnTotals() {
             const origIls = parseFloat(document.getElementById('ret-orig-value').value) || 0;
