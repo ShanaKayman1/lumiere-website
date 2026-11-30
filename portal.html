@@ -1090,85 +1090,116 @@
         let lastMerchantBulkRows = [];
         let lastCustomerAnalyticsRows = [];
         let lastGroupedReportRows = [];
+
         const STORAGE_LANG_KEY = 'lumiere_portal_lang';
-        const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v2';
+        const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v4';
         let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
-        let heCache = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY) || '{}');
-
-        const originalTextMap = new WeakMap();
-        const originalOptionTextMap = new WeakMap();
-        let activeTranslationPromise = null;
-
-        function cleanForTranslation(str) {
-            // Strip leading/trailing dashes or slashes that confuse LanguageApp.translate
-            return str.replace(/^[\s\-–—/]+|[\s\-–—/]+$/g, '').trim();
+        let heCache = {};
+        try {
+            heCache = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY) || '{}') || {};
+        } catch (_) {
+            heCache = {};
         }
 
-        async function fetchMissingHebrewBatch(uniqueStrings) {
-            const missing = uniqueStrings.filter(s =>
-                s &&
-                !/^[\d\s$₪.,:;()/#+\-•×÷=<>%]+$/.test(s) &&
-                !/^[\u0590-\u05FF\s.,:;()/#+\-•×÷=<>%]+$/.test(s) &&
-                !heCache[s]
-            );
-            if (missing.length === 0) return;
+        const HE_STATIC_MAP = {
+            'POS': 'קופה',
+            'My Stock': 'המלאי שלי',
+            'All Inventory': 'כל המלאי',
+            'All Orders': 'כל ההזמנות',
+            'My Orders': 'ההזמנות שלי',
+            'Returns': 'החזרות',
+            'All Customers': 'כל הלקוחות',
+            'My Customers': 'הלקוחות שלי',
+            'Assign Stock': 'הקצאת מלאי',
+            'Analytics & Reports': 'אנליטיקה ודוחות',
+            'Order ID & Date': 'מס׳ הזמנה ותאריך',
+            'Merchant': 'סוכן',
+            'Customer': 'לקוח',
+            'Serial #s': 'מספרים סידוריים',
+            'Tier / Tax': 'מדרגה / מע״מ',
+            'Final Total': 'סה״כ סופי',
+            'Payment Split': 'פירוט תשלום',
+            'Cash': 'מזומן',
+            'Check': 'צ׳ק',
+            'Bank': 'העברה בנקאית',
+            'Acct': 'חשבון / חוב',
+            'Smart Return': 'החזרה חכמה',
+            'Quick-Load From Order (Optional)': 'טעינה מהירה מהזמנה (אופציונלי)',
+            'Original Order ID': 'מס׳ הזמנה מקורי',
+            'Return Stock Destination': 'יעד החזרת מלאי',
+            'Return Reason': 'סיבת החזרה',
+            'Original Catalog (₪)': 'מחיר קטלוגי מקורי (₪)',
+            'Divisor Tier': 'מדרגת חלוקה',
+            'Return Credit Total (incl. 18% VAT, ₪)': 'סה״כ זיכוי החזרה (כולל 18% מע״מ, ₪)',
+            'Refund / Credit Split (₪ NIS)': 'פירוט החזר / זיכוי (₪)',
+            'Cash Refund (₪)': 'החזר מזומן (₪)',
+            'Check Refund (₪)': 'החזר צ׳ק (₪)',
+            'Bank Transfer Refund (₪)': 'החזר העברה בנקאית (₪)',
+            'Credit On Account (₪)': 'זיכוי בחשבון (₪)',
+            'Issue Return & Open Return Invoice': 'הנפקת החזרה ופתיחת חשבונית זיכוי',
+            'Company / Store': 'חברה / חנות',
+            'Phone / Email': 'טלפון / אימייל',
+            'Notes': 'הערות',
+            'Balance Owed': 'יתרת חוב',
+            'Settle Balance': 'הסדרת יתרה',
+            'Record Payment': 'רישום תשלום',
+            'Settled': 'מסודר',
+            '+ Add Customer': '+ הוספת לקוח'
+        };
+
+        let _langQueue = Promise.resolve();
+
+        function cleanLabel(str) {
+            return String(str || '')
+                .replace(/\s+/g, ' ')
+                .replace(/^[\s\-–—/•:]+|[\s\-–—/•:]+$/g, '')
+                .trim();
+        }
+
+        function getLeafTextTargets(root) {
+            return [...root.querySelectorAll('*')].filter(el => {
+                if (el.children.length > 0) return false;
+                if (el.closest('script, style, option, #lang-toggle-btn, #user-badge, #mystock-tab-count, #allinv-tab-count, #cart-count, #summary-tier-label')) {
+                    return false;
+                }
+                const txt = (el.textContent || '').trim();
+                return txt.length > 0 && /[A-Za-z]/.test(txt);
+            });
+        }
+
+        async function translateTexts(strings) {
+            const toFetch = [];
+            strings.forEach(s => {
+                if (HE_STATIC_MAP[s]) {
+                    heCache[s] = HE_STATIC_MAP[s];
+                } else if (!heCache[s]) {
+                    toFetch.push(s);
+                }
+            });
+
+            for (let i = 0; i < toFetch.length; i += 25) {
+                const batch = toFetch.slice(i, i + 25);
+                try {
+                    const res = await apiPost({
+                        action: 'translate',
+                        targetLang: 'he',
+                        texts: batch
+                    });
+                    if (res && res.translations) {
+                        Object.assign(heCache, res.translations);
+                    }
+                } catch (err) {
+                    console.warn('Translation batch error:', err);
+                }
+            }
 
             try {
-                const res = await apiPost({
-                    action: 'translate',
-                    targetLang: 'he',
-                    texts: missing
-                });
-                if (res && res.translations) {
-                    Object.assign(heCache, res.translations);
-                    localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(heCache));
-                }
-            } catch (err) {
-                console.error('Apps Script translation failed:', err);
-            }
-        }
-
-        async function translateSelectOptions(container, isHe) {
-            const options = [...container.querySelectorAll('option')];
-            if (!options.length) return;
-
-            if (!isHe) {
-                options.forEach(opt => {
-                    if (originalOptionTextMap.has(opt)) {
-                        opt.textContent = originalOptionTextMap.get(opt);
-                    }
-                });
-                return;
-            }
-
-            const candidates = new Set();
-            options.forEach(opt => {
-                if (!originalOptionTextMap.has(opt)) {
-                    originalOptionTextMap.set(opt, opt.textContent);
-                }
-                const raw = originalOptionTextMap.get(opt).trim();
-                const cleaned = cleanForTranslation(raw);
-                if (cleaned && !/^ORD-|^RET-|^#?\d+$/.test(cleaned)) {
-                    candidates.add(cleaned);
-                }
-            });
-
-            if (candidates.size > 0) {
-                await fetchMissingHebrewBatch([...candidates]);
-            }
-
-            options.forEach(opt => {
-                const orig = originalOptionTextMap.get(opt);
-                const cleaned = cleanForTranslation(orig);
-                if (cleaned && heCache[cleaned]) {
-                    opt.textContent = orig.replace(cleaned, heCache[cleaned]);
-                }
-            });
+                localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(heCache));
+            } catch (_) {}
         }
 
         function applyPortalLanguage(lang) {
-            // Queue behind any currently running translation pass to prevent race conditions
-            const run = async () => {
+            _langQueue = _langQueue.then(async () => {
                 currentLang = lang === 'he' ? 'he' : 'en';
                 localStorage.setItem(STORAGE_LANG_KEY, currentLang);
 
@@ -1182,85 +1213,77 @@
                 const root = document.getElementById('portal-app');
                 if (!root) return;
 
-                const skipSelector = 'script, style, #lang-toggle-btn, #user-badge, #mystock-tab-count, #allinv-tab-count, #cart-count, #summary-tier-label';
-
-                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-                    acceptNode(node) {
-                        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-                        const parent = node.parentElement;
-                        if (!parent || parent.closest(skipSelector)) return NodeFilter.FILTER_REJECT;
-                        return NodeFilter.FILTER_ACCEPT;
-                    }
-                });
-
-                const textNodes = [];
-                while (walker.nextNode()) {
-                    textNodes.push(walker.currentNode);
-                }
-
-                const placeholderEls = [...root.querySelectorAll('input[placeholder], textarea[placeholder]')];
+                const targets = getLeafTextTargets(root);
+                const inputs = [...root.querySelectorAll('input[placeholder], textarea[placeholder]')];
+                const options = [...root.querySelectorAll('option')];
 
                 if (!isHe) {
-                    textNodes.forEach(node => {
-                        if (originalTextMap.has(node)) {
-                            node.nodeValue = originalTextMap.get(node);
-                        }
+                    targets.forEach(el => {
+                        if (el.dataset.origText !== undefined) el.textContent = el.dataset.origText;
                     });
-                    placeholderEls.forEach(el => {
-                        if (el.dataset.origPlaceholder !== undefined) {
-                            el.placeholder = el.dataset.origPlaceholder;
-                        }
+                    inputs.forEach(el => {
+                        if (el.dataset.origPlaceholder !== undefined) el.placeholder = el.dataset.origPlaceholder;
                     });
-                    await translateSelectOptions(root, false);
+                    options.forEach(opt => {
+                        if (opt.dataset.origText !== undefined) opt.textContent = opt.dataset.origText;
+                    });
                     return;
                 }
 
-                const stringsToTranslate = new Set();
-
-                textNodes.forEach(node => {
-                    if (!originalTextMap.has(node)) {
-                        originalTextMap.set(node, node.nodeValue);
-                    }
-                    const cleaned = cleanForTranslation(originalTextMap.get(node));
-                    if (cleaned) stringsToTranslate.add(cleaned);
-                });
-
-                placeholderEls.forEach(el => {
-                    if (el.dataset.origPlaceholder === undefined) {
-                        el.dataset.origPlaceholder = el.placeholder;
-                    }
-                    const cleaned = cleanForTranslation(el.dataset.origPlaceholder);
-                    if (cleaned) stringsToTranslate.add(cleaned);
-                });
-
-                await fetchMissingHebrewBatch([...stringsToTranslate]);
-
-                textNodes.forEach(node => {
-                    const source = originalTextMap.get(node);
-                    const cleaned = cleanForTranslation(source);
-                    if (cleaned && heCache[cleaned]) {
-                        node.nodeValue = source.replace(cleaned, heCache[cleaned]);
+                targets.forEach(el => {
+                    const current = el.textContent;
+                    const prevCleaned = el.dataset.origText ? cleanLabel(el.dataset.origText) : '';
+                    const prevTranslated = prevCleaned && heCache[prevCleaned]
+                        ? el.dataset.origText.replace(prevCleaned, heCache[prevCleaned])
+                        : '';
+                    if (!el.dataset.origText || (/[A-Za-z]/.test(current) && current !== prevTranslated)) {
+                        el.dataset.origText = current;
                     }
                 });
-
-                placeholderEls.forEach(el => {
-                    const source = el.dataset.origPlaceholder;
-                    const cleaned = cleanForTranslation(source);
-                    if (cleaned && heCache[cleaned]) {
-                        el.placeholder = source.replace(cleaned, heCache[cleaned]);
-                    }
+                inputs.forEach(el => {
+                    if (el.dataset.origPlaceholder === undefined) el.dataset.origPlaceholder = el.placeholder;
+                });
+                options.forEach(opt => {
+                    if (opt.dataset.origText === undefined) opt.dataset.origText = opt.textContent;
                 });
 
-                await translateSelectOptions(root, true);
-            };
+                const needed = new Set();
+                targets.forEach(el => {
+                    const k = cleanLabel(el.dataset.origText);
+                    if (k && /[A-Za-z]/.test(k)) needed.add(k);
+                });
+                inputs.forEach(el => {
+                    const k = cleanLabel(el.dataset.origPlaceholder);
+                    if (k && /[A-Za-z]/.test(k)) needed.add(k);
+                });
+                options.forEach(opt => {
+                    const k = cleanLabel(opt.dataset.origText);
+                    if (k && /[A-Za-z]/.test(k) && !/^ORD-|^RET-|^#?\d+$/.test(k)) needed.add(k);
+                });
 
-            activeTranslationPromise = (activeTranslationPromise || Promise.resolve()).then(run, run);
-            return activeTranslationPromise;
+                await translateTexts([...needed]);
+
+                targets.forEach(el => {
+                    const orig = el.dataset.origText;
+                    const k = cleanLabel(orig);
+                    if (k && heCache[k]) el.textContent = orig.replace(k, heCache[k]);
+                });
+                inputs.forEach(el => {
+                    const orig = el.dataset.origPlaceholder;
+                    const k = cleanLabel(orig);
+                    if (k && heCache[k]) el.placeholder = orig.replace(k, heCache[k]);
+                });
+                options.forEach(opt => {
+                    const orig = opt.dataset.origText;
+                    const k = cleanLabel(orig);
+                    if (k && heCache[k] && !/^ORD-|^RET-|^#?\d+$/.test(k)) {
+                        opt.textContent = orig.replace(k, heCache[k]);
+                    }
+                });
+            });
+
+            return _langQueue;
         }
-
-
-
-
 
         function togglePortalLanguage() {
             applyPortalLanguage(currentLang === 'he' ? 'en' : 'he');
