@@ -322,7 +322,7 @@
 
                         <!-- Split Payment Fields -->
                         <div class="space-y-3 text-xs">
-                            <!-- Cash with Inline Tax Toggle (No interrupting popup) -->
+                            <!-- Cash with Inline Tax Toggle -->
                             <div class="bg-ivory/70 p-3 border border-cream space-y-2">
                                 <div class="flex items-center justify-between gap-2 flex-wrap">
                                     <label class="text-charcoal font-semibold">
@@ -345,12 +345,24 @@
                                 <div id="cash-credit-hint" class="text-[11px] text-muted">Covers ₪0.00 of total due</div>
                             </div>
 
-                            <div class="grid grid-cols-3 gap-2">
-                                <div>
-                                    <label class="block text-[11px] text-muted mb-1">Check (₪)</label>
-                                    <input type="number" id="pay-check" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                                           class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+                            <!-- Multiple Checks Section -->
+                            <div class="bg-ivory/70 p-3 border border-cream space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="text-charcoal font-semibold">
+                                        <i class="fas fa-money-check-alt mr-1 text-blue-700"></i> Checks (₪)
+                                        <span id="checks-total-badge" class="ml-1.5 text-[11px] font-bold text-blue-800">(₪0.00)</span>
+                                    </label>
+                                    <button type="button" onclick="addCheckRow()"
+                                            class="px-2.5 py-1 bg-charcoal text-ivory text-[10px] uppercase tracking-wider font-semibold hover:bg-champagne transition">
+                                        + Add Check
+                                    </button>
                                 </div>
+                                <div id="check-rows-container" class="space-y-2"></div>
+                                <p id="no-checks-hint" class="text-[11px] text-muted">Click "+ Add Check" to record one or more checks with individual amounts and due dates.</p>
+                            </div>
+
+                            <!-- Bank & On Account -->
+                            <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-[11px] text-muted mb-1">Bank (₪)</label>
                                     <input type="number" id="pay-bank" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
@@ -395,7 +407,7 @@
                         </div>
 
                         <div>
-                            <input type="text" id="pay-notes" placeholder="Check #, bank reference, or due date notes..."
+                            <input type="text" id="pay-notes" placeholder="Bank reference or additional payment notes..."
                                    class="w-full p-2.5 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
                         </div>
 
@@ -635,7 +647,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 border border-cream">
                     <div>
                         <h2 id="customers-view-title" class="font-serif text-2xl">My Customers</h2>
-                        <p class="text-xs text-muted">Track client contact info and open Account balances.</p>
+                        <p class="text-xs text-muted">Track client contact info, ח.פ, address, and open Account balances.</p>
                     </div>
                     <button onclick="openNewCustomerModal()" class="bg-charcoal text-ivory px-5 py-2.5 text-xs uppercase tracking-widest hover:bg-champagne transition">
                         + Add Customer
@@ -647,8 +659,8 @@
                         <thead class="bg-cream/70 uppercase tracking-wider text-muted border-b border-cream">
                             <tr>
                                 <th class="p-4">Customer</th>
-                                <th class="p-4">Company / Store</th>
-                                <th class="p-4">Phone / Email</th>
+                                <th class="p-4">Company / ח.פ</th>
+                                <th class="p-4">Contact &amp; Address</th>
                                 <th class="p-4">Notes</th>
                                 <th class="p-4">Balance Owed</th>
                                 <th class="p-4 text-right">Settle Balance</th>
@@ -914,6 +926,14 @@
                     <input type="text" id="cust-company" class="w-full p-2.5 bg-ivory border border-cream">
                 </div>
                 <div>
+                    <label class="block text-muted mb-1">ח.פ / Company Official Number</label>
+                    <input type="text" id="cust-reg-id" placeholder="e.g. 515123456" class="w-full p-2.5 bg-ivory border border-cream font-mono">
+                </div>
+                <div>
+                    <label class="block text-muted mb-1">Address (כתובת)</label>
+                    <input type="text" id="cust-address" placeholder="Street, city, postal code..." class="w-full p-2.5 bg-ivory border border-cream">
+                </div>
+                <div>
                     <label class="block text-muted mb-1">Notes</label>
                     <input type="text" id="cust-notes" class="w-full p-2.5 bg-ivory border border-cream">
                 </div>
@@ -927,7 +947,7 @@
     <!-- PRINTABLE & EMAILABLE תעודת משלוח / RECEIPT / RETURN INVOICE / פירוט הזמנה MODAL -->
     <div id="receipt-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white max-w-2xl w-full my-auto p-8 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-            <!-- Document Format Switcher (תעודת משלוח / קבלה / חשבונית זיכוי / פירוט הזמנה) -->
+            <!-- Document Format Switcher -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-ivory p-2.5 border border-cream no-print">
                 <span class="text-[10px] uppercase tracking-widest font-semibold text-muted px-1">Document Type:</span>
                 <div class="flex flex-wrap gap-1.5">
@@ -977,6 +997,12 @@
                     <span id="receipt-active-doc-pill" class="text-[11px] font-semibold bg-white border border-cream px-2.5 py-1 text-charcoal">
                         Sending: תעודת משלוח
                     </span>
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Send From (Outgoing Email):</label>
+                    <select id="receipt-from-email-select" class="w-full px-3 py-2 bg-white border border-cream text-xs focus:outline-none focus:border-champagne">
+                        <option value="">Default Account Email</option>
+                    </select>
                 </div>
                 <div class="flex gap-2">
                     <input type="email" id="receipt-email-input" placeholder="customer@email.com"
@@ -1078,7 +1104,9 @@
         let sessionPassword = "";
         let currentUser = null;
         let portalData = { inventory: [], myStock: [], merchants: [], customers: [], orders: [] };
+        let availableSenderEmails = [];
         let cart = [];
+        let checkRows = []; // Each item: { id, amount, checkNumber, dueDate }
         let activeDivision = 1;
         let cashIncludesTax = true;
         let lastPromptedCashValue = null;
@@ -1091,7 +1119,7 @@
         let lastCustomerAnalyticsRows = [];
         let lastGroupedReportRows = [];
 
-       const STORAGE_LANG_KEY = 'lumiere_portal_lang';
+        const STORAGE_LANG_KEY = 'lumiere_portal_lang';
         const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v5';
         let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
         let heCache = {};
@@ -1154,6 +1182,9 @@
             'With 18% Tax': 'כולל 18% מע״מ',
             'No Tax': 'ללא מע״מ',
             'Enter cash amount in ₪...': 'הזן סכום מזומן ב-₪...',
+            'Checks (₪)': 'צ׳קים (₪)',
+            '+ Add Check': '+ הוסף צ׳ק',
+            'Click "+ Add Check" to record one or more checks with individual amounts and due dates.': 'לחץ על "+ הוסף צ׳ק" להזנת צ׳ק אחד או יותר עם סכומים ותאריכי פירעון נפרדים.',
             'Check (₪)': 'צ׳ק (₪)',
             'Bank (₪)': 'העברה בנקאית (₪)',
             'On Account (₪)': 'בחשבון / חוב (₪)',
@@ -1163,7 +1194,7 @@
             '+ Rest Check': '+ יתרה בצ׳ק',
             '+ Rest Bank': '+ יתרה בהעברה בנקאית',
             '+ Rest On Account': '+ יתרה בחשבון / חוב',
-            'Check #, bank reference, or due date notes...': 'מס׳ צ׳ק, אסמכתא בנקאית או הערות...',
+            'Bank reference or additional payment notes...': 'אסמכתא בנקאית או הערות תשלום נוספות...',
             'Complete Sale & Open תעודת משלוח': 'סיים מכירה ופתח תעודת משלוח',
 
             // Stock & All Inventory
@@ -1230,10 +1261,10 @@
             'How Smart Returns Save': 'איך החזרות חכמות נשמרות',
 
             // Customers Tab
-            'Track client contact info and open Account balances.': 'מעקב אחר פרטי לקוחות ויתרות חוב פתוחות.',
+            'Track client contact info, ח.פ, address, and open Account balances.': 'מעקב אחר פרטי לקוחות, ח.פ, כתובת ויתרות חוב פתוחות.',
             '+ Add Customer': '+ הוספת לקוח',
-            'Company / Store': 'חברה / חנות',
-            'Phone / Email': 'טלפון / אימייל',
+            'Company / ח.פ': 'חברה / ח.פ',
+            'Contact & Address': 'פרטי קשר וכתובת',
             'Notes': 'הערות',
             'Balance Owed': 'יתרת חוב',
             'Settle Balance': 'הסדרת יתרה',
@@ -1265,8 +1296,12 @@
             'Phone': 'טלפון',
             'Email': 'אימייל',
             'Company / Jewelry Store': 'חברה / חנות תכשיטים',
+            'ח.פ / Company Official Number': 'ח.פ / מספר חברה רשמי',
+            'Address (כתובת)': 'כתובת',
             'Save Customer': 'שמור לקוח',
             'Document Type:': 'סוג מסמך:',
+            'Send From (Outgoing Email):': 'שלח מכתובת (מייל יוצא):',
+            'Default Account Email': 'כתובת ברירת המחדל של החשבון',
             'Print / Save PDF': 'הדפס / שמור PDF',
             'Close': 'סגור'
         };
@@ -1294,25 +1329,21 @@
                 return orig.replace(trimmed, heCache[trimmed]);
             }
 
-            // Dynamic pattern: "Covers ₪X of total due (includes 18% VAT)"
             const coversMatch = trimmed.match(/^Covers (₪[\d.,]+) of total due \(includes 18% VAT\)$/);
             if (coversMatch) {
                 return orig.replace(trimmed, `מכסה ${coversMatch[1]} מהסכום לתשלום (כולל 18% מע״מ)`);
             }
 
-            // Dynamic pattern: "Customer pays ₪X cash → covers ₪Y (saves ₪Z tax)"
             const savesMatch = trimmed.match(/^Customer pays (₪[\d.,]+) cash → covers (₪[\d.,]+) \(saves (₪[\d.,]+) tax\)$/);
             if (savesMatch) {
                 return orig.replace(trimmed, `הלקוח משלם ${savesMatch[1]} במזומן ← מכסה ${savesMatch[2]} (חיסכון של ${savesMatch[3]} מע״מ)`);
             }
 
-            // Dynamic pattern: "X pieces • $Y"
             const piecesMatch = trimmed.match(/^(\d+) pieces • (\$[\d.,]+)$/);
             if (piecesMatch) {
                 return orig.replace(trimmed, `${piecesMatch[1]} יחידות • ${piecesMatch[2]}`);
             }
 
-            // Dynamic pattern: "Order #..."
             if (trimmed.startsWith('Order #')) {
                 return orig.replace('Order #', 'הזמנה #');
             }
@@ -1334,7 +1365,7 @@
                 acceptNode(node) {
                     const parent = node.parentElement;
                     if (!parent) return NodeFilter.FILTER_REJECT;
-                    if (parent.closest('script, style, option, #lang-toggle-btn, #user-badge, #mystock-tab-count, #allinv-tab-count, #cart-count, #summary-tier-label')) {
+                    if (parent.closest('script, style, option, #lang-toggle-btn, #user-badge, #mystock-tab-count, #allinv-tab-count, #cart-count, #summary-tier-label, #receipt-from-email-select')) {
                         return NodeFilter.FILTER_REJECT;
                     }
                     const val = node.nodeValue || '';
@@ -1374,9 +1405,7 @@
                             if (v && v !== k) heCache[k] = v;
                         });
                     }
-                } catch (_) {
-                    // Fallback silently to local dictionary if backend translate is unavailable
-                }
+                } catch (_) {}
             }
 
             try {
@@ -1401,7 +1430,7 @@
 
                 const textNodes = collectTextNodes(root);
                 const inputs = [...root.querySelectorAll('input[placeholder], textarea[placeholder]')];
-                const options = [...root.querySelectorAll('option')];
+                const options = [...root.querySelectorAll('option')].filter(o => !o.closest('#receipt-from-email-select'));
 
                 if (!isHe) {
                     textNodes.forEach(node => {
@@ -1538,6 +1567,22 @@
             return data;
         }
 
+        function populateSenderEmailDropdown() {
+            const sel = document.getElementById('receipt-from-email-select');
+            if (!sel) return;
+            const currentVal = sel.value;
+            if (!availableSenderEmails || availableSenderEmails.length === 0) {
+                sel.innerHTML = `<option value="">Default Account Email</option>`;
+                return;
+            }
+            sel.innerHTML = availableSenderEmails
+                .map(em => `<option value="${em}">${em}</option>`)
+                .join('');
+            if (currentVal && availableSenderEmails.includes(currentVal)) {
+                sel.value = currentVal;
+            }
+        }
+
         async function handleLogin(e) {
             e.preventDefault();
             const pin = document.getElementById('login-pin').value.trim();
@@ -1558,6 +1603,8 @@
                 const res = await apiPost({ action: 'login' });
                 currentUser = res.user;
                 portalData = res.data;
+                availableSenderEmails = res.senderEmails || availableSenderEmails;
+                populateSenderEmailDropdown();
                 localStorage.setItem(STORAGE_PIN_KEY, pin);
 
                 document.getElementById('login-screen').classList.add('hidden');
@@ -1600,6 +1647,7 @@
             sessionPassword = "";
             currentUser = null;
             cart = [];
+            checkRows = [];
             document.getElementById('login-pin').value = '';
             document.getElementById('portal-app').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
@@ -1611,6 +1659,8 @@
             try {
                 const res = await apiPost({ action: 'refresh' });
                 portalData = res.data;
+                availableSenderEmails = res.senderEmails || availableSenderEmails;
+                populateSenderEmailDropdown();
                 syncAllViews();
                 if (!document.getElementById('view-analytics').classList.contains('hidden')) {
                     renderAnalyticsView();
@@ -1934,7 +1984,88 @@
             return subtotalUsd * (1 + TAX_RATE) * ILS_FIXED_RATE;
         }
 
-        /* ---------------- CASH TAX & SPLIT PAYMENT CALCULATION (IN NIS ₪) ---------------- */
+        /* ---------------- MULTIPLE CHECKS & SPLIT PAYMENT CALCULATION (IN NIS ₪) ---------------- */
+
+        function addCheckRow(prefillAmount = '') {
+            const id = 'chk_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            checkRows.push({
+                id: id,
+                amount: prefillAmount !== '' ? Number(prefillAmount).toFixed(2) : '',
+                checkNumber: '',
+                dueDate: ''
+            });
+            renderCheckRows();
+            recalculatePayments();
+        }
+
+        function removeCheckRow(id) {
+            checkRows = checkRows.filter(c => c.id !== id);
+            renderCheckRows();
+            recalculatePayments();
+        }
+
+        function updateCheckRowField(id, field, value) {
+            const row = checkRows.find(c => c.id === id);
+            if (!row) return;
+            row[field] = value;
+            if (field === 'amount') {
+                recalculatePayments();
+            }
+        }
+
+        function getTotalChecksIls() {
+            return checkRows.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
+        }
+
+        function formatChecksSummaryText() {
+            const valid = checkRows.filter(c => (parseFloat(c.amount) || 0) > 0);
+            if (valid.length === 0) return '';
+            const details = valid.map((c, idx) => {
+                const amt = `₪${(parseFloat(c.amount) || 0).toFixed(2)}`;
+                const num = c.checkNumber ? ` #${c.checkNumber.trim()}` : '';
+                const dt = c.dueDate ? ` (${c.dueDate})` : '';
+                return `Check ${idx + 1}${num}: ${amt}${dt}`;
+            });
+            return `Checks (${valid.length}): ${details.join(', ')}`;
+        }
+
+        function renderCheckRows() {
+            const container = document.getElementById('check-rows-container');
+            const hint = document.getElementById('no-checks-hint');
+            if (!container) return;
+
+            if (hint) {
+                hint.classList.toggle('hidden', checkRows.length > 0);
+            }
+
+            container.innerHTML = checkRows.map(c => `
+                <div class="bg-white p-2 border border-cream grid grid-cols-12 gap-1.5 items-center">
+                    <div class="col-span-4">
+                        <label class="block text-[9px] uppercase text-muted">Amount (₪)</label>
+                        <input type="number" step="0.01" min="0" placeholder="0.00" value="${c.amount}"
+                               oninput="updateCheckRowField('${c.id}', 'amount', this.value)"
+                               class="w-full p-1.5 bg-ivory border border-cream text-xs font-semibold focus:border-champagne focus:outline-none">
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-[9px] uppercase text-muted">Check #</label>
+                        <input type="text" placeholder="1042" value="${c.checkNumber}"
+                               oninput="updateCheckRowField('${c.id}', 'checkNumber', this.value)"
+                               class="w-full p-1.5 bg-ivory border border-cream text-xs font-mono focus:border-champagne focus:outline-none">
+                    </div>
+                    <div class="col-span-4">
+                        <label class="block text-[9px] uppercase text-muted">Due Date</label>
+                        <input type="date" value="${c.dueDate}"
+                               onchange="updateCheckRowField('${c.id}', 'dueDate', this.value)"
+                               class="w-full p-1.5 bg-ivory border border-cream text-[11px] focus:border-champagne focus:outline-none">
+                    </div>
+                    <div class="col-span-1 text-right pt-3">
+                        <button type="button" onclick="removeCheckRow('${c.id}')" class="text-muted hover:text-red-600 p-1" title="Remove check">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
 
         function getCashEnteredAmount() {
             return parseFloat(document.getElementById('pay-cash').value) || 0;
@@ -1947,9 +2078,12 @@
         }
 
         function clearAllPayments() {
-            ['pay-cash', 'pay-check', 'pay-bank', 'pay-account'].forEach(id => {
-                document.getElementById(id).value = '';
+            ['pay-cash', 'pay-bank', 'pay-account'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
             });
+            checkRows = [];
+            renderCheckRows();
             cashIncludesTax = true;
             lastPromptedCashValue = null;
             recalculatePayments();
@@ -2009,9 +2143,14 @@
             updateCashBadgeUi();
             const finalTotalIls = getFinalTotalIlsNumber();
             const cashCoverage = getCashCoverageAgainstTotalDue();
-            const check = parseFloat(document.getElementById('pay-check').value) || 0;
+            const check = getTotalChecksIls();
             const bank = parseFloat(document.getElementById('pay-bank').value) || 0;
             const account = parseFloat(document.getElementById('pay-account').value) || 0;
+
+            const checksBadge = document.getElementById('checks-total-badge');
+            if (checksBadge) {
+                checksBadge.textContent = `(₪${check.toFixed(2)})`;
+            }
 
             const totalCovered = cashCoverage + check + bank + account;
             const remaining = finalTotalIls - totalCovered;
@@ -2024,12 +2163,12 @@
                 ? '₪0.00 (Balanced ✓)'
                 : `₪${remaining.toFixed(2)}`;
             if (currentLang === 'he') {
-    const hintEl = document.getElementById('cash-credit-hint');
-    if (hintEl && hintEl.firstChild) {
-        originalTextNodes.set(hintEl.firstChild, hintEl.firstChild.nodeValue);
-        hintEl.firstChild.nodeValue = translateStringLocally(hintEl.firstChild.nodeValue);
-    }
-}
+                const hintEl = document.getElementById('cash-credit-hint');
+                if (hintEl && hintEl.firstChild) {
+                    originalTextNodes.set(hintEl.firstChild, hintEl.firstChild.nodeValue);
+                    hintEl.firstChild.nodeValue = translateStringLocally(hintEl.firstChild.nodeValue);
+                }
+            }
             el.className = isBalanced
                 ? 'font-serif text-base font-bold text-emerald-700'
                 : 'font-serif text-base font-bold text-red-600';
@@ -2043,7 +2182,7 @@
             const finalTotalIls = getFinalTotalIlsNumber();
             const isCashTarget = field === 'cash' || field === 'cash_notax';
             const cashCoverage = isCashTarget ? 0 : getCashCoverageAgainstTotalDue();
-            const check = field === 'check' ? 0 : (parseFloat(document.getElementById('pay-check').value) || 0);
+            const check = getTotalChecksIls();
             const bank = field === 'bank' ? 0 : (parseFloat(document.getElementById('pay-bank').value) || 0);
             const account = field === 'account' ? 0 : (parseFloat(document.getElementById('pay-account').value) || 0);
 
@@ -2055,6 +2194,9 @@
             } else if (field === 'cash') {
                 cashIncludesTax = true;
                 document.getElementById('pay-cash').value = rem.toFixed(2);
+            } else if (field === 'check') {
+                addCheckRow(rem);
+                return;
             } else {
                 document.getElementById('pay-' + field).value = rem.toFixed(2);
             }
@@ -2071,7 +2213,7 @@
             const totals = recalculateTotals();
             const cashEnteredIls = getCashEnteredAmount();
             const cashCoverageIls = getCashCoverageAgainstTotalDue();
-            const checkIls = parseFloat(document.getElementById('pay-check').value) || 0;
+            const checkIls = getTotalChecksIls();
             const bankIls = parseFloat(document.getElementById('pay-bank').value) || 0;
             const accountIls = parseFloat(document.getElementById('pay-account').value) || 0;
 
@@ -2101,10 +2243,12 @@
             const cashTag = cashIncludesTax
                 ? `Cash incl. tax: ₪${finalCashIls.toFixed(2)}`
                 : `Cash excl. tax: ₪${finalCashIls.toFixed(2)} (gross ₪${(finalCashIls * (1 + TAX_RATE)).toFixed(2)})`;
+            const checksTag = formatChecksSummaryText();
             const existingNotes = document.getElementById('pay-notes').value.trim();
             const nisSummaryTag = `NIS_SPLIT|cash=${finalCashIls.toFixed(2)}|check=${checkIls.toFixed(2)}|bank=${bankIls.toFixed(2)}|acct=${accountIls.toFixed(2)}|total=${totals.finalTotalIls.toFixed(2)}`;
             const combinedNotes = [
                 finalCashIls > 0 ? cashTag : '',
+                checksTag,
                 existingNotes,
                 nisSummaryTag
             ].filter(Boolean).join(' • ');
@@ -2137,9 +2281,14 @@
 
                 portalData = res.data;
                 cart = [];
+                checkRows = [];
+                renderCheckRows();
                 cashIncludesTax = true;
                 lastPromptedCashValue = null;
-                ['pay-cash', 'pay-check', 'pay-bank', 'pay-account', 'pay-notes'].forEach(id => document.getElementById(id).value = '');
+                ['pay-cash', 'pay-bank', 'pay-account', 'pay-notes'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
                 syncAllViews();
                 openReceiptModal({
                     ...res.order,
@@ -2482,6 +2631,8 @@
                         phone: document.getElementById('cust-phone').value,
                         email: document.getElementById('cust-email').value,
                         company: document.getElementById('cust-company').value,
+                        companyId: document.getElementById('cust-reg-id').value,
+                        address: document.getElementById('cust-address').value,
                         notes: document.getElementById('cust-notes').value
                     }
                 });
@@ -2539,8 +2690,14 @@
                         <div class="font-semibold text-charcoal">${c.fullName}</div>
                         <div class="text-[10px] text-muted">${c.customerId}</div>
                     </td>
-                    <td class="p-4">${c.company || '-'}</td>
-                    <td class="p-4 text-muted">${c.phone || ''}<br>${c.email || ''}</td>
+                    <td class="p-4">
+                        <div>${c.company || '-'}</div>
+                        ${c.companyId ? `<div class="text-[10px] font-mono text-muted mt-0.5">ח.פ: ${c.companyId}</div>` : ''}
+                    </td>
+                    <td class="p-4 text-muted">
+                        ${c.phone || ''}${c.phone && c.email ? '<br>' : ''}${c.email || ''}
+                        ${c.address ? `<div class="text-[10px] text-charcoal/80 mt-0.5">כתובת: ${c.address}</div>` : ''}
+                    </td>
                     <td class="p-4 text-muted">${c.notes || '-'}</td>
                     <td class="p-4 font-serif font-bold ${c.balanceOwed > 0 ? 'text-amber-700' : 'text-emerald-700'}">
                         $${Number(c.balanceOwed).toLocaleString()}
@@ -2820,6 +2977,8 @@
                     customerId: c.customerId || '',
                     fullName: c.fullName || 'Walk-In Client',
                     company: c.company || '',
+                    companyId: c.companyId || '',
+                    address: c.address || '',
                     phone: c.phone || '',
                     email: c.email || '',
                     merchant: c.merchant || '',
@@ -2853,6 +3012,8 @@
                         customerId: o.customerId || '',
                         fullName: o.customerName || 'Walk-In Client',
                         company: '',
+                        companyId: '',
+                        address: '',
                         phone: '',
                         email: '',
                         merchant: o.merchantName || '',
@@ -2933,6 +3094,8 @@
                 const hay = [
                     r.fullName,
                     r.company,
+                    r.companyId,
+                    r.address,
                     r.phone,
                     r.email,
                     r.merchant,
@@ -2964,6 +3127,7 @@
                         <td class="p-4">
                             <div class="font-semibold text-charcoal">${r.fullName}</div>
                             <div class="text-[10px] text-muted">${r.company || r.phone || r.email || r.customerId}</div>
+                            ${r.companyId ? `<div class="text-[10px] font-mono text-muted">ח.פ: ${r.companyId}</div>` : ''}
                             ${r.merchant ? `<div class="text-[10px] text-champagne-dark mt-0.5">Rep: ${r.merchant}</div>` : ''}
                         </td>
                         <td class="p-4 font-serif font-bold ${r.currentBalanceOwed > 0 ? 'text-amber-700' : 'text-emerald-700'}">
@@ -3002,7 +3166,7 @@
 
             document.getElementById('cust-hist-title').textContent = r.fullName;
             document.getElementById('cust-hist-meta').textContent =
-                [r.company, r.phone, r.email, r.customerId ? `ID: ${r.customerId}` : '', r.merchant ? `Rep: ${r.merchant}` : '']
+                [r.company, r.companyId ? `ח.פ: ${r.companyId}` : '', r.phone, r.email, r.address, r.customerId ? `ID: ${r.customerId}` : '', r.merchant ? `Rep: ${r.merchant}` : '']
                     .filter(Boolean).join(' • ');
 
             document.getElementById('cust-hist-kpis').innerHTML = `
@@ -3061,9 +3225,9 @@
 
         function exportCustomerAnalyticsCsv() {
             const rows = [
-                ['Customer ID', 'Customer Name', 'Company', 'Phone', 'Email', 'Rep', 'Owes ($)', 'Total Paid ($)', 'Cash ($)', 'Check ($)', 'Bank ($)', 'Total Billed ($)', 'Orders', 'Returns', 'Last Activity', 'Serial Numbers', 'Items Summary'],
+                ['Customer ID', 'Customer Name', 'Company', 'ח.פ', 'Address', 'Phone', 'Email', 'Rep', 'Owes ($)', 'Total Paid ($)', 'Cash ($)', 'Check ($)', 'Bank ($)', 'Total Billed ($)', 'Orders', 'Returns', 'Last Activity', 'Serial Numbers', 'Items Summary'],
                 ...lastCustomerAnalyticsRows.map(r => [
-                    r.customerId, r.fullName, r.company, r.phone, r.email, r.merchant,
+                    r.customerId, r.fullName, r.company, r.companyId, r.address, r.phone, r.email, r.merchant,
                     r.currentBalanceOwed.toFixed(2), r.totalPaid.toFixed(2), r.cashPaid.toFixed(2),
                     r.checkPaid.toFixed(2), r.bankPaid.toFixed(2), r.totalBilled.toFixed(2),
                     r.orderCount, r.returnCount, r.lastDate, r.serials.join(' '), r.itemsSummaryList.join(' | ')
@@ -3360,6 +3524,7 @@
                 (order.customerName && c.fullName === order.customerName)
             );
             document.getElementById('receipt-email-input').value = (cust && cust.email) ? cust.email : '';
+            populateSenderEmailDropdown();
 
             const linkBox = document.getElementById('receipt-drive-link');
             if (order.pdfUrl) {
@@ -3431,7 +3596,35 @@
             return (origUsd / divisor) * ILS_FIXED_RATE;
         }
 
-function renderReceiptBody(order, docKind) {
+        function getCustomerInfoForOrder(order) {
+            const cust = (portalData.customers || []).find(c =>
+                (order.customerId && String(c.customerId) === String(order.customerId)) ||
+                (order.customerName && String(c.fullName).trim().toLowerCase() === String(order.customerName).trim().toLowerCase())
+            ) || {};
+
+            return {
+                id: order.customerId || cust.customerId || '',
+                name: order.customerName || cust.fullName || 'Walk-In Client',
+                company: order.customerCompany || cust.company || '',
+                companyId: order.customerCompanyId || cust.companyId || '',
+                phone: order.customerPhone || cust.phone || '',
+                email: order.customerEmail || cust.email || '',
+                address: order.customerAddress || cust.address || ''
+            };
+        }
+
+        function renderCustomerBlockHtml(info) {
+            const lines = [`<strong class="text-sm text-charcoal block">${info.name}</strong>`];
+            if (info.company) lines.push(`<div class="text-charcoal">${info.company}</div>`);
+            if (info.companyId) lines.push(`<div class="text-[11px] font-mono text-charcoal">ח.פ: ${info.companyId}</div>`);
+            if (info.phone) lines.push(`<div class="text-[11px] text-muted">Tel: ${info.phone}</div>`);
+            if (info.email) lines.push(`<div class="text-[11px] text-muted">Email: ${info.email}</div>`);
+            if (info.address) lines.push(`<div class="text-[11px] text-charcoal">כתובת: ${info.address}</div>`);
+            if (info.id) lines.push(`<div class="text-[10px] text-muted mt-0.5">Client ID: ${info.id}</div>`);
+            return lines.join('');
+        }
+
+        function renderReceiptBody(order, docKind) {
             const isOrderSummary = docKind === 'order_summary';
             const isReturn = docKind === 'credit_note';
             const isReceipt = docKind === 'receipt';
@@ -3450,6 +3643,7 @@ function renderReceiptBody(order, docKind) {
 
             const fallback = getFallbackImage();
             const lineItems = parseLineItemsForDisplay(order);
+            const custInfo = getCustomerInfoForOrder(order);
 
             if (isOrderSummary) {
                 const exactDividedIls = getDividedTotalIlsOnly(order);
@@ -3484,11 +3678,16 @@ function renderReceiptBody(order, docKind) {
                 ` : `<div class="p-3 border border-cream bg-white font-medium">${order.itemsSummary || '-'}</div>`;
 
                 document.getElementById('receipt-content').innerHTML = `
-                    <div class="grid grid-cols-2 gap-2 bg-ivory p-3 border border-cream">
-                        <div><span class="text-muted">Order #:</span> <strong>${orderNum}</strong></div>
-                        <div><span class="text-muted">Date:</span> <strong>${order.date}</strong></div>
-                        <div><span class="text-muted">Customer / לקוח:</span> <strong>${order.customerName}</strong></div>
-                        <div><span class="text-muted">Representative:</span> <strong>${order.merchantName}</strong></div>
+                    <div class="grid grid-cols-2 gap-3 bg-ivory p-3.5 border border-cream">
+                        <div class="space-y-1">
+                            <span class="text-muted block text-[10px] uppercase tracking-wider">Customer / לקוח</span>
+                            ${renderCustomerBlockHtml(custInfo)}
+                        </div>
+                        <div class="space-y-1">
+                            <div><span class="text-muted">Order #:</span> <strong>${orderNum}</strong></div>
+                            <div><span class="text-muted">Date:</span> <strong>${order.date}</strong></div>
+                            <div><span class="text-muted">Representative:</span> <strong>${order.merchantName}</strong></div>
+                        </div>
                     </div>
                     <div>
                         <div class="text-[11px] uppercase tracking-wider text-muted mb-1.5">
@@ -3546,11 +3745,16 @@ function renderReceiptBody(order, docKind) {
             const cleanNotes = getCleanCustomerNotes(order.paymentNotes);
 
             document.getElementById('receipt-content').innerHTML = `
-                <div class="grid grid-cols-2 gap-2 bg-ivory p-3 border border-cream">
-                    <div><span class="text-muted">Order #:</span> <strong>${orderNum}</strong></div>
-                    <div><span class="text-muted">Date:</span> <strong>${order.date}</strong></div>
-                    <div><span class="text-muted">Customer / לקוח:</span> <strong>${order.customerName}</strong></div>
-                    <div><span class="text-muted">Representative:</span> <strong>${order.merchantName}</strong></div>
+                <div class="grid grid-cols-2 gap-3 bg-ivory p-3.5 border border-cream">
+                    <div class="space-y-1">
+                        <span class="text-muted block text-[10px] uppercase tracking-wider">Customer / לקוח</span>
+                        ${renderCustomerBlockHtml(custInfo)}
+                    </div>
+                    <div class="space-y-1">
+                        <div><span class="text-muted">Order #:</span> <strong>${orderNum}</strong></div>
+                        <div><span class="text-muted">Date:</span> <strong>${order.date}</strong></div>
+                        <div><span class="text-muted">Representative:</span> <strong>${order.merchantName}</strong></div>
+                    </div>
                 </div>
                 <div>
                     <div class="text-[11px] uppercase tracking-wider text-muted mb-1.5">
@@ -3588,6 +3792,7 @@ function renderReceiptBody(order, docKind) {
         async function sendDocumentEmail() {
             if (!activeReceiptOrder) return;
             const email = document.getElementById('receipt-email-input').value.trim();
+            const fromEmail = (document.getElementById('receipt-from-email-select')?.value || '').trim();
             const btn = document.getElementById('send-receipt-email-btn');
 
             if (!email || !email.includes('@')) {
@@ -3603,6 +3808,7 @@ function renderReceiptBody(order, docKind) {
                     action: 'sendDocument',
                     order: activeReceiptOrder,
                     recipientEmail: email,
+                    fromEmail: fromEmail,
                     docType: activeDocKind
                 });
                 portalData = res.data;
