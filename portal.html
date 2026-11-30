@@ -1088,30 +1088,33 @@
         let lastMerchantBulkRows = [];
         let lastCustomerAnalyticsRows = [];
         let lastGroupedReportRows = [];
-
 const STORAGE_LANG_KEY = 'lumiere_portal_lang';
-const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v1';
+const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v2';
 let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
 let heCache = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY) || '{}');
 const originalTextMap = new WeakMap();
 
-async function translateToHebrew(text) {
-    const trimmed = text.trim();
-    if (!trimmed || /^[\d\s$₪.,:;()/#+\-•×÷=<>%]+$/.test(trimmed)) return text;
-    if (heCache[trimmed]) {
-        return text.replace(trimmed, heCache[trimmed]);
-    }
+async function fetchMissingHebrewBatch(uniqueStrings) {
+    const missing = uniqueStrings.filter(s =>
+        s &&
+        !/^[\d\s$₪.,:;()/#+\-•×÷=<>%]+$/.test(s) &&
+        !heCache[s]
+    );
+    if (missing.length === 0) return;
 
     try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=he&dt=t&q=${encodeURIComponent(trimmed)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        const translated = (data && data[0]) ? data[0].map(part => part[0]).join('') : trimmed;
-        heCache[trimmed] = translated;
-        localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(heCache));
-        return text.replace(trimmed, translated);
-    } catch (_) {
-        return text;
+        const res = await apiPost({
+            action: 'translate',
+            targetLang: 'he',
+            texts: missing
+        });
+        if (res && res.translations) {
+            Object.assign(heCache, res.translations);
+            localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(heCache));
+        }
+    } catch (err) {
+        console.error('Apps Script translation failed:', err);
+        showToast('Translation sync error: ' + err.message);
     }
 }
 
@@ -1161,26 +1164,47 @@ async function applyPortalLanguage(lang) {
         return;
     }
 
-    await Promise.all([
-        ...textNodes.map(async node => {
-            if (!originalTextMap.has(node)) {
-                originalTextMap.set(node, node.nodeValue);
-            }
-            const sourceText = originalTextMap.get(node);
-            node.nodeValue = await translateToHebrew(sourceText);
-        }),
-        ...placeholderEls.map(async el => {
-            if (el.dataset.origPlaceholder === undefined) {
-                el.dataset.origPlaceholder = el.placeholder;
-            }
-            el.placeholder = await translateToHebrew(el.dataset.origPlaceholder);
-        })
-    ]);
+    const stringsToTranslate = new Set();
+
+    textNodes.forEach(node => {
+        if (!originalTextMap.has(node)) {
+            originalTextMap.set(node, node.nodeValue);
+        }
+        const trimmed = originalTextMap.get(node).trim();
+        if (trimmed) stringsToTranslate.add(trimmed);
+    });
+
+    placeholderEls.forEach(el => {
+        if (el.dataset.origPlaceholder === undefined) {
+            el.dataset.origPlaceholder = el.placeholder;
+        }
+        const trimmed = el.dataset.origPlaceholder.trim();
+        if (trimmed) stringsToTranslate.add(trimmed);
+    });
+
+    await fetchMissingHebrewBatch([...stringsToTranslate]);
+
+    textNodes.forEach(node => {
+        const source = originalTextMap.get(node);
+        const trimmed = source.trim();
+        if (trimmed && heCache[trimmed]) {
+            node.nodeValue = source.replace(trimmed, heCache[trimmed]);
+        }
+    });
+
+    placeholderEls.forEach(el => {
+        const source = el.dataset.origPlaceholder;
+        const trimmed = source.trim();
+        if (trimmed && heCache[trimmed]) {
+            el.placeholder = source.replace(trimmed, heCache[trimmed]);
+        }
+    });
 }
+
 function togglePortalLanguage() {
     applyPortalLanguage(currentLang === 'he' ? 'en' : 'he');
 }
-
+        
 document.addEventListener('DOMContentLoaded', () => {
     if (currentLang === 'he') {
         document.documentElement.lang = 'he';
@@ -2141,8 +2165,9 @@ async function submitReturnOrder() {
         }
 
 function openNewCustomerModal() {
-            document.getElementById('new-customer-modal').classList.remove('hidden');
-        }
+    document.getElementById('new-customer-modal').classList.remove('hidden');
+    if (currentLang === 'he') applyPortalLanguage('he');
+}
 
         function closeNewCustomerModal() {
             document.getElementById('new-customer-modal').classList.add('hidden');
@@ -2173,10 +2198,11 @@ function openNewCustomerModal() {
             }
         }
 
-        function openNewMerchantModal() {
-            if (!currentUser || currentUser.role !== 'Admin') return;
-            document.getElementById('new-merchant-modal').classList.remove('hidden');
-        }
+function openNewMerchantModal() {
+    if (!currentUser || currentUser.role !== 'Admin') return;
+    document.getElementById('new-merchant-modal').classList.remove('hidden');
+    if (currentLang === 'he') applyPortalLanguage('he');
+}
 
         function closeNewMerchantModal() {
             document.getElementById('new-merchant-modal').classList.add('hidden');
@@ -2340,7 +2366,8 @@ let inspectedMerchantName = "";
                 </tr>
             `).join('') : `<tr><td colspan="6" class="p-6 text-center text-muted">No active items currently assigned here.</td></tr>`;
 
-            document.getElementById('merchant-stock-modal').classList.remove('hidden');
+document.getElementById('merchant-stock-modal').classList.remove('hidden');
+    if (currentLang === 'he') applyPortalLanguage('he');
         }
 
         function closeMerchantStockModal() {
@@ -2718,8 +2745,9 @@ let inspectedMerchantName = "";
                 }).join('')
                 : '<div class="p-4 text-muted">No orders or returns on record for this client.</div>';
 
-            document.getElementById('customer-history-modal').classList.remove('hidden');
-        }
+       document.getElementById('customer-history-modal').classList.remove('hidden');
+    if (currentLang === 'he') applyPortalLanguage('he');
+}
 
         function closeCustomerHistoryModal() {
             document.getElementById('customer-history-modal').classList.add('hidden');
@@ -3036,6 +3064,7 @@ let inspectedMerchantName = "";
 
             setModalDocumentKind(defaultKind);
             document.getElementById('receipt-modal').classList.remove('hidden');
+            if (currentLang === 'he') applyPortalLanguage('he');
         }
 
         function extractOrderNisBreakdown(order) {
