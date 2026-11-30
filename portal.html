@@ -124,7 +124,10 @@
                 </div>
 
 <div class="flex items-center gap-3">
-                    <div id="google_translate_element" class="inline-block"></div>
+                    <button type="button" id="lang-toggle-btn" onclick="togglePortalLanguage()"
+        class="text-xs text-champagne hover:text-white px-3 py-1.5 border border-champagne/40 transition whitespace-nowrap">
+    עברית
+</button>
                     <button onclick="refreshPortalData()" id="refresh-btn" class="text-xs text-gray-300 hover:text-champagne px-3 py-1.5 border border-gray-700 transition" title="Sync with Google Sheet">
                         <i class="fas fa-sync-alt mr-1"></i> Sync
                     </button>
@@ -1086,7 +1089,86 @@
         let lastCustomerAnalyticsRows = [];
         let lastGroupedReportRows = [];
 
+const STORAGE_LANG_KEY = 'lumiere_portal_lang';
+        let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
+
+        const UI_TEXT = {
+            he: {
+                toggle: 'EN',
+                sync: 'סנכרון',
+                signOut: 'יציאה',
+                pos: 'קופה',
+                returns: 'החזרות',
+                assign: 'הקצאת מלאי',
+                analytics: 'דוחות ונתונים',
+                scanPlaceholder: 'סרוק ברקוד או הקלד 80446...',
+                addBtn: 'הוסף',
+                completeOrder: 'סיום מכירה ופתיחת תעודת משלוח'
+            },
+            en: {
+                toggle: 'עברית',
+                sync: 'Sync',
+                signOut: 'Sign Out',
+                pos: 'POS',
+                returns: 'Returns',
+                assign: 'Assign Stock',
+                analytics: 'Analytics & Reports',
+                scanPlaceholder: 'Scan tag or type 80446...',
+                addBtn: 'Add',
+                completeOrder: 'Complete Sale & Open תעודת משלוח'
+            }
+        };
+
+        function applyLanguageDirection(lang) {
+            currentLang = lang === 'he' ? 'he' : 'en';
+            localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+
+            const isHe = currentLang === 'he';
+            document.documentElement.lang = isHe ? 'he' : 'en';
+            document.documentElement.dir = isHe ? 'rtl' : 'ltr';
+
+            const t = UI_TEXT[currentLang];
+            const toggleBtn = document.getElementById('lang-toggle-btn');
+            if (toggleBtn) toggleBtn.textContent = t.toggle;
+
+            const refreshBtn = document.getElementById('refresh-btn');
+            if (refreshBtn && !refreshBtn.innerHTML.includes('fa-spin')) {
+                refreshBtn.innerHTML = `<i class="fas fa-sync-alt mr-1"></i> ${t.sync}`;
+            }
+
+            const signOutBtn = document.querySelector('button[onclick="logout()"]');
+            if (signOutBtn) signOutBtn.textContent = t.signOut;
+
+            const scanInput = document.getElementById('scanner-input');
+            if (scanInput) scanInput.placeholder = t.scanPlaceholder;
+
+            const addBtn = document.querySelector('#view-pos form button[type="submit"]');
+            if (addBtn) addBtn.textContent = t.addBtn;
+
+            const completeBtn = document.getElementById('complete-order-btn');
+            if (completeBtn && !completeBtn.disabled) completeBtn.textContent = t.completeOrder;
+
+            const tabMap = {
+                pos: t.pos,
+                returns: t.returns,
+                assign: t.assign,
+                analytics: t.analytics
+            };
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const key = btn.dataset.tab;
+                if (!tabMap[key]) return;
+                const icon = btn.querySelector('i');
+                const iconHtml = icon ? icon.outerHTML + ' ' : '';
+                btn.innerHTML = iconHtml + tabMap[key];
+            });
+        }
+
+        function togglePortalLanguage() {
+            applyLanguageDirection(currentLang === 'he' ? 'en' : 'he');
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            applyLanguageDirection(currentLang);
             const savedPin = localStorage.getItem(STORAGE_PIN_KEY);
             if (savedPin) {
                 document.getElementById('login-pin').value = savedPin;
@@ -3172,16 +3254,5 @@ function printActiveDocument() {
             }
         }
     </script>
-    <script>
-        function googleTranslateElementInit() {
-            new google.translate.TranslateElement({
-                pageLanguage: 'en',
-                includedLanguages: 'he,en',
-                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
-                autoDisplay: false
-            }, 'google_translate_element');
-        }
-    </script>
-    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
