@@ -1094,13 +1094,21 @@
         const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v2';
         let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
         let heCache = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY) || '{}');
+
         const originalTextMap = new WeakMap();
         const originalOptionTextMap = new WeakMap();
+        let activeTranslationPromise = null;
+
+        function cleanForTranslation(str) {
+            // Strip leading/trailing dashes or slashes that confuse LanguageApp.translate
+            return str.replace(/^[\s\-–—/]+|[\s\-–—/]+$/g, '').trim();
+        }
 
         async function fetchMissingHebrewBatch(uniqueStrings) {
             const missing = uniqueStrings.filter(s =>
                 s &&
                 !/^[\d\s$₪.,:;()/#+\-•×÷=<>%]+$/.test(s) &&
+                !/^[\u0590-\u05FF\s.,:;()/#+\-•×÷=<>%]+$/.test(s) &&
                 !heCache[s]
             );
             if (missing.length === 0) return;
@@ -1117,7 +1125,6 @@
                 }
             } catch (err) {
                 console.error('Apps Script translation failed:', err);
-                showToast('Translation sync error: ' + err.message);
             }
         }
 
@@ -1140,8 +1147,9 @@
                     originalOptionTextMap.set(opt, opt.textContent);
                 }
                 const raw = originalOptionTextMap.get(opt).trim();
-                if (raw && !/^ORD-|^RET-|^#?\d+$/.test(raw)) {
-                    candidates.add(raw);
+                const cleaned = cleanForTranslation(raw);
+                if (cleaned && !/^ORD-|^RET-|^#?\d+$/.test(cleaned)) {
+                    candidates.add(cleaned);
                 }
             });
 
@@ -1151,98 +1159,108 @@
 
             options.forEach(opt => {
                 const orig = originalOptionTextMap.get(opt);
-                const trimmed = orig.trim();
-                if (trimmed && heCache[trimmed]) {
-                    opt.textContent = orig.replace(trimmed, heCache[trimmed]);
+                const cleaned = cleanForTranslation(orig);
+                if (cleaned && heCache[cleaned]) {
+                    opt.textContent = orig.replace(cleaned, heCache[cleaned]);
                 }
             });
         }
 
-        async function applyPortalLanguage(lang) {
-            currentLang = lang === 'he' ? 'he' : 'en';
-            localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+        function applyPortalLanguage(lang) {
+            // Queue behind any currently running translation pass to prevent race conditions
+            const run = async () => {
+                currentLang = lang === 'he' ? 'he' : 'en';
+                localStorage.setItem(STORAGE_LANG_KEY, currentLang);
 
-            const isHe = currentLang === 'he';
-            document.documentElement.lang = isHe ? 'he' : 'en';
-            document.documentElement.dir = isHe ? 'rtl' : 'ltr';
+                const isHe = currentLang === 'he';
+                document.documentElement.lang = isHe ? 'he' : 'en';
+                document.documentElement.dir = isHe ? 'rtl' : 'ltr';
 
-            const toggleBtn = document.getElementById('lang-toggle-btn');
-            if (toggleBtn) toggleBtn.textContent = isHe ? 'EN' : 'עברית';
+                const toggleBtn = document.getElementById('lang-toggle-btn');
+                if (toggleBtn) toggleBtn.textContent = isHe ? 'EN' : 'עברית';
 
-            const root = document.getElementById('portal-app');
-            if (!root) return;
+                const root = document.getElementById('portal-app');
+                if (!root) return;
 
-            const skipSelector = 'script, style, #lang-toggle-btn, #user-badge, #mystock-tab-count, #allinv-tab-count, #cart-count, #summary-tier-label';
+                const skipSelector = 'script, style, #lang-toggle-btn, #user-badge, #mystock-tab-count, #allinv-tab-count, #cart-count, #summary-tier-label';
 
-            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-                acceptNode(node) {
-                    if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-                    const parent = node.parentElement;
-                    if (!parent || parent.closest(skipSelector)) return NodeFilter.FILTER_REJECT;
-                    return NodeFilter.FILTER_ACCEPT;
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                    acceptNode(node) {
+                        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                        const parent = node.parentElement;
+                        if (!parent || parent.closest(skipSelector)) return NodeFilter.FILTER_REJECT;
+                        return NodeFilter.FILTER_ACCEPT;
+                    }
+                });
+
+                const textNodes = [];
+                while (walker.nextNode()) {
+                    textNodes.push(walker.currentNode);
                 }
-            });
 
-            const textNodes = [];
-            while (walker.nextNode()) {
-                textNodes.push(walker.currentNode);
-            }
+                const placeholderEls = [...root.querySelectorAll('input[placeholder], textarea[placeholder]')];
 
-            const placeholderEls = [...root.querySelectorAll('input[placeholder], textarea[placeholder]')];
+                if (!isHe) {
+                    textNodes.forEach(node => {
+                        if (originalTextMap.has(node)) {
+                            node.nodeValue = originalTextMap.get(node);
+                        }
+                    });
+                    placeholderEls.forEach(el => {
+                        if (el.dataset.origPlaceholder !== undefined) {
+                            el.placeholder = el.dataset.origPlaceholder;
+                        }
+                    });
+                    await translateSelectOptions(root, false);
+                    return;
+                }
 
-            if (!isHe) {
+                const stringsToTranslate = new Set();
+
                 textNodes.forEach(node => {
-                    if (originalTextMap.has(node)) {
-                        node.nodeValue = originalTextMap.get(node);
+                    if (!originalTextMap.has(node)) {
+                        originalTextMap.set(node, node.nodeValue);
                     }
+                    const cleaned = cleanForTranslation(originalTextMap.get(node));
+                    if (cleaned) stringsToTranslate.add(cleaned);
                 });
+
                 placeholderEls.forEach(el => {
-                    if (el.dataset.origPlaceholder !== undefined) {
-                        el.placeholder = el.dataset.origPlaceholder;
+                    if (el.dataset.origPlaceholder === undefined) {
+                        el.dataset.origPlaceholder = el.placeholder;
+                    }
+                    const cleaned = cleanForTranslation(el.dataset.origPlaceholder);
+                    if (cleaned) stringsToTranslate.add(cleaned);
+                });
+
+                await fetchMissingHebrewBatch([...stringsToTranslate]);
+
+                textNodes.forEach(node => {
+                    const source = originalTextMap.get(node);
+                    const cleaned = cleanForTranslation(source);
+                    if (cleaned && heCache[cleaned]) {
+                        node.nodeValue = source.replace(cleaned, heCache[cleaned]);
                     }
                 });
-                await translateSelectOptions(root, false);
-                return;
-            }
 
-            const stringsToTranslate = new Set();
+                placeholderEls.forEach(el => {
+                    const source = el.dataset.origPlaceholder;
+                    const cleaned = cleanForTranslation(source);
+                    if (cleaned && heCache[cleaned]) {
+                        el.placeholder = source.replace(cleaned, heCache[cleaned]);
+                    }
+                });
 
-            textNodes.forEach(node => {
-                if (!originalTextMap.has(node)) {
-                    originalTextMap.set(node, node.nodeValue);
-                }
-                const trimmed = originalTextMap.get(node).trim();
-                if (trimmed) stringsToTranslate.add(trimmed);
-            });
+                await translateSelectOptions(root, true);
+            };
 
-            placeholderEls.forEach(el => {
-                if (el.dataset.origPlaceholder === undefined) {
-                    el.dataset.origPlaceholder = el.placeholder;
-                }
-                const trimmed = el.dataset.origPlaceholder.trim();
-                if (trimmed) stringsToTranslate.add(trimmed);
-            });
-
-            await fetchMissingHebrewBatch([...stringsToTranslate]);
-
-            textNodes.forEach(node => {
-                const source = originalTextMap.get(node);
-                const trimmed = source.trim();
-                if (trimmed && heCache[trimmed]) {
-                    node.nodeValue = source.replace(trimmed, heCache[trimmed]);
-                }
-            });
-
-            placeholderEls.forEach(el => {
-                const source = el.dataset.origPlaceholder;
-                const trimmed = source.trim();
-                if (trimmed && heCache[trimmed]) {
-                    el.placeholder = source.replace(trimmed, heCache[trimmed]);
-                }
-            });
-
-            await translateSelectOptions(root, true);
+            activeTranslationPromise = (activeTranslationPromise || Promise.resolve()).then(run, run);
+            return activeTranslationPromise;
         }
+
+
+
+
 
         function togglePortalLanguage() {
             applyPortalLanguage(currentLang === 'he' ? 'en' : 'he');
