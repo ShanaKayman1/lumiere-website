@@ -3894,10 +3894,15 @@ function formatNis(val, decimals = 0) {
                                         </div>
                                     </div>
                                     ${itemIls !== null ? `
-                                        <div class="font-serif font-bold text-charcoal whitespace-nowrap">
-                                            ₪${itemIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                        </div>
-                                    ` : ''}
+    <div class="text-right whitespace-nowrap">
+        <div class="font-serif font-bold text-charcoal">
+            ₪${itemIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </div>
+        <div class="text-[10px] font-sans font-normal italic text-muted leading-tight mt-0.5">
+            ₪${(itemIls * 1.18).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} including tax
+        </div>
+    </div>
+` : ''}
                                 </div>
                             `;
                         }).join('')}
