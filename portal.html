@@ -2557,7 +2557,7 @@ function loadOrderIntoReturnForm() {
             `).join('');
         }
 
-        function renderAllInventoryTable() {
+function renderAllInventoryTable() {
             const tbody = document.getElementById('allinv-table-body');
             if (!tbody) return;
             const query = (document.getElementById('allinv-search').value || '').toLowerCase();
@@ -2587,6 +2587,10 @@ function loadOrderIntoReturnForm() {
                 const badgeClass = isSold
                     ? 'bg-red-100 text-red-800'
                     : (item.status ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800');
+                const usdPrice = Number(item.price) || 0;
+                const baseIls = usdPrice * ILS_FIXED_RATE;
+                const inclTaxIls = baseIls * 1.18;
+
                 return `
                     <tr class="hover:bg-ivory/60">
                         <td class="p-4"><img src="${item.image || fallback}" class="w-12 h-12 object-contain bg-cream p-1" onerror="this.src='${fallback}'"></td>
@@ -2596,7 +2600,12 @@ function loadOrderIntoReturnForm() {
                             <div class="text-muted line-clamp-1">${item.details || item.category}</div>
                         </td>
                         <td class="p-4 text-muted">${item.caratWeight || '-'} CT • ${item.color || '-'} / ${item.clarity || '-'} • ${item.goldColor || item.metal}</td>
-                        <td class="p-4 font-serif font-semibold">$${Number(item.price).toLocaleString()}</td>
+                        <td class="p-4 whitespace-nowrap">
+                            <div class="font-serif font-semibold text-charcoal">$${usdPrice.toLocaleString()}</div>
+                            <div class="text-[10px] font-sans font-normal italic text-muted leading-tight mt-0.5">
+                                ₪${inclTaxIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} including tax
+                            </div>
+                        </td>
                         <td class="p-4"><span class="px-2.5 py-1 text-[10px] uppercase font-semibold ${badgeClass}">${item.status || 'Available'}</span></td>
                     </tr>
                 `;
