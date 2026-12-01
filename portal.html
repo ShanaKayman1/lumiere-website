@@ -967,7 +967,7 @@
     </div>
 
     <!-- PRINTABLE & EMAILABLE תעודת משלוח / RECEIPT / RETURN INVOICE / פירוט הזמנה MODAL -->
-    <div id="receipt-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div id="receipt-modal" onclick="if (event.target === this) this.classList.add('hidden')" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white max-w-2xl w-full my-auto p-8 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
             <!-- Document Format Switcher -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-ivory p-2.5 border border-cream no-print">
