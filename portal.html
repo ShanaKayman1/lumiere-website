@@ -1121,7 +1121,34 @@
     <script>
         const STORAGE_PIN_KEY = 'lumiere_portal_pin';
         const TAX_RATE = 0.18;
-        const ILS_FIXED_RATE = 3.28;
+        let ILS_FIXED_RATE = 3.28; // Safe fallback if offline
+
+async function fetchLiveUsdToIlsRate() {
+    try {
+        // Free, no-API-key live ECB/interbank rate endpoint
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        const data = await res.json();
+        const liveRate = Number(data?.rates?.ILS);
+
+        if (liveRate && liveRate > 0) {
+            ILS_FIXED_RATE = Number(liveRate.toFixed(4));
+
+            // Update the POS label so it displays the live rate instead of "× 3.28"
+            const labelEl = document.querySelector('#summary-final-ils')?.previousElementSibling;
+            if (labelEl) {
+                labelEl.textContent = `Total incl. VAT in NIS (× ${ILS_FIXED_RATE}):`;
+            }
+
+            // Refresh totals and tables if already logged in
+            if (typeof recalculateTotals === 'function') recalculateTotals();
+            if (typeof currentUser !== 'undefined' && currentUser && typeof syncAllViews === 'function') {
+                syncAllViews();
+            }
+        }
+    } catch (err) {
+        console.warn('Live USD/ILS fetch failed, using fallback rate:', ILS_FIXED_RATE, err);
+    }
+}
         const LUMIERE_LOGO_FALLBACK = 'https://raw.githubusercontent.com/ShanaKayman1/lumiere-website/main/lumiere-logo.png';
         let sessionPassword = "";
         let currentUser = null;
@@ -1572,7 +1599,8 @@
             }
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+       document.addEventListener('DOMContentLoaded', () => {
+            fetchLiveUsdToIlsRate();
             if (currentLang === 'he') {
                 document.documentElement.lang = 'he';
                 document.documentElement.dir = 'rtl';
