@@ -711,28 +711,44 @@
                 </div>
             </div>
 
-            <!-- TAB 7: ADMIN ONLY — ANALYTICS, BULK MERCHANT COUNTS & INVENTORY REPORTS -->
+<!-- TAB 7: ADMIN ONLY — ANALYTICS, BULK MERCHANT COUNTS & INVENTORY REPORTS -->
             <div id="view-analytics" class="tab-view hidden space-y-8">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
-                    <div class="bg-white p-6 border border-cream shadow-sm">
-                        <span class="text-[11px] uppercase tracking-widest text-muted">Total Sales Revenue</span>
-                        <div id="kpi-total-revenue" class="font-serif text-2xl font-bold text-charcoal mt-2">$0</div>
+                <!-- KPI Cards (All in ₪ NIS) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 border border-cream shadow-sm">
+                        <span class="text-[11px] uppercase tracking-widest text-muted">Total Billed Sales (₪)</span>
+                        <div id="kpi-total-revenue" class="font-serif text-2xl font-bold text-charcoal mt-1.5">₪0</div>
+                        <div id="kpi-total-orders" class="text-[11px] text-muted mt-1">0 orders</div>
                     </div>
-                    <div class="bg-white p-6 border border-cream shadow-sm">
-                        <span class="text-[11px] uppercase tracking-widest text-muted">Total Orders</span>
-                        <div id="kpi-total-orders" class="font-serif text-2xl font-bold text-charcoal mt-2">0</div>
+                    <div class="bg-white p-5 border border-cream shadow-sm">
+                        <span class="text-[11px] uppercase tracking-widest text-muted">Actual Paid (NIS)</span>
+                        <div id="kpi-total-paid-nis" class="font-serif text-2xl font-bold text-emerald-700 mt-1.5">₪0</div>
+                        <div class="text-[11px] text-muted mt-1">Cash + Check + Bank collected</div>
                     </div>
-                    <div class="bg-white p-6 border border-cream shadow-sm">
-                        <span class="text-[11px] uppercase tracking-widest text-muted">Open Receivables</span>
-                        <div id="kpi-total-owed" class="font-serif text-2xl font-bold text-amber-700 mt-2">$0</div>
+                    <div class="bg-white p-5 border border-cream shadow-sm">
+                        <span class="text-[11px] uppercase tracking-widest text-muted">Sold Cost Basis (₪)</span>
+                        <div id="kpi-sold-cost-nis" class="font-serif text-2xl font-bold text-charcoal mt-1.5">₪0</div>
+                        <div class="text-[11px] text-muted mt-1">Net cost of sold items</div>
                     </div>
-                    <div class="bg-white p-6 border border-cream shadow-sm">
+                    <div class="bg-white p-5 border border-cream shadow-sm border-l-4 border-l-champagne">
+                        <span class="text-[11px] uppercase tracking-widest text-champagne-dark font-semibold">Net Revenue (Paid − Cost)</span>
+                        <div id="kpi-net-profit-paid" class="font-serif text-2xl font-bold text-emerald-700 mt-1.5">₪0</div>
+                        <div id="kpi-net-profit-billed" class="text-[11px] text-muted mt-1">Billed Profit: ₪0</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 border border-cream shadow-sm">
+                        <span class="text-[11px] uppercase tracking-widest text-muted">Open Receivables (₪)</span>
+                        <div id="kpi-total-owed" class="font-serif text-xl font-bold text-amber-700 mt-1">₪0</div>
+                    </div>
+                    <div class="bg-white p-5 border border-cream shadow-sm">
                         <span class="text-[11px] uppercase tracking-widest text-muted">Active Stock (Pieces)</span>
-                        <div id="kpi-active-stock" class="font-serif text-2xl font-bold text-emerald-700 mt-2">0</div>
+                        <div id="kpi-active-stock" class="font-serif text-xl font-bold text-charcoal mt-1">0</div>
                     </div>
-                    <div class="bg-white p-6 border border-cream shadow-sm">
-                        <span class="text-[11px] uppercase tracking-widest text-muted">Active Catalog Value</span>
-                        <div id="kpi-active-value" class="font-serif text-2xl font-bold text-champagne-dark mt-2">$0</div>
+                    <div class="bg-white p-5 border border-cream shadow-sm">
+                        <span class="text-[11px] uppercase tracking-widest text-muted">Active Catalog Value (₪)</span>
+                        <div id="kpi-active-value" class="font-serif text-xl font-bold text-champagne-dark mt-1">₪0</div>
                     </div>
                 </div>
 
@@ -741,7 +757,7 @@
                     <div class="p-5 border-b border-cream flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Vault &amp; Field Audit</span>
-                            <h3 class="font-serif text-xl">Bulk Counts &amp; Sales by Merchant</h3>
+                            <h3 class="font-serif text-xl">Bulk Counts, Paid NIS &amp; Net Revenue by Merchant</h3>
                         </div>
                         <button onclick="exportMerchantBulkCsv()" class="bg-charcoal text-ivory px-4 py-2 text-[11px] uppercase tracking-wider hover:bg-champagne transition">
                             <i class="fas fa-download mr-1.5"></i> Export Merchant CSV
@@ -752,12 +768,15 @@
                             <thead class="bg-cream/70 uppercase tracking-wider text-muted border-b border-cream">
                                 <tr>
                                     <th class="p-4">Merchant / Vault</th>
-                                    <th class="p-4">Active Stock Count</th>
-                                    <th class="p-4">Active Retail Value</th>
-                                    <th class="p-4">Active Cost Basis</th>
-                                    <th class="p-4">Orders Closed</th>
-                                    <th class="p-4">Sales Revenue</th>
-                                    <th class="p-4">On Account Owed</th>
+                                    <th class="p-4">Active Stock</th>
+                                    <th class="p-4">Active Retail (₪)</th>
+                                    <th class="p-4">Active Cost (₪)</th>
+                                    <th class="p-4">Orders</th>
+                                    <th class="p-4">Billed Sales (₪)</th>
+                                    <th class="p-4">Paid in NIS (₪)</th>
+                                    <th class="p-4">Sold Cost (₪)</th>
+                                    <th class="p-4">Net Rev (Paid − Cost)</th>
+                                    <th class="p-4">On Account (₪)</th>
                                     <th class="p-4 text-right">Audit Sheet</th>
                                 </tr>
                             </thead>
@@ -771,12 +790,12 @@
                     <div class="p-5 border-b border-cream flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div>
                             <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Client Ledger &amp; History</span>
-                            <h3 class="font-serif text-xl">Analytics by Customer (Owes, Paid, Items &amp; History)</h3>
+                            <h3 class="font-serif text-xl">Analytics by Customer (Owes, Paid NIS, Cost &amp; Net Revenue)</h3>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <select id="customer-analytics-filter" onchange="renderCustomerAnalyticsTable()" class="px-3 py-2 bg-ivory border border-cream text-xs">
                                 <option value="all">All Customers</option>
-                                <option value="owes">Owes Balance Only (&gt; $0)</option>
+                                <option value="owes">Owes Balance Only (&gt; ₪0)</option>
                                 <option value="settled">Settled / Zero Balance</option>
                             </select>
                             <input type="text" id="customer-analytics-search" oninput="renderCustomerAnalyticsTable()" placeholder="Search customer, serial #, item..."
@@ -792,9 +811,11 @@
                             <thead class="bg-cream/70 uppercase tracking-wider text-muted border-b border-cream sticky top-0">
                                 <tr>
                                     <th class="p-4">Customer</th>
-                                    <th class="p-4">Owes (Balance)</th>
-                                    <th class="p-4">Paid (Cash / Check / Bank)</th>
-                                    <th class="p-4">Total Billed</th>
+                                    <th class="p-4">Owes (₪)</th>
+                                    <th class="p-4">Paid in NIS (₪)</th>
+                                    <th class="p-4">Total Billed (₪)</th>
+                                    <th class="p-4">Item Cost (₪)</th>
+                                    <th class="p-4">Net Rev (Paid − Cost)</th>
                                     <th class="p-4">Items (Serials &amp; Models)</th>
                                     <th class="p-4">Orders &amp; Last Activity</th>
                                     <th class="p-4 text-right">History</th>
@@ -810,7 +831,7 @@
                     <div class="bg-white max-w-3xl w-full my-auto p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
                         <div class="flex items-start justify-between border-b border-cream pb-4 gap-4">
                             <div>
-                                <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Full Client Ledger</span>
+                                <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Full Client Ledger (₪ NIS)</span>
                                 <h3 id="cust-hist-title" class="font-serif text-2xl text-charcoal mt-0.5"></h3>
                                 <p id="cust-hist-meta" class="text-xs text-muted mt-1"></p>
                             </div>
@@ -819,7 +840,7 @@
                             </button>
                         </div>
 
-                        <div id="cust-hist-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                        <div id="cust-hist-kpis" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
 
                         <div>
                             <h4 class="text-xs uppercase tracking-widest font-semibold text-charcoal mb-2">Purchased &amp; Returned Items</h4>
@@ -837,7 +858,7 @@
                 <div class="bg-white border border-cream shadow-sm">
                     <div class="p-5 border-b border-cream flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div>
-                            <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Catalog &amp; Sales Intelligence</span>
+                            <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Catalog &amp; Sales Intelligence (₪ NIS)</span>
                             <h3 class="font-serif text-xl">Breakdown by Model, Category &amp; Description</h3>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -871,9 +892,10 @@
                                     <th class="p-4">In Vault / Assigned</th>
                                     <th class="p-4">Sold Pieces</th>
                                     <th class="p-4">Total Carats (CT)</th>
-                                    <th class="p-4">Total Retail Value</th>
-                                    <th class="p-4">Total Cost</th>
-                                    <th class="p-4">Est. Margin</th>
+                                    <th class="p-4">Catalog Value (₪)</th>
+                                    <th class="p-4">Paid NIS (Sold)</th>
+                                    <th class="p-4">Total Cost (₪)</th>
+                                    <th class="p-4">Est. Margin / Net (₪)</th>
                                 </tr>
                             </thead>
                             <tbody id="analytics-grouped-body" class="divide-y divide-cream"></tbody>
@@ -884,15 +906,15 @@
                 <!-- Visual Charts -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div class="bg-white p-6 border border-cream shadow-sm">
-                        <h3 class="font-serif text-lg mb-4">Sales by Merchant ($)</h3>
+                        <h3 class="font-serif text-lg mb-4">Paid NIS vs. Cost by Merchant (₪)</h3>
                         <canvas id="chart-merchants" height="220"></canvas>
                     </div>
                     <div class="bg-white p-6 border border-cream shadow-sm">
-                        <h3 class="font-serif text-lg mb-4">Payment Methods Breakdown ($)</h3>
+                        <h3 class="font-serif text-lg mb-4">Actual NIS Payment Methods Breakdown (₪)</h3>
                         <canvas id="chart-payments" height="220"></canvas>
                     </div>
                     <div class="bg-white p-6 border border-cream shadow-sm lg:col-span-2">
-                        <h3 class="font-serif text-lg mb-4">Daily Sales Trend ($)</h3>
+                        <h3 class="font-serif text-lg mb-4">Daily Billed Sales vs. Actual Paid NIS Trend (₪)</h3>
                         <canvas id="chart-timeline" height="120"></canvas>
                     </div>
                 </div>
@@ -1303,7 +1325,26 @@
             'Send From (Outgoing Email):': 'שלח מכתובת (מייל יוצא):',
             'Default Account Email': 'כתובת ברירת המחדל של החשבון',
             'Print / Save PDF': 'הדפס / שמור PDF',
-            'Close': 'סגור'
+            'Close': 'סגור',
+            'Total Billed Sales (₪)': 'סה״כ מכירות מחויבות (₪)',
+            'Actual Paid (NIS)': 'שולם בפועל (₪)',
+            'Cash + Check + Bank collected': 'מזומן + צ׳קים + העברה בנקאית שנגבו',
+            'Sold Cost Basis (₪)': 'עלות פריטים שנמכרו (₪)',
+            'Net cost of sold items': 'עלות נטו של פריטים שנמכרו',
+            'Net Revenue (Paid − Cost)': 'רווח נטו (שולם − עלות)',
+            'Open Receivables (₪)': 'יתרות חוב פתוחות (₪)',
+            'Active Catalog Value (₪)': 'שווי קטלוגי פעיל (₪)',
+            'Paid in NIS (₪)': 'שולם בש״ח (₪)',
+            'Sold Cost (₪)': 'עלות נמכרים (₪)',
+            'Net Rev (Paid − Cost)': 'רווח נטו (שולם − עלות)',
+            'On Account (₪)': 'בחוב / חשבון (₪)',
+            'Owes (₪)': 'חוב (₪)',
+            'Total Billed (₪)': 'סה״כ חיוב (₪)',
+            'Item Cost (₪)': 'עלות פריטים (₪)',
+            'Catalog Value (₪)': 'שווי קטלוגי (₪)',
+            'Paid NIS (Sold)': 'שולם בש״ח (נמכרו)',
+            'Total Cost (₪)': 'סה״כ עלות (₪)',
+            'Est. Margin / Net (₪)': 'רווח משוער / נטו (₪)'
         };
 
         const originalTextNodes = new WeakMap();
@@ -2896,6 +2937,61 @@ function loadOrderIntoReturnForm() {
             }
         }
 
+function formatNis(val, decimals = 0) {
+            const num = Number(val) || 0;
+            const sign = num < 0 ? '-' : '';
+            return `${sign}₪${Math.abs(num).toLocaleString(undefined, {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            })}`;
+        }
+
+        function getOrderFinancialsNis(order) {
+            const nis = extractOrderNisBreakdown(order);
+            const paidNis = (Number(nis.cash) || 0) + (Number(nis.check) || 0) + (Number(nis.bank) || 0);
+            const owedNis = Number(nis.account) || 0;
+            const billedNis = Number(nis.total) || (paidNis + owedNis);
+
+            const isReturn = String(order.orderId || '').startsWith('RET-') || billedNis < 0;
+            const sign = isReturn ? -1 : 1;
+
+            const invMap = {};
+            (portalData.inventory || []).forEach(it => {
+                if (it.id) invMap[String(it.id).trim()] = it;
+            });
+
+            const serials = String(order.serialNumbers || '')
+                .split(/[\s,]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            let costUsd = 0;
+            serials.forEach(sn => {
+                const match = invMap[sn];
+                if (match && match.cost) {
+                    costUsd += Math.abs(Number(match.cost) || 0);
+                }
+            });
+
+            const costNis = costUsd * ILS_FIXED_RATE * sign;
+            const netProfitPaidNis = paidNis - costNis;
+            const netProfitBilledNis = billedNis - costNis;
+
+            return {
+                cashNis: Number(nis.cash) || 0,
+                checkNis: Number(nis.check) || 0,
+                bankNis: Number(nis.bank) || 0,
+                paidNis,
+                owedNis,
+                billedNis,
+                costNis,
+                netProfitPaidNis,
+                netProfitBilledNis,
+                serials,
+                isReturn
+            };
+        }
+
         function renderAnalyticsView() {
             if (!currentUser || currentUser.role !== 'Admin') return;
 
@@ -2903,15 +2999,46 @@ function loadOrderIntoReturnForm() {
             const inv = portalData.inventory || [];
             const activeItems = inv.filter(i => (i.status || '').toLowerCase() !== 'sold');
 
-            const totalRev = orders.reduce((s, o) => s + o.finalTotal, 0);
-            const totalOwed = (portalData.customers || []).reduce((s, c) => s + c.balanceOwed, 0);
-            const activeRetailVal = activeItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
+            let totalBilledNis = 0;
+            let totalPaidNis = 0;
+            let totalSoldCostNis = 0;
+            let totalOrdersOwedNis = 0;
 
-            document.getElementById('kpi-total-revenue').textContent = `$${totalRev.toLocaleString()}`;
-            document.getElementById('kpi-total-orders').textContent = orders.length;
-            document.getElementById('kpi-total-owed').textContent = `$${totalOwed.toLocaleString()}`;
+            orders.forEach(o => {
+                const f = getOrderFinancialsNis(o);
+                totalBilledNis += f.billedNis;
+                totalPaidNis += f.paidNis;
+                totalSoldCostNis += f.costNis;
+                totalOrdersOwedNis += f.owedNis;
+            });
+
+            const netProfitPaidNis = totalPaidNis - totalSoldCostNis;
+            const netProfitBilledNis = totalBilledNis - totalSoldCostNis;
+
+            // Customer sheet balanceOwed is stored in USD; convert to NIS
+            const customersBalanceNis = (portalData.customers || []).reduce(
+                (s, c) => s + ((Number(c.balanceOwed) || 0) * ILS_FIXED_RATE),
+                0
+            );
+            const totalOwedNis = customersBalanceNis > 0 ? customersBalanceNis : totalOrdersOwedNis;
+            const activeRetailValNis = activeItems.reduce(
+                (s, i) => s + ((Number(i.price) || 0) * ILS_FIXED_RATE),
+                0
+            );
+
+            document.getElementById('kpi-total-revenue').textContent = formatNis(totalBilledNis, 0);
+            document.getElementById('kpi-total-orders').textContent = `${orders.length} orders`;
+            document.getElementById('kpi-total-paid-nis').textContent = formatNis(totalPaidNis, 0);
+            document.getElementById('kpi-sold-cost-nis').textContent = formatNis(totalSoldCostNis, 0);
+
+            const netPaidEl = document.getElementById('kpi-net-profit-paid');
+            netPaidEl.textContent = formatNis(netProfitPaidNis, 0);
+            netPaidEl.className = `font-serif text-2xl font-bold mt-1.5 ${netProfitPaidNis >= 0 ? 'text-emerald-700' : 'text-red-600'}`;
+            document.getElementById('kpi-net-profit-billed').textContent = `Billed Profit: ${formatNis(netProfitBilledNis, 0)}`;
+
+            document.getElementById('kpi-total-owed').textContent = formatNis(totalOwedNis, 0);
             document.getElementById('kpi-active-stock').textContent = activeItems.length;
-            document.getElementById('kpi-active-value').textContent = `$${activeRetailVal.toLocaleString()}`;
+            document.getElementById('kpi-active-value').textContent = formatNis(activeRetailValNis, 0);
 
             renderMerchantBulkTable();
             renderCustomerAnalyticsTable();
@@ -2942,16 +3069,34 @@ function loadOrderIntoReturnForm() {
                     ? []
                     : orders.filter(o => String(o.merchantName || '').trim().toLowerCase() === b.name.toLowerCase());
 
+                let billedNis = 0;
+                let paidNis = 0;
+                let soldCostNis = 0;
+                let accountOwedNis = 0;
+
+                merchOrders.forEach(o => {
+                    const f = getOrderFinancialsNis(o);
+                    billedNis += f.billedNis;
+                    paidNis += f.paidNis;
+                    soldCostNis += f.costNis;
+                    accountOwedNis += f.owedNis;
+                });
+
+                const netRevPaidNis = paidNis - soldCostNis;
+
                 return {
                     name: b.name,
                     role: b.role,
                     isVault: b.isVault,
                     pieceCount: stock.length,
-                    retailValue: stock.reduce((s, i) => s + (Number(i.price) || 0), 0),
-                    costValue: stock.reduce((s, i) => s + (Number(i.cost) || 0), 0),
+                    retailValueNis: stock.reduce((s, i) => s + ((Number(i.price) || 0) * ILS_FIXED_RATE), 0),
+                    costValueNis: stock.reduce((s, i) => s + ((Number(i.cost) || 0) * ILS_FIXED_RATE), 0),
                     ordersCount: merchOrders.length,
-                    salesRevenue: merchOrders.reduce((s, o) => s + (Number(o.finalTotal) || 0), 0),
-                    accountOwed: merchOrders.reduce((s, o) => s + (Number(o.accountOwed) || 0), 0),
+                    billedNis,
+                    paidNis,
+                    soldCostNis,
+                    netRevPaidNis,
+                    accountOwedNis,
                     serials: stock.map(i => i.id)
                 };
             });
@@ -2963,11 +3108,14 @@ function loadOrderIntoReturnForm() {
                         <div class="text-[10px] uppercase tracking-wider text-muted">${r.role}</div>
                     </td>
                     <td class="p-4 font-bold text-charcoal">${r.pieceCount} pcs</td>
-                    <td class="p-4 font-serif font-semibold">$${r.retailValue.toLocaleString()}</td>
-                    <td class="p-4 text-muted">$${r.costValue.toLocaleString()}</td>
+                    <td class="p-4 font-serif font-semibold">${formatNis(r.retailValueNis, 0)}</td>
+                    <td class="p-4 text-muted">${formatNis(r.costValueNis, 0)}</td>
                     <td class="p-4">${r.isVault ? '-' : r.ordersCount}</td>
-                    <td class="p-4 font-serif font-bold text-emerald-700">${r.isVault ? '-' : '$' + r.salesRevenue.toLocaleString()}</td>
-                    <td class="p-4 ${r.accountOwed > 0 ? 'text-amber-700 font-semibold' : 'text-muted'}">${r.isVault ? '-' : '$' + r.accountOwed.toLocaleString()}</td>
+                    <td class="p-4 font-serif font-semibold text-charcoal">${r.isVault ? '-' : formatNis(r.billedNis, 0)}</td>
+                    <td class="p-4 font-serif font-bold text-emerald-700">${r.isVault ? '-' : formatNis(r.paidNis, 0)}</td>
+                    <td class="p-4 text-muted">${r.isVault ? '-' : formatNis(r.soldCostNis, 0)}</td>
+                    <td class="p-4 font-serif font-bold ${r.netRevPaidNis >= 0 ? 'text-emerald-700' : 'text-red-600'}">${r.isVault ? '-' : formatNis(r.netRevPaidNis, 0)}</td>
+                    <td class="p-4 ${r.accountOwedNis > 0 ? 'text-amber-700 font-semibold' : 'text-muted'}">${r.isVault ? '-' : formatNis(r.accountOwedNis, 0)}</td>
                     <td class="p-4 text-right">
                         <button onclick="copyMerchantAuditList(${idx})" class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
                             Copy Count Sheet
@@ -2993,13 +3141,15 @@ function loadOrderIntoReturnForm() {
                     phone: c.phone || '',
                     email: c.email || '',
                     merchant: c.merchant || '',
-                    currentBalanceOwed: Number(c.balanceOwed) || 0,
-                    cashPaid: 0,
-                    checkPaid: 0,
-                    bankPaid: 0,
-                    totalPaid: 0,
-                    netAccountPosted: 0,
-                    totalBilled: 0,
+                    currentBalanceOwedNis: (Number(c.balanceOwed) || 0) * ILS_FIXED_RATE,
+                    cashPaidNis: 0,
+                    checkPaidNis: 0,
+                    bankPaidNis: 0,
+                    totalPaidNis: 0,
+                    netAccountPostedNis: 0,
+                    totalBilledNis: 0,
+                    totalCostNis: 0,
+                    netRevPaidNis: 0,
                     orderCount: 0,
                     returnCount: 0,
                     lastDate: '',
@@ -3028,13 +3178,15 @@ function loadOrderIntoReturnForm() {
                         phone: '',
                         email: '',
                         merchant: o.merchantName || '',
-                        currentBalanceOwed: 0,
-                        cashPaid: 0,
-                        checkPaid: 0,
-                        bankPaid: 0,
-                        totalPaid: 0,
-                        netAccountPosted: 0,
-                        totalBilled: 0,
+                        currentBalanceOwedNis: 0,
+                        cashPaidNis: 0,
+                        checkPaidNis: 0,
+                        bankPaidNis: 0,
+                        totalPaidNis: 0,
+                        netAccountPostedNis: 0,
+                        totalBilledNis: 0,
+                        totalCostNis: 0,
+                        netRevPaidNis: 0,
                         orderCount: 0,
                         returnCount: 0,
                         lastDate: '',
@@ -3045,34 +3197,27 @@ function loadOrderIntoReturnForm() {
                 }
 
                 const entry = map[key];
-                const cash = Number(o.cashPaid) || 0;
-                const check = Number(o.checkPaid) || 0;
-                const bank = Number(o.bankPaid) || 0;
-                const acct = Number(o.accountOwed) || 0;
-                const billed = Number(o.finalTotal) || 0;
-                const isRet = String(o.orderId || '').startsWith('RET-') || billed < 0;
+                const f = getOrderFinancialsNis(o);
 
-                entry.cashPaid += cash;
-                entry.checkPaid += check;
-                entry.bankPaid += bank;
-                entry.totalPaid += (cash + check + bank);
-                entry.netAccountPosted += acct;
-                entry.totalBilled += billed;
+                entry.cashPaidNis += f.cashNis;
+                entry.checkPaidNis += f.checkNis;
+                entry.bankPaidNis += f.bankNis;
+                entry.totalPaidNis += f.paidNis;
+                entry.netAccountPostedNis += f.owedNis;
+                entry.totalBilledNis += f.billedNis;
+                entry.totalCostNis += f.costNis;
+                entry.netRevPaidNis = entry.totalPaidNis - entry.totalCostNis;
 
-                if (isRet) entry.returnCount++;
+                if (f.isReturn) entry.returnCount++;
                 else entry.orderCount++;
 
                 if (o.date && (!entry.lastDate || String(o.date) > String(entry.lastDate))) {
                     entry.lastDate = o.date;
                 }
 
-                String(o.serialNumbers || '')
-                    .split(',')
-                    .map(s => s.trim())
-                    .filter(Boolean)
-                    .forEach(sn => {
-                        if (!entry.serials.includes(sn)) entry.serials.push(sn);
-                    });
+                f.serials.forEach(sn => {
+                    if (!entry.serials.includes(sn)) entry.serials.push(sn);
+                });
 
                 if (o.itemsSummary) {
                     entry.itemsSummaryList.push(`${o.orderId}: ${o.itemsSummary}`);
@@ -3082,10 +3227,10 @@ function loadOrderIntoReturnForm() {
             });
 
             return Object.values(map).sort((a, b) => {
-                if (b.currentBalanceOwed !== a.currentBalanceOwed) {
-                    return b.currentBalanceOwed - a.currentBalanceOwed;
+                if (b.currentBalanceOwedNis !== a.currentBalanceOwedNis) {
+                    return b.currentBalanceOwedNis - a.currentBalanceOwedNis;
                 }
-                return b.totalBilled - a.totalBilled;
+                return b.totalPaidNis - a.totalPaidNis;
             });
         }
 
@@ -3098,8 +3243,8 @@ function loadOrderIntoReturnForm() {
 
             const allRows = buildCustomerAnalyticsList();
             lastCustomerAnalyticsRows = allRows.filter(r => {
-                if (filterVal === 'owes' && r.currentBalanceOwed <= 0) return false;
-                if (filterVal === 'settled' && r.currentBalanceOwed > 0) return false;
+                if (filterVal === 'owes' && r.currentBalanceOwedNis <= 0.05) return false;
+                if (filterVal === 'settled' && r.currentBalanceOwedNis > 0.05) return false;
                 if (!searchQ) return true;
 
                 const hay = [
@@ -3118,15 +3263,15 @@ function loadOrderIntoReturnForm() {
             });
 
             if (lastCustomerAnalyticsRows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-muted">No customers match the current filter.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-muted">No customers match the current filter.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = lastCustomerAnalyticsRows.map((r, idx) => {
                 const paidParts = [];
-                if (r.cashPaid !== 0) paidParts.push(`Cash: $${r.cashPaid.toLocaleString()}`);
-                if (r.checkPaid !== 0) paidParts.push(`Check: $${r.checkPaid.toLocaleString()}`);
-                if (r.bankPaid !== 0) paidParts.push(`Bank: $${r.bankPaid.toLocaleString()}`);
+                if (r.cashPaidNis !== 0) paidParts.push(`Cash: ${formatNis(r.cashPaidNis, 0)}`);
+                if (r.checkPaidNis !== 0) paidParts.push(`Check: ${formatNis(r.checkPaidNis, 0)}`);
+                if (r.bankPaidNis !== 0) paidParts.push(`Bank: ${formatNis(r.bankPaidNis, 0)}`);
 
                 const serialPreview = r.serials.length
                     ? r.serials.slice(0, 6).map(s => `<span class="inline-block bg-cream px-1.5 py-0.5 font-mono text-[10px] mr-1 mb-1">#${s}</span>`).join('') +
@@ -3141,15 +3286,21 @@ function loadOrderIntoReturnForm() {
                             ${r.companyId ? `<div class="text-[10px] font-mono text-muted">ח.פ: ${r.companyId}</div>` : ''}
                             ${r.merchant ? `<div class="text-[10px] text-champagne-dark mt-0.5">Rep: ${r.merchant}</div>` : ''}
                         </td>
-                        <td class="p-4 font-serif font-bold ${r.currentBalanceOwed > 0 ? 'text-amber-700' : 'text-emerald-700'}">
-                            $${r.currentBalanceOwed.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        <td class="p-4 font-serif font-bold ${r.currentBalanceOwedNis > 0.05 ? 'text-amber-700' : 'text-emerald-700'}">
+                            ${formatNis(r.currentBalanceOwedNis, 2)}
                         </td>
                         <td class="p-4">
-                            <div class="font-serif font-bold text-emerald-700">$${r.totalPaid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                            <div class="font-serif font-bold text-emerald-700">${formatNis(r.totalPaidNis, 2)}</div>
                             <div class="text-[10px] text-muted mt-0.5 space-y-0.5">${paidParts.join('<br>') || '-'}</div>
                         </td>
                         <td class="p-4 font-serif font-semibold text-charcoal">
-                            $${r.totalBilled.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            ${formatNis(r.totalBilledNis, 2)}
+                        </td>
+                        <td class="p-4 text-muted">
+                            ${formatNis(r.totalCostNis, 2)}
+                        </td>
+                        <td class="p-4 font-serif font-bold ${r.netRevPaidNis >= 0 ? 'text-emerald-700' : 'text-red-600'}">
+                            ${formatNis(r.netRevPaidNis, 2)}
                         </td>
                         <td class="p-4 max-w-xs">
                             <div>${serialPreview}</div>
@@ -3183,19 +3334,23 @@ function loadOrderIntoReturnForm() {
             document.getElementById('cust-hist-kpis').innerHTML = `
                 <div class="bg-ivory border border-cream p-3">
                     <div class="text-[10px] uppercase tracking-wider text-muted">Current Owes</div>
-                    <div class="font-serif text-lg font-bold ${r.currentBalanceOwed > 0 ? 'text-amber-700' : 'text-emerald-700'} mt-1">$${r.currentBalanceOwed.toFixed(2)}</div>
+                    <div class="font-serif text-lg font-bold ${r.currentBalanceOwedNis > 0.05 ? 'text-amber-700' : 'text-emerald-700'} mt-1">${formatNis(r.currentBalanceOwedNis, 2)}</div>
                 </div>
                 <div class="bg-ivory border border-cream p-3">
-                    <div class="text-[10px] uppercase tracking-wider text-muted">Total Paid</div>
-                    <div class="font-serif text-lg font-bold text-emerald-700 mt-1">$${r.totalPaid.toFixed(2)}</div>
+                    <div class="text-[10px] uppercase tracking-wider text-muted">Paid in NIS</div>
+                    <div class="font-serif text-lg font-bold text-emerald-700 mt-1">${formatNis(r.totalPaidNis, 2)}</div>
                 </div>
                 <div class="bg-ivory border border-cream p-3">
                     <div class="text-[10px] uppercase tracking-wider text-muted">Total Billed</div>
-                    <div class="font-serif text-lg font-bold text-charcoal mt-1">$${r.totalBilled.toFixed(2)}</div>
+                    <div class="font-serif text-lg font-bold text-charcoal mt-1">${formatNis(r.totalBilledNis, 2)}</div>
                 </div>
                 <div class="bg-ivory border border-cream p-3">
-                    <div class="text-[10px] uppercase tracking-wider text-muted">Transactions</div>
-                    <div class="font-serif text-lg font-bold text-charcoal mt-1">${r.orderCount} Ord / ${r.returnCount} Ret</div>
+                    <div class="text-[10px] uppercase tracking-wider text-muted">Item Cost (₪)</div>
+                    <div class="font-serif text-lg font-bold text-charcoal mt-1">${formatNis(r.totalCostNis, 2)}</div>
+                </div>
+                <div class="bg-ivory border border-cream p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-muted">Net Rev (Paid − Cost)</div>
+                    <div class="font-serif text-lg font-bold ${r.netRevPaidNis >= 0 ? 'text-emerald-700' : 'text-red-600'} mt-1">${formatNis(r.netRevPaidNis, 2)}</div>
                 </div>
             `;
 
@@ -3205,18 +3360,19 @@ function loadOrderIntoReturnForm() {
 
             document.getElementById('cust-hist-orders').innerHTML = r.history.length
                 ? r.history.map(o => {
-                    const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
+                    const f = getOrderFinancialsNis(o);
+                    const cleanNotes = getCleanCustomerNotes(o.paymentNotes);
                     return `
-                        <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isRet ? 'bg-red-50/30' : ''}">
+                        <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${f.isReturn ? 'bg-red-50/30' : ''}">
                             <div class="space-y-0.5">
-                                <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${o.orderId} <span class="text-[11px] font-normal text-muted">• ${o.date} • ${o.merchantName}</span></div>
+                                <div class="font-semibold ${f.isReturn ? 'text-red-700' : 'text-charcoal'}">${o.orderId} <span class="text-[11px] font-normal text-muted">• ${o.date} • ${o.merchantName}</span></div>
                                 <div class="text-[11px] text-charcoal">${o.itemsSummary || o.serialNumbers || '-'}</div>
-                                ${o.paymentNotes ? `<div class="text-[10px] text-muted">Notes: ${o.paymentNotes}</div>` : ''}
+                                ${cleanNotes ? `<div class="text-[10px] text-muted">Notes: ${cleanNotes}</div>` : ''}
                             </div>
                             <div class="sm:text-right shrink-0 space-y-0.5">
-                                <div class="font-serif font-bold text-sm ${isRet ? 'text-red-700' : 'text-charcoal'}">$${Number(o.finalTotal || 0).toFixed(2)}</div>
+                                <div class="font-serif font-bold text-sm ${f.isReturn ? 'text-red-700' : 'text-charcoal'}">${formatNis(f.billedNis, 2)} <span class="text-[10px] font-sans font-normal text-muted">(Paid: ${formatNis(f.paidNis, 0)} • Cost: ${formatNis(f.costNis, 0)})</span></div>
                                 <div class="text-[10px] text-muted">
-                                    Cash $${Number(o.cashPaid || 0).toFixed(0)} • Check $${Number(o.checkPaid || 0).toFixed(0)} • Bank $${Number(o.bankPaid || 0).toFixed(0)} • Acct $${Number(o.accountOwed || 0).toFixed(0)}
+                                    Cash ${formatNis(f.cashNis, 0)} • Check ${formatNis(f.checkNis, 0)} • Bank ${formatNis(f.bankNis, 0)} • Acct ${formatNis(f.owedNis, 0)}
                                 </div>
                                 <button type="button" onclick='closeCustomerHistoryModal(); openReceiptModal(${JSON.stringify(o)});'
                                         class="text-[10px] underline text-champagne-dark font-semibold">Open Document</button>
@@ -3236,15 +3392,16 @@ function loadOrderIntoReturnForm() {
 
         function exportCustomerAnalyticsCsv() {
             const rows = [
-                ['Customer ID', 'Customer Name', 'Company', 'ח.פ', 'Address', 'Phone', 'Email', 'Rep', 'Owes ($)', 'Total Paid ($)', 'Cash ($)', 'Check ($)', 'Bank ($)', 'Total Billed ($)', 'Orders', 'Returns', 'Last Activity', 'Serial Numbers', 'Items Summary'],
+                ['Customer ID', 'Customer Name', 'Company', 'ח.פ', 'Address', 'Phone', 'Email', 'Rep', 'Owes (₪)', 'Paid in NIS (₪)', 'Cash (₪)', 'Check (₪)', 'Bank (₪)', 'Total Billed (₪)', 'Item Cost (₪)', 'Net Rev Paid-Cost (₪)', 'Orders', 'Returns', 'Last Activity', 'Serial Numbers', 'Items Summary'],
                 ...lastCustomerAnalyticsRows.map(r => [
                     r.customerId, r.fullName, r.company, r.companyId, r.address, r.phone, r.email, r.merchant,
-                    r.currentBalanceOwed.toFixed(2), r.totalPaid.toFixed(2), r.cashPaid.toFixed(2),
-                    r.checkPaid.toFixed(2), r.bankPaid.toFixed(2), r.totalBilled.toFixed(2),
+                    r.currentBalanceOwedNis.toFixed(2), r.totalPaidNis.toFixed(2), r.cashPaidNis.toFixed(2),
+                    r.checkPaidNis.toFixed(2), r.bankPaidNis.toFixed(2), r.totalBilledNis.toFixed(2),
+                    r.totalCostNis.toFixed(2), r.netRevPaidNis.toFixed(2),
                     r.orderCount, r.returnCount, r.lastDate, r.serials.join(' '), r.itemsSummaryList.join(' | ')
                 ])
             ];
-            downloadCsvFile('lumiere-analytics-by-customer.csv', rows);
+            downloadCsvFile('lumiere-analytics-by-customer-nis.csv', rows);
         }
 
         function copyMerchantAuditList(idx) {
@@ -3252,7 +3409,7 @@ function loadOrderIntoReturnForm() {
             if (!row) return;
             const text =
                 `LUMIÈRE Stock Count — ${row.name}\n` +
-                `Pieces: ${row.pieceCount} | Retail Value: $${row.retailValue.toLocaleString()}\n` +
+                `Pieces: ${row.pieceCount} | Retail Value: ${formatNis(row.retailValueNis, 0)}\n` +
                 `Serial Numbers: ${row.serials.length ? row.serials.join(', ') : 'None'}`;
             navigator.clipboard.writeText(text).then(() => {
                 showToast(`Copied ${row.name} count sheet (${row.pieceCount} pcs)`);
@@ -3290,6 +3447,24 @@ function loadOrderIntoReturnForm() {
             const statusFilter = document.getElementById('report-status-filter').value;
             const searchQ = (document.getElementById('report-search').value || '').toLowerCase();
             const inv = portalData.inventory || [];
+            const orders = portalData.orders || [];
+
+            // Map each sold serial number to its proportional actual NIS paid from orders
+            const serialPaidNisMap = {};
+            const invPriceMap = {};
+            inv.forEach(it => {
+                if (it.id) invPriceMap[String(it.id).trim()] = Number(it.price) || 0;
+            });
+
+            orders.forEach(o => {
+                const f = getOrderFinancialsNis(o);
+                if (f.serials.length === 0) return;
+                const totalWeight = f.serials.reduce((s, sn) => s + (invPriceMap[sn] || 1), 0);
+                f.serials.forEach(sn => {
+                    const share = totalWeight > 0 ? ((invPriceMap[sn] || 1) / totalWeight) : (1 / f.serials.length);
+                    serialPaidNisMap[sn] = (serialPaidNisMap[sn] || 0) + (f.paidNis * share);
+                });
+            });
 
             const map = {};
             inv.forEach(item => {
@@ -3308,35 +3483,38 @@ function loadOrderIntoReturnForm() {
                         assignedCount: 0,
                         soldCount: 0,
                         carats: 0,
-                        retailTotal: 0,
-                        costTotal: 0
+                        retailTotalNis: 0,
+                        paidSoldNis: 0,
+                        costTotalNis: 0
                     };
                 }
 
                 const g = map[key];
                 if (isSold) {
                     g.soldCount++;
+                    g.paidSoldNis += (serialPaidNisMap[String(item.id).trim()] || 0);
                 } else {
                     g.activeCount++;
                     if (item.assignedTo) g.assignedCount++;
                     else g.vaultCount++;
                 }
                 g.carats += parseFloat(item.caratWeight) || 0;
-                g.retailTotal += Number(item.price) || 0;
-                g.costTotal += Number(item.cost) || 0;
+                g.retailTotalNis += (Number(item.price) || 0) * ILS_FIXED_RATE;
+                g.costTotalNis += (Number(item.cost) || 0) * ILS_FIXED_RATE;
             });
 
             lastGroupedReportRows = Object.values(map)
                 .filter(g => !searchQ || g.label.toLowerCase().includes(searchQ))
-                .sort((a, b) => b.retailTotal - a.retailTotal);
+                .sort((a, b) => (b.paidSoldNis || b.retailTotalNis) - (a.paidSoldNis || a.retailTotalNis));
 
             if (lastGroupedReportRows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-muted">No items match the current report filter.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-muted">No items match the current report filter.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = lastGroupedReportRows.map(g => {
-                const margin = g.retailTotal - g.costTotal;
+                const basisNis = statusFilter === 'sold' ? g.paidSoldNis : (g.paidSoldNis > 0 ? g.paidSoldNis : g.retailTotalNis);
+                const marginNis = basisNis - g.costTotalNis;
                 return `
                     <tr class="hover:bg-ivory/60">
                         <td class="p-4 font-semibold text-charcoal">${g.label}</td>
@@ -3344,9 +3522,10 @@ function loadOrderIntoReturnForm() {
                         <td class="p-4 text-muted">${g.vaultCount} vault / ${g.assignedCount} assigned</td>
                         <td class="p-4 font-semibold text-charcoal">${g.soldCount}</td>
                         <td class="p-4 text-muted">${g.carats.toFixed(2)} CT</td>
-                        <td class="p-4 font-serif font-bold">$${g.retailTotal.toLocaleString()}</td>
-                        <td class="p-4 text-muted">$${g.costTotal.toLocaleString()}</td>
-                        <td class="p-4 font-semibold ${margin >= 0 ? 'text-emerald-700' : 'text-red-600'}">$${margin.toLocaleString()}</td>
+                        <td class="p-4 font-serif font-semibold">${formatNis(g.retailTotalNis, 0)}</td>
+                        <td class="p-4 font-serif font-bold text-emerald-700">${g.soldCount > 0 ? formatNis(g.paidSoldNis, 0) : '-'}</td>
+                        <td class="p-4 text-muted">${formatNis(g.costTotalNis, 0)}</td>
+                        <td class="p-4 font-semibold ${marginNis >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatNis(marginNis, 0)}</td>
                     </tr>
                 `;
             }).join('');
@@ -3365,84 +3544,121 @@ function loadOrderIntoReturnForm() {
 
         function exportMerchantBulkCsv() {
             const rows = [
-                ['Merchant / Vault', 'Role', 'Active Pieces', 'Active Retail ($)', 'Active Cost ($)', 'Orders Closed', 'Sales Revenue ($)', 'On Account Owed ($)', 'Serial Numbers'],
+                ['Merchant / Vault', 'Role', 'Active Pieces', 'Active Retail (₪)', 'Active Cost (₪)', 'Orders Closed', 'Billed Sales (₪)', 'Paid in NIS (₪)', 'Sold Cost (₪)', 'Net Rev Paid-Cost (₪)', 'On Account Owed (₪)', 'Serial Numbers'],
                 ...lastMerchantBulkRows.map(r => [
-                    r.name, r.role, r.pieceCount, r.retailValue, r.costValue, r.ordersCount, r.salesRevenue, r.accountOwed, r.serials.join(' ')
+                    r.name, r.role, r.pieceCount, r.retailValueNis.toFixed(2), r.costValueNis.toFixed(2),
+                    r.ordersCount, r.billedNis.toFixed(2), r.paidNis.toFixed(2), r.soldCostNis.toFixed(2),
+                    r.netRevPaidNis.toFixed(2), r.accountOwedNis.toFixed(2), r.serials.join(' ')
                 ])
             ];
-            downloadCsvFile('lumiere-merchant-bulk-counts.csv', rows);
+            downloadCsvFile('lumiere-merchant-bulk-counts-nis.csv', rows);
         }
 
         function exportGroupedReportCsv() {
             const headerLabel = document.getElementById('report-col-header').textContent;
+            const statusFilter = document.getElementById('report-status-filter').value;
             const rows = [
-                [headerLabel, 'Active Pieces', 'In Vault', 'Assigned', 'Sold Pieces', 'Total Carats', 'Total Retail ($)', 'Total Cost ($)', 'Est Margin ($)'],
-                ...lastGroupedReportRows.map(g => [
-                    g.label, g.activeCount, g.vaultCount, g.assignedCount, g.soldCount, g.carats.toFixed(2), g.retailTotal, g.costTotal, g.retailTotal - g.costTotal
-                ])
+                [headerLabel, 'Active Pieces', 'In Vault', 'Assigned', 'Sold Pieces', 'Total Carats', 'Catalog Value (₪)', 'Paid NIS Sold (₪)', 'Total Cost (₪)', 'Est Margin / Net (₪)'],
+                ...lastGroupedReportRows.map(g => {
+                    const basisNis = statusFilter === 'sold' ? g.paidSoldNis : (g.paidSoldNis > 0 ? g.paidSoldNis : g.retailTotalNis);
+                    return [
+                        g.label, g.activeCount, g.vaultCount, g.assignedCount, g.soldCount,
+                        g.carats.toFixed(2), g.retailTotalNis.toFixed(2), g.paidSoldNis.toFixed(2),
+                        g.costTotalNis.toFixed(2), (basisNis - g.costTotalNis).toFixed(2)
+                    ];
+                })
             ];
-            downloadCsvFile(`lumiere-report-by-${reportGroupBy}.csv`, rows);
+            downloadCsvFile(`lumiere-report-by-${reportGroupBy}-nis.csv`, rows);
         }
 
         function renderAnalyticsCharts() {
             if (!currentUser || currentUser.role !== 'Admin') return;
             const orders = portalData.orders || [];
 
-            const merchTotals = {};
+            const merchPaid = {};
+            const merchCost = {};
             orders.forEach(o => {
-                merchTotals[o.merchantName] = (merchTotals[o.merchantName] || 0) + o.finalTotal;
+                const f = getOrderFinancialsNis(o);
+                const m = o.merchantName || 'Unknown';
+                merchPaid[m] = (merchPaid[m] || 0) + f.paidNis;
+                merchCost[m] = (merchCost[m] || 0) + f.costNis;
             });
 
+            const merchLabels = Object.keys(merchPaid);
             if (chartInstances.merchants) chartInstances.merchants.destroy();
             chartInstances.merchants = new Chart(document.getElementById('chart-merchants'), {
                 type: 'bar',
                 data: {
-                    labels: Object.keys(merchTotals),
-                    datasets: [{
-                        label: 'Revenue ($)',
-                        data: Object.values(merchTotals),
-                        backgroundColor: '#D4AF37'
-                    }]
-                },
-                options: { plugins: { legend: { display: false } } }
+                    labels: merchLabels,
+                    datasets: [
+                        {
+                            label: 'Paid in NIS (₪)',
+                            data: merchLabels.map(m => Number(merchPaid[m].toFixed(2))),
+                            backgroundColor: '#15803d'
+                        },
+                        {
+                            label: 'Sold Cost (₪)',
+                            data: merchLabels.map(m => Number(merchCost[m].toFixed(2))),
+                            backgroundColor: '#222222'
+                        }
+                    ]
+                }
             });
 
-            const cashSum = orders.reduce((s, o) => s + o.cashPaid, 0);
-            const checkSum = orders.reduce((s, o) => s + o.checkPaid, 0);
-            const bankSum = orders.reduce((s, o) => s + o.bankPaid, 0);
-            const owedSum = orders.reduce((s, o) => s + o.accountOwed, 0);
+            let cashSum = 0, checkSum = 0, bankSum = 0, owedSum = 0;
+            orders.forEach(o => {
+                const f = getOrderFinancialsNis(o);
+                cashSum += f.cashNis;
+                checkSum += f.checkNis;
+                bankSum += f.bankNis;
+                owedSum += f.owedNis;
+            });
 
             if (chartInstances.payments) chartInstances.payments.destroy();
             chartInstances.payments = new Chart(document.getElementById('chart-payments'), {
                 type: 'doughnut',
                 data: {
-                    labels: ['Cash', 'Check', 'Bank Transfer', 'On Account (Owed)'],
+                    labels: ['Cash (₪)', 'Check (₪)', 'Bank Transfer (₪)', 'On Account Owed (₪)'],
                     datasets: [{
-                        data: [cashSum, checkSum, bankSum, owedSum],
+                        data: [cashSum, checkSum, bankSum, owedSum].map(v => Number(v.toFixed(2))),
                         backgroundColor: ['#15803d', '#1d4ed8', '#4338ca', '#b45309']
                     }]
                 }
             });
 
-            const dateMap = {};
+            const dateBilledMap = {};
+            const datePaidMap = {};
             [...orders].reverse().forEach(o => {
+                const f = getOrderFinancialsNis(o);
                 const day = (o.date || '').split(' ')[0] || 'Unknown';
-                dateMap[day] = (dateMap[day] || 0) + o.finalTotal;
+                dateBilledMap[day] = (dateBilledMap[day] || 0) + f.billedNis;
+                datePaidMap[day] = (datePaidMap[day] || 0) + f.paidNis;
             });
 
+            const days = Object.keys(dateBilledMap);
             if (chartInstances.timeline) chartInstances.timeline.destroy();
             chartInstances.timeline = new Chart(document.getElementById('chart-timeline'), {
                 type: 'line',
                 data: {
-                    labels: Object.keys(dateMap),
-                    datasets: [{
-                        label: 'Daily Sales ($)',
-                        data: Object.values(dateMap),
-                        borderColor: '#222222',
-                        backgroundColor: 'rgba(212, 175, 55, 0.2)',
-                        fill: true,
-                        tension: 0.3
-                    }]
+                    labels: days,
+                    datasets: [
+                        {
+                            label: 'Actual Paid NIS (₪)',
+                            data: days.map(d => Number(datePaidMap[d].toFixed(2))),
+                            borderColor: '#15803d',
+                            backgroundColor: 'rgba(21, 128, 61, 0.15)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Total Billed (₪)',
+                            data: days.map(d => Number(dateBilledMap[d].toFixed(2))),
+                            borderColor: '#222222',
+                            backgroundColor: 'rgba(212, 175, 55, 0.15)',
+                            fill: false,
+                            tension: 0.3
+                        }
+                    ]
                 }
             });
         }
