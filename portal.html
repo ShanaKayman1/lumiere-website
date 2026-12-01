@@ -80,6 +80,21 @@
             }
             .no-print { display: none !important; }
         }
+        @media (max-width: 640px) {
+    header button,
+    #user-badge {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        line-height: 1.2 !important;
+    }
+    table {
+        min-width: 620px;
+    }
+    th, td {
+        padding: 10px 8px !important;
+        vertical-align: top;
+    }
+}
     </style>
 </head>
 <body class="bg-ivory text-charcoal font-sans antialiased min-h-screen">
@@ -2588,13 +2603,13 @@ function loadOrderIntoReturnForm() {
 function renderAllInventoryTable() {
             const tbody = document.getElementById('allinv-table-body');
             if (!tbody) return;
-            const query = (document.getElementById('allinv-search').value || '').toLowerCase();
-            const statusFilter = document.getElementById('allinv-status-filter').value;
+            const query = (document.getElementById('allinv-search')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('allinv-status-filter')?.value || 'all';
             const fallback = getFallbackImage();
 
             const list = (portalData.inventory || []).filter(item => {
-                const st = (item.status || '').toLowerCase();
-                if (currentUser.role !== 'Admin' && st === 'sold') return false;
+                const st = String(item.status || '').toLowerCase();
+                if (currentUser?.role !== 'Admin' && st === 'sold') return false;
 
                 if (statusFilter === 'vault' && st !== '') return false;
                 if (statusFilter === 'assigned' && !st.startsWith('assigned:')) return false;
@@ -2602,16 +2617,16 @@ function renderAllInventoryTable() {
 
                 if (!query) return true;
                 return (
-                    item.id.toLowerCase().includes(query) ||
-                    item.modelNumber.toLowerCase().includes(query) ||
-                    item.details.toLowerCase().includes(query) ||
-                    item.category.toLowerCase().includes(query) ||
+                    String(item.id || '').toLowerCase().includes(query) ||
+                    String(item.modelNumber || '').toLowerCase().includes(query) ||
+                    String(item.details || '').toLowerCase().includes(query) ||
+                    String(item.category || '').toLowerCase().includes(query) ||
                     st.includes(query)
                 );
             });
 
             tbody.innerHTML = list.map(item => {
-                const isSold = (item.status || '').toLowerCase() === 'sold';
+                const isSold = String(item.status || '').toLowerCase() === 'sold';
                 const badgeClass = isSold
                     ? 'bg-red-100 text-red-800'
                     : (item.status ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800');
@@ -2622,60 +2637,79 @@ function renderAllInventoryTable() {
                 return `
                     <tr class="hover:bg-ivory/60">
                         <td class="p-4"><img src="${item.image || fallback}" class="w-12 h-12 object-contain bg-cream p-1" onerror="this.src='${fallback}'"></td>
-                        <td class="p-4 font-mono font-bold text-charcoal">#${item.id}</td>
+                        <td class="p-4 font-mono font-bold text-charcoal whitespace-nowrap">#${item.id || ''}</td>
                         <td class="p-4">
-                            <div class="font-semibold text-charcoal">${item.modelNumber}</div>
-                            <div class="text-muted line-clamp-1">${item.details || item.category}</div>
+                            <div class="font-semibold text-charcoal">${item.modelNumber || ''}</div>
+                            <div class="text-muted line-clamp-1">${item.details || item.category || ''}</div>
                         </td>
-                        <td class="p-4 text-muted">${item.caratWeight || '-'} CT • ${item.color || '-'} / ${item.clarity || '-'} • ${item.goldColor || item.metal}</td>
+                        <td class="p-4 text-muted whitespace-nowrap">${item.caratWeight || '-'} CT • ${item.color || '-'} / ${item.clarity || '-'} • ${item.goldColor || item.metal || ''}</td>
                         <td class="p-4 whitespace-nowrap">
                             <div class="font-serif font-semibold text-charcoal">$${usdPrice.toLocaleString()}</div>
                             <div class="text-[10px] font-sans font-normal italic text-muted leading-tight mt-0.5">
                                 ₪${inclTaxIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} including tax
                             </div>
                         </td>
-                        <td class="p-4"><span class="px-2.5 py-1 text-[10px] uppercase font-semibold ${badgeClass}">${item.status || 'Available'}</span></td>
+                        <td class="p-4 whitespace-nowrap"><span class="px-2.5 py-1 text-[10px] uppercase font-semibold ${badgeClass}">${item.status || 'Available'}</span></td>
                     </tr>
                 `;
             }).join('');
+
+            if (currentLang === 'he') {
+                applyPortalLanguage('he');
+            }
+        }
+
+      function formatCompactOrderDate(rawDate) {
+            if (!rawDate) return '';
+            const parsed = new Date(rawDate);
+            if (Number.isNaN(parsed.getTime())) return String(rawDate);
+            return parsed.toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }).replace(',', ' •');
         }
 
         function renderOrdersTable() {
             const tbody = document.getElementById('orders-table-body');
             if (!tbody) return;
-            const q = (document.getElementById('orders-search').value || '').toLowerCase();
+            const q = (document.getElementById('orders-search')?.value || '').toLowerCase();
 
             const filtered = (portalData.orders || []).filter(o =>
                 !q ||
-                o.orderId.toLowerCase().includes(q) ||
-                o.customerName.toLowerCase().includes(q) ||
-                o.serialNumbers.toLowerCase().includes(q) ||
-                o.merchantName.toLowerCase().includes(q)
+                String(o.orderId || '').toLowerCase().includes(q) ||
+                String(o.customerName || '').toLowerCase().includes(q) ||
+                String(o.serialNumbers || '').toLowerCase().includes(q) ||
+                String(o.merchantName || '').toLowerCase().includes(q)
             );
 
             tbody.innerHTML = filtered.map(o => {
                 const splits = [];
-                if (o.cashPaid !== 0) splits.push(`<div><span>Cash</span>: $${Number(o.cashPaid).toLocaleString()}</div>`);
-                if (o.checkPaid !== 0) splits.push(`<div><span>Check</span>: $${Number(o.checkPaid).toLocaleString()}</div>`);
-                if (o.bankPaid !== 0) splits.push(`<div><span>Bank</span>: $${Number(o.bankPaid).toLocaleString()}</div>`);
-                if (o.accountOwed !== 0) splits.push(`<div class="text-amber-700 font-semibold"><span>Acct</span>: $${Number(o.accountOwed).toLocaleString()}</div>`);
+                if (Number(o.cashPaid) !== 0) splits.push(`<div><span>Cash</span>: $${Number(o.cashPaid).toLocaleString()}</div>`);
+                if (Number(o.checkPaid) !== 0) splits.push(`<div><span>Check</span>: $${Number(o.checkPaid).toLocaleString()}</div>`);
+                if (Number(o.bankPaid) !== 0) splits.push(`<div><span>Bank</span>: $${Number(o.bankPaid).toLocaleString()}</div>`);
+                if (Number(o.accountOwed) !== 0) splits.push(`<div class="text-amber-700 font-semibold"><span>Acct</span>: $${Number(o.accountOwed).toLocaleString()}</div>`);
 
                 const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
+                const safeOrderJson = JSON.stringify(o).replace(/'/g, '&#39;');
 
                 return `
                     <tr class="hover:bg-ivory/60 ${isRet ? 'bg-red-50/30' : ''}">
                         <td class="p-4">
-                            <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${o.orderId}</div>
-                            <div class="text-[11px] text-muted">${o.date}</div>
+                            <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${o.orderId || ''}</div>
+                            <div class="text-[11px] text-muted whitespace-nowrap">${formatCompactOrderDate(o.date)}</div>
                         </td>
-                        <td class="p-4">${o.merchantName}</td>
-                        <td class="p-4 font-medium">${o.customerName}</td>
-                        <td class="p-4 font-mono text-[11px]">${o.serialNumbers}</td>
-                        <td class="p-4">${o.divisionTier} ${o.taxEnabled === 'Yes' ? '(+18% VAT)' : ''}</td>
-                        <td class="p-4 font-serif font-bold text-sm ${isRet ? 'text-red-700' : ''}">$${Number(o.finalTotal).toLocaleString()}</td>
-                        <td class="p-4 text-[11px] space-y-0.5">${splits.join('') || '-'}</td>
-                        <td class="p-4 text-right">
-                            <button onclick='openReceiptModal(${JSON.stringify(o)})' class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
+                        <td class="p-4 whitespace-nowrap">${o.merchantName || ''}</td>
+                        <td class="p-4 font-medium">${o.customerName || ''}</td>
+                        <td class="p-4 font-mono text-[11px]">${o.serialNumbers || ''}</td>
+                        <td class="p-4 whitespace-nowrap">${o.divisionTier || ''} ${o.taxEnabled === 'Yes' ? '(+18% VAT)' : ''}</td>
+                        <td class="p-4 font-serif font-bold text-sm whitespace-nowrap ${isRet ? 'text-red-700' : ''}">$${Number(o.finalTotal || 0).toLocaleString()}</td>
+                        <td class="p-4 text-[11px] space-y-0.5 whitespace-nowrap">${splits.join('') || '-'}</td>
+                        <td class="p-4 text-right whitespace-nowrap">
+                            <button type="button" onclick='openReceiptModal(${safeOrderJson})' class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
                                 תעודת משלוח / View
                             </button>
                         </td>
@@ -2687,7 +2721,6 @@ function renderAllInventoryTable() {
                 applyPortalLanguage('he');
             }
         }
-
         function populateCustomerDropdown() {
             const sel = document.getElementById('pos-customer-select');
             const currentVal = sel.value;
