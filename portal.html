@@ -1349,7 +1349,7 @@
 
         const originalTextNodes = new WeakMap();
         const originalAttrValues = new WeakMap();
-        let _langQueue = Promise.resolve();
+    let _langGeneration = 0;
 
         function cleanLabel(str) {
             return String(str || '')
@@ -1421,7 +1421,7 @@
             return nodes;
         }
 
-        async function fetchMissingTranslations(strings) {
+        async function fetchMissingTranslations(strings, genId) {
             const toFetch = [];
             strings.forEach(s => {
                 const cleaned = cleanLabel(s);
@@ -1434,6 +1434,7 @@
 
             const unique = [...new Set(toFetch)];
             for (let i = 0; i < unique.length; i += 25) {
+                if (genId !== _langGeneration || currentLang !== 'he') return;
                 const batch = unique.slice(i, i + 25);
                 try {
                     const res = await apiPost({
@@ -1446,7 +1447,9 @@
                             if (v && v !== k) heCache[k] = v;
                         });
                     }
-                } catch (_) {}
+                } catch (_) {
+                    // Ignore translation API errors so UI never locks up
+                }
             }
 
             try {
@@ -1454,112 +1457,119 @@
             } catch (_) {}
         }
 
-        function applyPortalLanguage(lang) {
-            _langQueue = _langQueue.then(async () => {
-                currentLang = lang === 'he' ? 'he' : 'en';
-                localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+        async function applyPortalLanguage(lang) {
+            const genId = ++_langGeneration;
+            currentLang = lang === 'he' ? 'he' : 'en';
+            localStorage.setItem(STORAGE_LANG_KEY, currentLang);
 
-                const isHe = currentLang === 'he';
-                document.documentElement.lang = isHe ? 'he' : 'en';
-                document.documentElement.dir = isHe ? 'rtl' : 'ltr';
+            const isHe = currentLang === 'he';
+            document.documentElement.lang = isHe ? 'he' : 'en';
+            document.documentElement.dir = isHe ? 'rtl' : 'ltr';
 
-                const toggleBtn = document.getElementById('lang-toggle-btn');
-                if (toggleBtn) toggleBtn.textContent = isHe ? 'EN' : 'עברית';
+            const toggleBtn = document.getElementById('lang-toggle-btn');
+            if (toggleBtn) toggleBtn.textContent = isHe ? 'EN' : 'עברית';
 
-                const root = document.getElementById('portal-app');
-                if (!root) return;
+            const root = document.getElementById('portal-app');
+            if (!root) return;
 
-                const textNodes = collectTextNodes(root);
-                const inputs = [...root.querySelectorAll('input[placeholder], textarea[placeholder]')];
-                const options = [...root.querySelectorAll('option')].filter(o => !o.closest('#receipt-from-email-select'));
+            const textNodes = collectTextNodes(root);
+            const inputs = [...root.querySelectorAll('input[placeholder], textarea[placeholder]')];
+            const options = [...root.querySelectorAll('option')].filter(o => !o.closest('#receipt-from-email-select'));
 
-                if (!isHe) {
-                    textNodes.forEach(node => {
-                        if (originalTextNodes.has(node)) {
-                            node.nodeValue = originalTextNodes.get(node);
-                        }
-                    });
-                    inputs.forEach(el => {
-                        if (originalAttrValues.has(el)) {
-                            el.placeholder = originalAttrValues.get(el);
-                        }
-                    });
-                    options.forEach(opt => {
-                        if (originalAttrValues.has(opt)) {
-                            opt.textContent = originalAttrValues.get(opt);
-                        }
-                    });
-                    return;
-                }
-
-                const missingCandidates = [];
-
+            if (!isHe) {
                 textNodes.forEach(node => {
-                    if (!originalTextNodes.has(node)) {
-                        originalTextNodes.set(node, node.nodeValue);
-                    }
-                    const orig = originalTextNodes.get(node);
-                    const translated = translateStringLocally(orig);
-                    if (translated !== orig) {
-                        node.nodeValue = translated;
-                    } else if (/[A-Za-z]/.test(orig)) {
-                        missingCandidates.push(orig.trim());
+                    if (originalTextNodes.has(node)) {
+                        node.nodeValue = originalTextNodes.get(node);
                     }
                 });
-
                 inputs.forEach(el => {
-                    if (!originalAttrValues.has(el)) {
-                        originalAttrValues.set(el, el.placeholder);
-                    }
-                    const orig = originalAttrValues.get(el);
-                    const translated = translateStringLocally(orig);
-                    if (translated !== orig) {
-                        el.placeholder = translated;
-                    } else if (/[A-Za-z]/.test(orig)) {
-                        missingCandidates.push(orig.trim());
+                    if (originalAttrValues.has(el)) {
+                        el.placeholder = originalAttrValues.get(el);
                     }
                 });
-
                 options.forEach(opt => {
-                    if (!originalAttrValues.has(opt)) {
-                        originalAttrValues.set(opt, opt.textContent);
-                    }
-                    const orig = originalAttrValues.get(opt);
-                    if (/^ORD-|^RET-|^#?\d+/.test(orig.trim())) return;
-                    const translated = translateStringLocally(orig);
-                    if (translated !== orig) {
-                        opt.textContent = translated;
-                    } else if (/[A-Za-z]/.test(orig)) {
-                        missingCandidates.push(orig.trim());
+                    if (originalAttrValues.has(opt)) {
+                        opt.textContent = originalAttrValues.get(opt);
                     }
                 });
+                return;
+            }
 
-                if (missingCandidates.length > 0) {
-                    await fetchMissingTranslations(missingCandidates);
-                    if (currentLang !== 'he') return;
+            const missingCandidates = [];
 
-                    textNodes.forEach(node => {
-                        const orig = originalTextNodes.get(node);
-                        if (orig) node.nodeValue = translateStringLocally(orig);
-                    });
-                    inputs.forEach(el => {
-                        const orig = originalAttrValues.get(el);
-                        if (orig) el.placeholder = translateStringLocally(orig);
-                    });
-                    options.forEach(opt => {
-                        const orig = originalAttrValues.get(opt);
-                        if (orig && !/^ORD-|^RET-|^#?\d+/.test(orig.trim())) {
-                            opt.textContent = translateStringLocally(orig);
-                        }
-                    });
+            textNodes.forEach(node => {
+                if (!originalTextNodes.has(node)) {
+                    originalTextNodes.set(node, node.nodeValue);
+                }
+                const orig = originalTextNodes.get(node);
+                const translated = translateStringLocally(orig);
+                if (translated !== orig) {
+                    node.nodeValue = translated;
+                } else if (/[A-Za-z]/.test(orig)) {
+                    missingCandidates.push(orig.trim());
                 }
             });
 
-            return _langQueue;
+            inputs.forEach(el => {
+                if (!originalAttrValues.has(el)) {
+                    originalAttrValues.set(el, el.placeholder);
+                }
+                const orig = originalAttrValues.get(el);
+                const translated = translateStringLocally(orig);
+                if (translated !== orig) {
+                    el.placeholder = translated;
+                } else if (/[A-Za-z]/.test(orig)) {
+                    missingCandidates.push(orig.trim());
+                }
+            });
+
+            options.forEach(opt => {
+                if (!originalAttrValues.has(opt)) {
+                    originalAttrValues.set(opt, opt.textContent);
+                }
+                const orig = originalAttrValues.get(opt);
+                if (/^ORD-|^RET-|^#?\d+/.test(orig.trim())) return;
+                const translated = translateStringLocally(orig);
+                if (translated !== orig) {
+                    opt.textContent = translated;
+                } else if (/[A-Za-z]/.test(orig)) {
+                    missingCandidates.push(orig.trim());
+                }
+            });
+
+            if (missingCandidates.length > 0) {
+                await fetchMissingTranslations(missingCandidates, genId);
+                if (genId !== _langGeneration || currentLang !== 'he') return;
+
+                collectTextNodes(root).forEach(node => {
+                    const orig = originalTextNodes.get(node);
+                    if (orig) node.nodeValue = translateStringLocally(orig);
+                });
+                inputs.forEach(el => {
+                    const orig = originalAttrValues.get(el);
+                    if (orig) el.placeholder = translateStringLocally(orig);
+                });
+                options.forEach(opt => {
+                    const orig = originalAttrValues.get(opt);
+                    if (orig && !/^ORD-|^RET-|^#?\d+/.test(orig.trim())) {
+                        opt.textContent = translateStringLocally(orig);
+                    }
+                });
+            }
         }
 
         function togglePortalLanguage() {
-            applyPortalLanguage(currentLang === 'he' ? 'en' : 'he');
+            const nextLang = currentLang === 'he' ? 'en' : 'he';
+            applyPortalLanguage(nextLang);
+            if (nextLang === 'en' && currentUser) {
+                syncAllViews();
+                if (!document.getElementById('view-analytics').classList.contains('hidden')) {
+                    renderAnalyticsView();
+                }
+                if (activeReceiptOrder && !document.getElementById('receipt-modal').classList.contains('hidden')) {
+                    renderReceiptBody(activeReceiptOrder, activeDocKind);
+                }
+            }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
