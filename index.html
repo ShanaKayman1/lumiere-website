@@ -678,6 +678,33 @@
                 const modalWatcher = new MutationObserver(formatCategoryLabels);
                 modalWatcher.observe(modalDetails, { childList: true, subtree: true });
             }
+
+            function addInclTaxLines() {
+                const rate = typeof ILS_FIXED_RATE !== 'undefined' ? Number(ILS_FIXED_RATE) : 3.28;
+                document.querySelectorAll('#product-grid, #variants-grid, #modal-details-container').forEach(root => {
+                    root.querySelectorAll('*').forEach(el => {
+                        if (el.dataset.inclTaxDone || el.children.length > 0) return;
+                        const match = el.textContent.trim().match(/^\$\s*([\d,]+(?:\.\d+)?)$/);
+                        if (!match) return;
+
+                        const usd = parseFloat(match[1].replace(/,/g, ''));
+                        if (isNaN(usd) || usd <= 0) return;
+
+                        el.dataset.inclTaxDone = 'true';
+                        const taxEl = document.createElement('div');
+                        taxEl.className = 'text-[10px] font-sans font-normal italic text-muted leading-tight mt-0.5';
+                        taxEl.textContent = `₪${(usd * rate * 1.18).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} including tax`;
+                        el.insertAdjacentElement('afterend', taxEl);
+                    });
+                });
+            }
+
+            addInclTaxLines();
+            const taxObserver = new MutationObserver(addInclTaxLines);
+            ['product-grid', 'variants-grid', 'modal-details-container'].forEach(id => {
+                const target = document.getElementById(id);
+                if (target) taxObserver.observe(target, { childList: true, subtree: true });
+            });
         });
     </script>
     <script src="app.js"></script>
