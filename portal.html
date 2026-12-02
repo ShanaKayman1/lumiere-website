@@ -1148,9 +1148,8 @@
     <script>
         const STORAGE_PIN_KEY = 'lumiere_portal_pin';
         const TAX_RATE = 0.18;
-        let ILS_FIXED_RATE = 3.28; // Safe fallback if offline
 
-let ILS_FIXED_RATE = 3.26; // Make sure there is NO `const ILS_FIXED_RATE` elsewhere
+let ILS_FIXED_RATE = 3.26; 
 
 async function fetchLiveUsdToIlsRate() {
     try {
