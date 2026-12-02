@@ -283,37 +283,73 @@
                                 <button type="button" onclick="setDivision(3.6)" data-div="3.6" class="div-btn py-2.5 text-xs font-semibold border border-cream bg-ivory hover:border-champagne">÷ 3.6</button>
                                 <button type="button" onclick="setDivision('custom')" data-div="custom" class="div-btn py-2.5 text-xs font-semibold border border-cream bg-ivory hover:border-champagne">Custom</button>
                             </div>
-                            <div id="custom-div-wrapper" class="hidden mt-3">
-                                <label class="block text-[11px] text-muted mb-1">Enter Custom Divisor (e.g. 2.5):</label>
-                                <input type="number" id="custom-div-input" step="0.01" min="0.1" value="1" oninput="recalculateTotals()"
-                                       class="w-full p-2.5 bg-ivory border border-champagne text-sm font-semibold">
-                            </div>
-                        </div>
+                           <div id="custom-div-wrapper" class="hidden mt-3">
+                              <label class="block text-[11px] text-muted mb-1">Enter Custom Divisor (e.g. 2.5):</label>
+                              <input type="number" id="custom-div-input" step="0.01" min="0.1" value="1" oninput="recalculateTotals()"
+                                     class="w-full p-2.5 bg-ivory border border-champagne text-sm font-semibold">
+                          </div>
+                      </div>
 
-                        <!-- Totals Breakdown (Always includes 18% VAT + fixed 3.28 USD->ILS conversion) -->
-                        <div class="bg-ivory p-4 border border-cream space-y-2 text-xs">
-                            <div class="flex justify-between text-muted">
-                                <span>Original Catalog Total:</span>
-                                <span id="summary-original">$0.00</span>
-                            </div>
-                            <div class="flex justify-between font-medium text-charcoal">
-                                <span>Subtotal (<span id="summary-tier-label">Original</span>):</span>
-                                <span id="summary-subtotal">$0.00</span>
-                            </div>
-                            <div class="flex justify-between text-muted">
-                                <span>VAT Tax (18%):</span>
-                                <span id="summary-tax">$0.00</span>
-                            </div>
-                            <div class="flex justify-between text-base font-serif font-bold text-charcoal pt-2 border-t border-cream">
-                                <span>Total Due (incl. 18% VAT):</span>
-                                <span id="summary-final">$0.00</span>
-                            </div>
-                            <div class="flex justify-between text-sm font-bold text-champagne-dark pt-1.5 border-t border-cream/70">
-                                <span>Total incl. VAT in NIS (× 3.28):</span>
-                                <span id="summary-final-ils">₪0.00</span>
-                            </div>
-                        </div>
-                    </div>
+                      <!-- Seamless Discount Line (% or Fixed $ / ₪) -->
+                      <div class="pt-3 border-t border-cream space-y-2">
+                          <div class="flex items-center justify-between gap-2">
+                              <label for="pos-discount-input" class="text-[11px] uppercase tracking-wider text-muted font-semibold">
+                                  Discount (Optional)
+                              </label>
+                              <div class="inline-flex border border-cream bg-ivory p-0.5 text-[10px] font-semibold">
+                                  <button type="button" onclick="setDiscountMode('percent')" data-disc-mode="percent"
+                                          class="disc-mode-btn px-2 py-0.5 bg-charcoal text-ivory">% Off</button>
+                                  <button type="button" onclick="setDiscountMode('fixed_usd')" data-disc-mode="fixed_usd"
+                                          class="disc-mode-btn px-2 py-0.5 text-muted hover:text-charcoal">$ Off</button>
+                                  <button type="button" onclick="setDiscountMode('fixed_ils')" data-disc-mode="fixed_ils"
+                                          class="disc-mode-btn px-2 py-0.5 text-muted hover:text-charcoal">₪ Off</button>
+                              </div>
+                          </div>
+                          <div class="flex items-center gap-2">
+                              <div class="relative flex-1">
+                                  <span id="discount-prefix-symbol" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted">%</span>
+                                  <input type="number" id="pos-discount-input" step="0.01" min="0" placeholder="0"
+                                         oninput="recalculateTotals()"
+                                         class="w-full pl-7 pr-3 py-2 bg-ivory border border-cream text-xs font-semibold focus:outline-none focus:border-champagne">
+                              </div>
+                              <button type="button" id="clear-discount-btn" onclick="clearDiscount()"
+                                      class="hidden px-2.5 py-2 text-[11px] text-muted hover:text-red-600 border border-cream bg-ivory">
+                                  Clear
+                              </button>
+                          </div>
+                      </div>
+
+                      <!-- Totals Breakdown (Always includes 18% VAT + live USD->ILS conversion) -->
+                      <div class="bg-ivory p-4 border border-cream space-y-2 text-xs">
+                          <div class="flex justify-between text-muted">
+                              <span>Original Catalog Total:</span>
+                              <span id="summary-original">$0.00</span>
+                          </div>
+                          <div class="flex justify-between font-medium text-charcoal">
+                              <span>Tier Price (<span id="summary-tier-label">Original</span>):</span>
+                              <span id="summary-tier-price">$0.00</span>
+                          </div>
+                          <div id="summary-discount-row" class="hidden flex justify-between font-medium text-emerald-700">
+                              <span>Discount (<span id="summary-discount-label">0%</span>):</span>
+                              <span id="summary-discount-amt">-$0.00</span>
+                          </div>
+                          <div class="flex justify-between font-medium text-charcoal">
+                              <span>Subtotal after Discount:</span>
+                              <span id="summary-subtotal">$0.00</span>
+                          </div>
+                          <div class="flex justify-between text-muted">
+                              <span>VAT Tax (18%):</span>
+                              <span id="summary-tax">$0.00</span>
+                          </div>
+                          <div class="flex justify-between text-base font-serif font-bold text-charcoal pt-2 border-t border-cream">
+                              <span>Total Due (incl. 18% VAT):</span>
+                              <span id="summary-final">$0.00</span>
+                          </div>
+                          <div class="flex justify-between text-sm font-bold text-champagne-dark pt-1.5 border-t border-cream/70">
+                              <span>Total incl. VAT in NIS (× 3.26):</span>
+                              <span id="summary-final-ils">₪0.00</span>
+                          </div>
+                      </div>
 
                     <!-- Step 3: Guided Split Payment (in NIS ₪) -->
                     <div class="bg-white p-6 border border-cream shadow-sm space-y-4">
@@ -1184,6 +1220,7 @@ async function fetchLiveUsdToIlsRate() {
         let cart = [];
         let checkRows = []; // Each item: { id, amount, checkNumber, dueDate }
         let activeDivision = 1;
+        let discountMode = 'percent';
         let cashIncludesTax = true;
         let lastPromptedCashValue = null;
         let chartInstances = {};
@@ -1247,6 +1284,14 @@ async function fetchLiveUsdToIlsRate() {
             'VAT Tax (18%):': 'מע״מ (18%):',
             'Total Due (incl. 18% VAT):': 'סה״כ לתשלום (כולל 18% מע״מ):',
             'Total incl. VAT in NIS (× 3.28):': 'סה״כ כולל מע״מ בש״ח (× 3.28):',
+            'Discount (Optional)': 'הנחה (אופציונלי)',
+          '% Off': '% הנחה',
+          '$ Off': '$ הנחה',
+          '₪ Off': '₪ הנחה',
+          'Clear': 'נקה',
+          'Tier Price': 'מחיר לפי מדרגה',
+          'Discount': 'הנחה',
+          'Subtotal after Discount:': 'סכום ביניים לאחר הנחה:',
             '3. Payment (₪ NIS)': '3. תשלום (₪ ש״ח)',
             'Reset': 'איפוס',
             'Pay 100% of Order in 1 Tap:': 'תשלום 100% מההזמנה בלחיצה אחת:',
@@ -2064,31 +2109,99 @@ async function fetchLiveUsdToIlsRate() {
             recalculateTotals();
         }
 
-        function recalculateTotals() {
-            const divisor = getEffectiveDivisor();
-            const originalTotal = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
-            const subtotal = originalTotal / divisor;
-            const taxAmount = subtotal * TAX_RATE;
-            const finalTotal = subtotal + taxAmount;
-            const finalTotalIls = finalTotal * ILS_FIXED_RATE;
+       
 
-            document.getElementById('summary-original').textContent = `$${originalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('summary-tier-label').textContent = divisor === 1 ? 'Original' : `÷ ${divisor}`;
-            document.getElementById('summary-subtotal').textContent = `$${subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('summary-tax').textContent = `$${taxAmount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('summary-final').textContent = `$${finalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('summary-final-ils').textContent = `₪${finalTotalIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+       function setDiscountMode(mode) {
+          discountMode = mode;
+          document.querySelectorAll('.disc-mode-btn').forEach(btn => {
+              if (btn.dataset.discMode === mode) {
+                  btn.className = 'disc-mode-btn px-2 py-0.5 bg-charcoal text-ivory';
+              } else {
+                  btn.className = 'disc-mode-btn px-2 py-0.5 text-muted hover:text-charcoal';
+              }
+          });
 
-            recalculatePayments();
-            return { originalTotal, divisor, subtotal, taxAmount, finalTotal, finalTotalIls };
-        }
+          const prefix = document.getElementById('discount-prefix-symbol');
+          if (prefix) {
+              prefix.textContent = mode === 'percent' ? '%' : (mode === 'fixed_ils' ? '₪' : '$');
+          }
+          recalculateTotals();
+      }
 
-        function getFinalTotalIlsNumber() {
-            const divisor = getEffectiveDivisor();
-            const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
-            const subtotalUsd = originalTotalUsd / divisor;
-            return subtotalUsd * (1 + TAX_RATE) * ILS_FIXED_RATE;
-        }
+      function clearDiscount() {
+          const input = document.getElementById('pos-discount-input');
+          if (input) input.value = '';
+          recalculateTotals();
+      }
+
+      function computeDiscountUsd(tierSubtotalUsd) {
+          const rawVal = parseFloat(document.getElementById('pos-discount-input')?.value) || 0;
+          if (rawVal <= 0 || tierSubtotalUsd <= 0) {
+              return { discountUsd: 0, discountLabel: '' };
+          }
+
+          let discountUsd = 0;
+          let discountLabel = '';
+
+          if (discountMode === 'percent') {
+              const pct = Math.min(100, Math.max(0, rawVal));
+              discountUsd = tierSubtotalUsd * (pct / 100);
+              discountLabel = `${pct}%`;
+          } else if (discountMode === 'fixed_usd') {
+              discountUsd = Math.min(tierSubtotalUsd, Math.max(0, rawVal));
+              discountLabel = `$${discountUsd.toFixed(2)}`;
+          } else if (discountMode === 'fixed_ils') {
+              const usdEquivalent = rawVal / ILS_FIXED_RATE;
+              discountUsd = Math.min(tierSubtotalUsd, Math.max(0, usdEquivalent));
+              discountLabel = `₪${rawVal.toFixed(2)}`;
+          }
+
+          return { discountUsd, discountLabel };
+      }
+
+      function recalculateTotals() {
+          const divisor = getEffectiveDivisor();
+          const originalTotal = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+          const tierSubtotal = originalTotal / divisor;
+          const { discountUsd, discountLabel } = computeDiscountUsd(tierSubtotal);
+          const subtotal = Math.max(0, tierSubtotal - discountUsd);
+          const taxAmount = subtotal * TAX_RATE;
+          const finalTotal = subtotal + taxAmount;
+          const finalTotalIls = finalTotal * ILS_FIXED_RATE;
+
+          document.getElementById('summary-original').textContent = `$${originalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+          document.getElementById('summary-tier-label').textContent = divisor === 1 ? 'Original' : `÷ ${divisor}`;
+          document.getElementById('summary-tier-price').textContent = `$${tierSubtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+          const discRow = document.getElementById('summary-discount-row');
+          const clearDiscBtn = document.getElementById('clear-discount-btn');
+          if (discountUsd > 0) {
+              discRow.classList.remove('hidden');
+              if (clearDiscBtn) clearDiscBtn.classList.remove('hidden');
+              document.getElementById('summary-discount-label').textContent = discountLabel;
+              document.getElementById('summary-discount-amt').textContent = `-$${discountUsd.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+          } else {
+              discRow.classList.add('hidden');
+              if (clearDiscBtn) clearDiscBtn.classList.add('hidden');
+          }
+
+          document.getElementById('summary-subtotal').textContent = `$${subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+          document.getElementById('summary-tax').textContent = `$${taxAmount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+          document.getElementById('summary-final').textContent = `$${finalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+          document.getElementById('summary-final-ils').textContent = `₪${finalTotalIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+          recalculatePayments();
+          return { originalTotal, divisor, tierSubtotal, discountUsd, discountLabel, subtotal, taxAmount, finalTotal, finalTotalIls };
+      }
+
+      function getFinalTotalIlsNumber() {
+          const divisor = getEffectiveDivisor();
+          const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+          const tierSubtotalUsd = originalTotalUsd / divisor;
+          const { discountUsd } = computeDiscountUsd(tierSubtotalUsd);
+          const subtotalUsd = Math.max(0, tierSubtotalUsd - discountUsd);
+          return subtotalUsd * (1 + TAX_RATE) * ILS_FIXED_RATE;
+      }
 
         /* ---------------- MULTIPLE CHECKS & SPLIT PAYMENT CALCULATION (IN NIS ₪) ---------------- */
 
@@ -2352,12 +2465,16 @@ async function fetchLiveUsdToIlsRate() {
             const checksTag = formatChecksSummaryText();
             const existingNotes = document.getElementById('pay-notes').value.trim();
             const nisSummaryTag = `NIS_SPLIT|cash=${finalCashIls.toFixed(2)}|check=${checkIls.toFixed(2)}|bank=${bankIls.toFixed(2)}|acct=${accountIls.toFixed(2)}|total=${totals.finalTotalIls.toFixed(2)}`;
-            const combinedNotes = [
-                finalCashIls > 0 ? cashTag : '',
-                checksTag,
-                existingNotes,
-                nisSummaryTag
-            ].filter(Boolean).join(' • ');
+            const discountTag = totals.discountUsd > 0
+              ? `Discount: ${totals.discountLabel} (-$${totals.discountUsd.toFixed(2)} / -₪${(totals.discountUsd * ILS_FIXED_RATE).toFixed(2)})`
+              : '';
+          const combinedNotes = [
+              discountTag,
+              finalCashIls > 0 ? cashTag : '',
+              checksTag,
+              existingNotes,
+              nisSummaryTag
+          ].filter(Boolean).join(' • ');
 
             const btn = document.getElementById('complete-order-btn');
             btn.disabled = true;
@@ -2395,6 +2512,8 @@ async function fetchLiveUsdToIlsRate() {
                     const el = document.getElementById(id);
                     if (el) el.value = '';
                 });
+                const discEl = document.getElementById('pos-discount-input');
+              if (discEl) discEl.value = '';
                 syncAllViews();
                 openReceiptModal({
                     ...res.order,
