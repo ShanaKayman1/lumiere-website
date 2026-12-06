@@ -1179,6 +1179,33 @@
             </form>
         </div>
     </div>
+            <!-- SEAMLESS ACTION CONFIRMATION MODAL -->
+<div id="action-confirm-modal" onclick="if (event.target === this) resolveActionConfirm(false)"
+     class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full p-7 border border-cream shadow-2xl space-y-5">
+        <div class="border-b border-cream pb-3 space-y-1">
+            <span id="confirm-modal-kicker" class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">
+                Confirm Action
+            </span>
+            <h3 id="confirm-modal-title" class="font-serif text-xl text-charcoal">
+                Are you sure?
+            </h3>
+        </div>
+
+        <div id="confirm-modal-body" class="text-xs text-charcoal bg-ivory p-4 border border-cream space-y-1.5 leading-relaxed"></div>
+
+        <div class="flex gap-3 pt-1">
+            <button type="button" id="confirm-modal-cancel-btn" onclick="resolveActionConfirm(false)"
+                    class="flex-1 py-3 border border-cream text-xs uppercase tracking-widest text-muted hover:text-charcoal hover:border-charcoal transition">
+                Cancel
+            </button>
+            <button type="button" id="confirm-modal-ok-btn" onclick="resolveActionConfirm(true)"
+                    class="flex-1 bg-charcoal text-ivory py-3 text-xs uppercase tracking-widest font-semibold hover:bg-champagne transition">
+                Confirm
+            </button>
+        </div>
+    </div>
+</div>
 
     <script src="config.js"></script>
     <script>
@@ -1256,7 +1283,14 @@ async function fetchLiveUsdToIlsRate() {
             'My Customers': 'הלקוחות שלי',
             'Assign Stock': 'הקצאת מלאי',
             'Analytics & Reports': 'אנליטיקה ודוחות',
-
+'Confirm Action': 'אישור פעולה',
+'Confirm Sale': 'אישור מכירה',
+'Confirm Stock Assignment': 'אישור הקצאת מלאי',
+'Confirm Return': 'אישור החזרה',
+'Cancel': 'ביטול',
+'Confirm': 'אישור',
+            'Unassign Item to Main Vault?': 'להחזיר פריט לכספת הראשית?',
+'Unassign': 'בטל שיוך',
             // POS Tab
             'Scan or Search Serial # (8...)': 'סרוק או חפש מספר סידורי (8...)',
             'Toggle Keyboard': 'הפעל/כבה מקלדת',
@@ -1487,7 +1521,10 @@ async function fetchLiveUsdToIlsRate() {
             if (trimmed.startsWith('Order #')) {
                 return orig.replace('Order #', 'הזמנה #');
             }
-
+const rateMatch = trimmed.match(/^Total incl\. VAT in NIS \(× ([\d.]+)\):$/);
+            if (rateMatch) {
+                return orig.replace(trimmed, `סה״כ כולל מע״מ בש״ח (× ${rateMatch[1]}):`);
+            }
             const cleaned = cleanLabel(trimmed);
             if (cleaned && HE_DICTIONARY[cleaned]) {
                 return orig.replace(cleaned, HE_DICTIONARY[cleaned]);
@@ -1704,6 +1741,39 @@ async function fetchLiveUsdToIlsRate() {
             toast.classList.remove('hidden');
             setTimeout(() => toast.classList.add('hidden'), 3500);
         }
+        let _confirmResolver = null;
+
+function confirmPortalAction({ kicker = 'Confirm Action', title, detailsHtml, confirmText = 'Confirm' }) {
+    const modal = document.getElementById('action-confirm-modal');
+    document.getElementById('confirm-modal-kicker').textContent = kicker;
+    document.getElementById('confirm-modal-title').textContent = title;
+    document.getElementById('confirm-modal-body').innerHTML = detailsHtml;
+    document.getElementById('confirm-modal-ok-btn').textContent = confirmText;
+
+    modal.classList.remove('hidden');
+    if (currentLang === 'he') applyPortalLanguage('he');
+
+    return new Promise((resolve) => {
+        _confirmResolver = resolve;
+    });
+}
+
+function resolveActionConfirm(result) {
+    const modal = document.getElementById('action-confirm-modal');
+    modal.classList.add('hidden');
+    if (_confirmResolver) {
+        const fn = _confirmResolver;
+        _confirmResolver = null;
+        fn(result);
+    }
+}
+
+// Allow Escape key to cancel the confirmation pop-up
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && _confirmResolver) {
+        resolveActionConfirm(false);
+    }
+});
 
         async function apiPost(payload) {
             const res = await fetch(getApiUrl(), {
@@ -2476,6 +2546,21 @@ async function fetchLiveUsdToIlsRate() {
               nisSummaryTag
           ].filter(Boolean).join(' • ');
 
+            const clientDisplay = custObj ? custObj.fullName : 'Walk-In Client';
+const serialList = cart.map(i => `#${i.id}`).join(', ');
+const confirmed = await confirmPortalAction({
+    kicker: 'POS Checkout',
+    title: 'Complete This Sale?',
+    confirmText: 'Complete Sale',
+    detailsHtml: `
+        <div><span class="text-muted">Customer:</span> <strong>${clientDisplay}</strong></div>
+        <div><span class="text-muted">Items (${cart.length}):</span> <span class="font-mono font-semibold">${serialList}</span></div>
+        <div><span class="text-muted">Total Due:</span> <strong class="font-serif text-sm">₪${totals.finalTotalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+        ${accountIls > 0 ? `<div class="text-amber-800 font-semibold">Placed On Account: ₪${accountIls.toFixed(2)}</div>` : ''}
+    `
+});
+if (!confirmed) return;
+
             const btn = document.getElementById('complete-order-btn');
             btn.disabled = true;
             btn.textContent = 'Recording Order...';
@@ -2645,6 +2730,22 @@ function loadOrderIntoReturnForm() {
             const nisSummaryTag = `NIS_SPLIT|cash=${cashRefundIls.toFixed(2)}|check=${checkRefundIls.toFixed(2)}|bank=${bankRefundIls.toFixed(2)}|acct=${accountCreditIls.toFixed(2)}|total=${totals.totalIls.toFixed(2)}`;
             const combinedNotes = [userNotes, nisSummaryTag].filter(Boolean).join(' • ');
 
+            const destSelect = document.getElementById('ret-destination');
+const destText = destSelect.options[destSelect.selectedIndex].text;
+const clientDisplay = custObj ? custObj.fullName : 'Walk-In Client';
+
+const confirmed = await confirmPortalAction({
+    kicker: 'Smart Return',
+    title: 'Issue Return & Credit Note?',
+    confirmText: 'Issue Return',
+    detailsHtml: `
+        <div><span class="text-muted">Customer:</span> <strong>${clientDisplay}</strong></div>
+        <div><span class="text-muted">Serials (${serials.length}):</span> <span class="font-mono font-semibold">${serials.map(s => '#' + s).join(', ')}</span></div>
+        <div><span class="text-muted">Return To:</span> <strong>${destText}</strong></div>
+        <div><span class="text-muted">Credit Total:</span> <strong class="text-red-700 font-serif text-sm">-₪${totals.totalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+    `
+});
+if (!confirmed) return;
             const btn = document.getElementById('submit-return-btn');
             btn.disabled = true;
             btn.textContent = 'Processing Return...';
@@ -3097,13 +3198,29 @@ function renderAllInventoryTable() {
             document.getElementById('merchant-stock-modal').classList.add('hidden');
         }
 
-        async function returnSingleItemToVault(serialId) {
+      async function returnSingleItemToVault(serialId) {
             if (inspectedMerchantName === '__VAULT__') {
                 closeMerchantStockModal();
                 document.getElementById('assign-serials-input').value = serialId;
                 showToast(`Loaded #${serialId} into assignment box—choose a merchant and click Update.`);
                 return;
             }
+
+            const item = (portalData.inventory || []).find(i => String(i.id) === String(serialId));
+            const modelLabel = item ? `${item.modelNumber || item.category}${item.details ? ' — ' + item.details : ''}` : '';
+
+            const confirmed = await confirmPortalAction({
+                kicker: 'Inventory Transfer',
+                title: 'Unassign Item to Main Vault?',
+                confirmText: 'Unassign',
+                detailsHtml: `
+                    <div><span class="text-muted">Item:</span> <span class="font-mono font-semibold">#${serialId}</span>${modelLabel ? ` (${modelLabel})` : ''}</div>
+                    <div><span class="text-muted">From:</span> <strong>${inspectedMerchantName}</strong></div>
+                    <div><span class="text-muted">Destination:</span> <strong>Main Vault (Unassigned)</strong></div>
+                `
+            });
+            if (!confirmed) return;
+
             try {
                 const res = await apiPost({ action: 'assignStock', serials: [serialId], merchantName: '' });
                 portalData = res.data;
@@ -3125,7 +3242,17 @@ function renderAllInventoryTable() {
                 showToast('Enter or scan at least one serial number.');
                 return;
             }
-
+const destinationLabel = merchantName ? `Merchant: ${merchantName}` : 'Main Vault (Unassigned)';
+const confirmed = await confirmPortalAction({
+    kicker: 'Inventory Transfer',
+    title: 'Confirm Stock Assignment?',
+    confirmText: 'Assign Stock',
+    detailsHtml: `
+        <div><span class="text-muted">Destination:</span> <strong>${destinationLabel}</strong></div>
+        <div><span class="text-muted">Serials (${serials.length}):</span> <span class="font-mono font-semibold">${serials.map(s => '#' + s).join(', ')}</span></div>
+    `
+});
+if (!confirmed) return;
             const btn = document.getElementById('assign-submit-btn');
             btn.disabled = true;
             btn.textContent = 'Updating...';
