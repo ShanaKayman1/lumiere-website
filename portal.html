@@ -319,7 +319,7 @@
                           </div>
                       </div>
 
-                      <!-- Totals Breakdown (Always includes 18% VAT + live USD->ILS conversion) -->
+                      <!-- Totals Breakdown (USD for Catalog/Tier, NIS for Subtotal, Tax & Final Total) -->
                       <div class="bg-ivory p-4 border border-cream space-y-2 text-xs">
                           <div class="flex justify-between text-muted">
                               <span>Original Catalog Total:</span>
@@ -335,17 +335,13 @@
                           </div>
                           <div class="flex justify-between font-medium text-charcoal">
                               <span>Subtotal after Discount:</span>
-                              <span id="summary-subtotal">$0.00</span>
+                              <span id="summary-subtotal">₪0.00</span>
                           </div>
                           <div class="flex justify-between text-muted">
                               <span>VAT Tax (18%):</span>
-                              <span id="summary-tax">$0.00</span>
+                              <span id="summary-tax">₪0.00</span>
                           </div>
-                          <div class="flex justify-between text-base font-serif font-bold text-charcoal pt-2 border-t border-cream">
-                              <span>Total Due (incl. 18% VAT):</span>
-                              <span id="summary-final">$0.00</span>
-                          </div>
-                          <div class="flex justify-between text-sm font-bold text-champagne-dark pt-1.5 border-t border-cream/70">
+                          <div class="flex justify-between text-base font-serif font-bold text-champagne-dark pt-2 border-t border-cream">
                               <span>Total incl. VAT in NIS (× 3.26):</span>
                               <span id="summary-final-ils">₪0.00</span>
                           </div>
