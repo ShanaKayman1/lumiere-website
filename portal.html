@@ -2233,6 +2233,9 @@ document.addEventListener('keydown', (e) => {
           const subtotal = Math.max(0, tierSubtotal - discountUsd);
           const taxAmount = subtotal * TAX_RATE;
           const finalTotal = subtotal + taxAmount;
+
+          const subtotalIls = subtotal * ILS_FIXED_RATE;
+          const taxAmountIls = taxAmount * ILS_FIXED_RATE;
           const finalTotalIls = finalTotal * ILS_FIXED_RATE;
 
           document.getElementById('summary-original').textContent = `$${originalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
@@ -2251,9 +2254,8 @@ document.addEventListener('keydown', (e) => {
               if (clearDiscBtn) clearDiscBtn.classList.add('hidden');
           }
 
-          document.getElementById('summary-subtotal').textContent = `$${subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-          document.getElementById('summary-tax').textContent = `$${taxAmount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-          document.getElementById('summary-final').textContent = `$${finalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+          document.getElementById('summary-subtotal').textContent = `₪${subtotalIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+          document.getElementById('summary-tax').textContent = `₪${taxAmountIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
           document.getElementById('summary-final-ils').textContent = `₪${finalTotalIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
 
           recalculatePayments();
