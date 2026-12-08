@@ -319,7 +319,7 @@
                           </div>
                       </div>
 
-                      <!-- Totals Breakdown (USD for Catalog/Tier, NIS for Subtotal, Tax & Final Total) -->
+                      <!-- Totals Breakdown: First 2 lines in USD, remaining lines in NIS -->
                       <div class="bg-ivory p-4 border border-cream space-y-2 text-xs">
                           <div class="flex justify-between text-muted">
                               <span>Original Catalog Total:</span>
@@ -331,7 +331,7 @@
                           </div>
                           <div id="summary-discount-row" class="hidden flex justify-between font-medium text-emerald-700">
                               <span>Discount (<span id="summary-discount-label">0%</span>):</span>
-                              <span id="summary-discount-amt">-$0.00</span>
+                              <span id="summary-discount-amt">-₪0.00</span>
                           </div>
                           <div class="flex justify-between font-medium text-charcoal">
                               <span>Subtotal after Discount:</span>
@@ -2234,6 +2234,7 @@ document.addEventListener('keydown', (e) => {
           const taxAmount = subtotal * TAX_RATE;
           const finalTotal = subtotal + taxAmount;
 
+          const discountIls = discountUsd * ILS_FIXED_RATE;
           const subtotalIls = subtotal * ILS_FIXED_RATE;
           const taxAmountIls = taxAmount * ILS_FIXED_RATE;
           const finalTotalIls = finalTotal * ILS_FIXED_RATE;
@@ -2248,7 +2249,7 @@ document.addEventListener('keydown', (e) => {
               discRow.classList.remove('hidden');
               if (clearDiscBtn) clearDiscBtn.classList.remove('hidden');
               document.getElementById('summary-discount-label').textContent = discountLabel;
-              document.getElementById('summary-discount-amt').textContent = `-$${discountUsd.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+              document.getElementById('summary-discount-amt').textContent = `-₪${discountIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
           } else {
               discRow.classList.add('hidden');
               if (clearDiscBtn) clearDiscBtn.classList.add('hidden');
