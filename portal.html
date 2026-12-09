@@ -1097,6 +1097,9 @@
             </div>
 
             <div class="flex gap-3 pt-2 border-t border-cream no-print">
+                <button type="button" onclick="downloadActiveDocument()" class="flex-1 bg-champagne text-white py-3 text-xs uppercase tracking-widest font-semibold hover:bg-champagne-dark transition">
+                    <i class="fas fa-download mr-1.5"></i> Download File
+                </button>
                 <button type="button" onclick="printActiveDocument()" class="flex-1 bg-charcoal text-ivory py-3 text-xs uppercase tracking-widest hover:bg-champagne transition">
                     <i class="fas fa-print mr-1.5"></i> Print / Save PDF
                 </button>
@@ -4362,7 +4365,93 @@ function formatNis(val, decimals = 0) {
             renderReceiptBody(activeReceiptOrder, activeDocKind);
             window.print();
         }
+function sanitizeFilePart(str, fallback = 'Client') {
+            const cleaned = String(str || '')
+                .trim()
+                .replace(/[\\/:*?"<>|]+/g, '')
+                .replace(/\s+/g, '_')
+                .replace(/^_+|_+$/g, '');
+            return cleaned || fallback;
+        }
 
+        function formatDocumentFileDate(rawDate) {
+            const d = rawDate ? new Date(rawDate) : new Date();
+            if (!Number.isNaN(d.getTime())) {
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            }
+            const isoMatch = String(rawDate || '').match(/\d{4}-\d{2}-\d{2}/);
+            if (isoMatch) return isoMatch[0];
+            return String(rawDate || 'Date')
+                .replace(/[\\/:*?"<>|]+/g, '-')
+                .replace(/\s+/g, '_');
+        }
+
+        function buildCustomerDocumentFilename(order, ext = 'html') {
+            const custName = sanitizeFilePart(
+                order.customerName || 'Walk-In_Client',
+                'Walk-In_Client'
+            );
+            const datePart = formatDocumentFileDate(order.date);
+            return `${custName}_${datePart}.${ext}`;
+        }
+
+        function downloadActiveDocument() {
+            if (!activeReceiptOrder) return;
+            renderReceiptBody(activeReceiptOrder, activeDocKind);
+
+            const sheetEl = document.getElementById('print-document-sheet');
+            const titleHe = document.getElementById('receipt-doc-title-he')?.textContent || 'LUMIÈRE';
+            const filename = buildCustomerDocumentFilename(activeReceiptOrder, 'html');
+            const isRtl = currentLang === 'he' || activeDocKind === 'tax_invoice' || activeDocKind === 'receipt' || activeDocKind === 'credit_note';
+
+            const standaloneHtml = `<!DOCTYPE html>
+<html lang="${currentLang === 'he' ? 'he' : 'en'}" dir="${isRtl ? 'rtl' : 'ltr'}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${filename}</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; color: #222222; margin: 24px; line-height: 1.45; }
+  img { max-height: 56px; width: auto; display: block; margin: 0 auto 8px; }
+  .text-center { text-align: center; }
+  .border-b { border-bottom: 1px solid #e5dec9; padding-bottom: 12px; margin-bottom: 14px; }
+  .border-t { border-top: 1px solid #e5dec9; padding-top: 10px; margin-top: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .bg-ivory { background: #fbf9f5; border: 1px solid #e5dec9; padding: 12px; }
+  .flex { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+  .font-bold, strong { font-weight: 700; }
+  .text-muted { color: #666666; }
+  .text-red-700 { color: #b91c1c; }
+  .text-amber-800 { color: #92400e; }
+  .space-y-4 > * + * { margin-top: 14px; }
+  .space-y-1\.5 > * + * { margin-top: 6px; }
+  .space-y-1 > * + * { margin-top: 4px; }
+  .divide-y > * + * { border-top: 1px solid #e5dec9; padding-top: 8px; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="text-center border-b">
+    <img src="${getFallbackImage()}" alt="LUMIÈRE">
+    <div><strong>LUMIÈRE</strong> — ${titleHe}</div>
+  </div>
+  ${sheetEl ? sheetEl.querySelector('#receipt-content').innerHTML : ''}
+</body>
+</html>`;
+
+            const blob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast(`Downloading ${filename}`);
+        }
         async function sendDocumentEmail() {
             if (!activeReceiptOrder) return;
             const email = document.getElementById('receipt-email-input').value.trim();
