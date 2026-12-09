@@ -224,6 +224,9 @@
                     <button id="admin-analytics-tab-btn" onclick="switchTab('analytics')" data-tab="analytics" class="hidden tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest font-medium border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap shrink-0">
                         <i class="fas fa-chart-line mr-1.5"></i> Analytics &amp; Reports
                     </button>
+                    <button id="calendar-tab-btn" onclick="switchTab('calendar')" data-tab="calendar" class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest font-medium border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap shrink-0">
+    <i class="far fa-calendar-alt mr-1.5"></i> Calendar
+</button>
                 </div>
             </div>
         </header>
@@ -1021,7 +1024,57 @@
                     </div>
                 </div>
             </div>
+<!-- TAB 8: CALENDAR VIEW (FULL-BLEED GOOGLE CALENDAR STYLE) -->
+            <div id="view-calendar" class="tab-view hidden -mx-4 sm:-mx-6 -my-8 bg-white border-t border-cream flex flex-col">
+                <!-- Calendar Toolbar -->
+                <div class="px-4 sm:px-6 py-3.5 border-b border-cream flex flex-wrap items-center justify-between gap-3 bg-white sticky top-[98px] sm:top-[106px] z-20">
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <button type="button" onclick="calendarGoToday()" class="px-3 py-1.5 border border-cream bg-ivory text-xs font-semibold hover:border-champagne transition">
+                            Today
+                        </button>
+                        <div class="inline-flex border border-cream bg-ivory">
+                            <button type="button" onclick="calendarNavigate(-1)" class="px-2.5 py-1.5 text-xs hover:bg-cream transition" title="Previous">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button type="button" onclick="calendarNavigate(1)" class="px-2.5 py-1.5 text-xs hover:bg-cream transition border-l border-cream" title="Next">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <h2 id="calendar-header-title" class="font-serif text-lg sm:text-2xl font-bold text-charcoal ml-1"></h2>
+                    </div>
 
+                    <div class="flex items-center gap-2">
+                        <span id="calendar-scope-badge" class="hidden sm:inline-block text-[10px] uppercase tracking-widest bg-ivory border border-cream px-2.5 py-1 text-muted"></span>
+                        <div class="inline-flex border border-cream bg-ivory p-0.5 text-[11px] font-semibold">
+                            <button type="button" onclick="setCalendarMode('month')" data-cal-mode="month"
+                                    class="cal-mode-btn px-3 py-1 bg-charcoal text-ivory">Month</button>
+                            <button type="button" onclick="setCalendarMode('week')" data-cal-mode="week"
+                                    class="cal-mode-btn px-3 py-1 text-muted hover:text-charcoal">Week</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Full-Bleed Calendar Grid Container -->
+                <div id="calendar-grid-wrapper" class="w-full overflow-x-auto bg-white"></div>
+            </div>
+
+            <!-- DAY ORDERS EXPANDED MODAL (Click a Day to See All Orders in Big) -->
+            <div id="calendar-day-modal" onclick="if (event.target === this) closeCalendarDayModal()"
+                 class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
+                <div class="bg-white max-w-2xl w-full my-auto p-6 sm:p-8 border border-cream shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+                    <div class="flex items-start justify-between border-b border-cream pb-3 gap-3">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Daily Order Schedule</span>
+                            <h3 id="cal-day-modal-title" class="font-serif text-2xl text-charcoal mt-0.5"></h3>
+                            <p id="cal-day-modal-subtitle" class="text-xs text-muted mt-0.5"></p>
+                        </div>
+                        <button type="button" onclick="closeCalendarDayModal()" class="text-muted hover:text-charcoal p-1">
+                            <i class="fas fa-times text-lg"></i>
+                        </button>
+                    </div>
+                    <div id="cal-day-modal-list" class="divide-y divide-cream border border-cream bg-ivory/40"></div>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -2014,6 +2067,11 @@
                 closeCustomerHistoryModal();
                 return;
             }
+            const calDayModal = document.getElementById('calendar-day-modal');
+            if (calDayModal && !calDayModal.classList.contains('hidden')) {
+                closeCalendarDayModal();
+                return;
+            }
             const merchStockModal = document.getElementById('merchant-stock-modal');
             if (merchStockModal && !merchStockModal.classList.contains('hidden')) {
                 closeMerchantStockModal();
@@ -2165,6 +2223,13 @@
                 const scannerEl = document.getElementById('scanner-input');
                 if (scannerEl) scannerEl.focus();
             }
+            if (tabName === 'calendar' && typeof renderOrderCalendar === 'function') {
+                try {
+                    renderOrderCalendar();
+                } catch (err) {
+                    console.error('Calendar render error:', err);
+                }
+            }
             if (tabName === 'analytics' && typeof renderAnalyticsView === 'function') {
                 try {
                     renderAnalyticsView();
@@ -2209,7 +2274,8 @@
                 renderAllInventoryTable,
                 renderOrdersTable,
                 renderCustomersTable,
-                renderAllocationsSummary
+                renderAllocationsSummary,
+                renderOrderCalendar
             ];
 
             tasks.forEach(fn => {
@@ -5134,6 +5200,367 @@ function sanitizeFilePart(str, fallback = 'Client') {
                     </div>
                 </div>
             `;
+        }
+        /* ---------------- FULL-BLEED ORDER CALENDAR (MONTH & WEEK) ---------------- */
+
+        let calendarCursorDate = new Date();
+        let calendarViewMode = 'month';
+        let calendarActiveDayKey = '';
+
+        function parseOrderTimestamp(rawDate) {
+            if (!rawDate) return null;
+            if (rawDate instanceof Date) {
+                return Number.isNaN(rawDate.getTime()) ? null : rawDate;
+            }
+            const str = String(rawDate).trim();
+            if (!str) return null;
+
+            // Handle YYYY-MM-DD (date-only) safely in local time so it doesn't shift a day
+            const dateOnlyMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (dateOnlyMatch) {
+                const d = new Date(
+                    Number(dateOnlyMatch[1]),
+                    Number(dateOnlyMatch[2]) - 1,
+                    Number(dateOnlyMatch[3]),
+                    9, 0, 0, 0
+                );
+                return Number.isNaN(d.getTime()) ? null : d;
+            }
+
+            // Handle DD/MM/YYYY with optional time
+            const dmyMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+            if (dmyMatch) {
+                const d = new Date(
+                    Number(dmyMatch[3]),
+                    Number(dmyMatch[2]) - 1,
+                    Number(dmyMatch[1]),
+                    Number(dmyMatch[4] || 9),
+                    Number(dmyMatch[5] || 0),
+                    Number(dmyMatch[6] || 0),
+                    0
+                );
+                return Number.isNaN(d.getTime()) ? null : d;
+            }
+
+            const parsed = new Date(str);
+            return Number.isNaN(parsed.getTime()) ? null : parsed;
+        }
+
+        function toDateKey(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatEventClock(dateObj) {
+            return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+        }
+
+        function getScopedCalendarOrders() {
+            if (!currentUser) return [];
+            const allOrders = portalData.orders || [];
+            if (currentUser.role === 'Admin') {
+                return allOrders;
+            }
+
+            const userName = String(currentUser.name || '').trim().toLowerCase();
+            const userCode = String(currentUser.code || currentUser.merchantCode || currentUser.id || '').trim().toLowerCase();
+
+            return allOrders.filter(o => {
+                const rep = String(o.merchantName || o.merchantCode || '').trim().toLowerCase();
+                if (userName && rep === userName) return true;
+                if (userCode && rep === userCode) return true;
+                return false;
+            });
+        }
+
+        function setCalendarMode(mode) {
+            calendarViewMode = mode === 'week' ? 'week' : 'month';
+            document.querySelectorAll('.cal-mode-btn').forEach(btn => {
+                if (btn.dataset.calMode === calendarViewMode) {
+                    btn.className = 'cal-mode-btn px-3 py-1 bg-charcoal text-ivory';
+                } else {
+                    btn.className = 'cal-mode-btn px-3 py-1 text-muted hover:text-charcoal';
+                }
+            });
+            renderOrderCalendar();
+        }
+
+        function calendarGoToday() {
+            calendarCursorDate = new Date();
+            renderOrderCalendar();
+        }
+
+        function calendarNavigate(delta) {
+            const d = new Date(calendarCursorDate.getTime());
+            if (calendarViewMode === 'week') {
+                d.setDate(d.getDate() + (delta * 7));
+            } else {
+                d.setMonth(d.getMonth() + delta, 1);
+            }
+            calendarCursorDate = d;
+            renderOrderCalendar();
+        }
+
+        function openOrderFromCalendarById(orderId) {
+            const found = (portalData.orders || []).find(o => String(o.orderId) === String(orderId));
+            if (!found) {
+                showToast('Order not found.', 'error');
+                return;
+            }
+            closeCalendarDayModal();
+            openReceiptModal(found);
+        }
+
+        function renderCalendarEventChip(ev, compact = true) {
+            const ord = ev.order;
+            const isRet = String(ord.orderId || '').startsWith('RET-') || Number(ord.finalTotal) < 0;
+            const totalIls = extractOrderNisBreakdown(ord).total || (Number(ord.finalTotal || 0) * ILS_FIXED_RATE);
+            const safeId = String(ord.orderId || '').replace(/'/g, "\\'");
+            const chipTone = isRet
+                ? 'bg-red-50 border-red-200 text-red-900 hover:bg-red-100'
+                : 'bg-champagne/15 border-champagne/50 text-charcoal hover:bg-champagne/30';
+
+            if (compact) {
+                return `
+                    <button type="button" onclick="event.stopPropagation(); openOrderFromCalendarById('${safeId}')"
+                            title="${escapeHtml(`${ev.timeStr} • ${ord.customerName || 'Walk-In Client'} (${ord.orderId})`)}"
+                            class="w-full text-left px-1.5 py-0.5 border text-[10px] leading-tight truncate flex items-center gap-1 transition ${chipTone}">
+                        <span class="font-mono font-bold shrink-0">${escapeHtml(ev.timeStr)}</span>
+                        <span class="font-semibold truncate">${escapeHtml(ord.customerName || 'Walk-In Client')}</span>
+                        <span class="ml-auto font-mono text-[9px] text-muted shrink-0 hidden sm:inline">${formatDocMoneyIls(totalIls)}</span>
+                    </button>
+                `;
+            }
+
+            return `
+                <button type="button" onclick="event.stopPropagation(); openOrderFromCalendarById('${safeId}')"
+                        class="w-full text-left p-2 border mb-1 shadow-2xs transition ${chipTone}">
+                    <div class="flex items-center justify-between gap-1 text-[10px] font-mono font-bold">
+                        <span>${escapeHtml(ev.timeStr)}</span>
+                        <span>${formatDocMoneyIls(totalIls)}</span>
+                    </div>
+                    <div class="text-[11px] font-semibold truncate mt-0.5">${escapeHtml(ord.customerName || 'Walk-In Client')}</div>
+                    <div class="text-[9px] text-muted truncate">${escapeHtml(ord.orderId || '')}${currentUser?.role === 'Admin' && ord.merchantName ? ' • ' + escapeHtml(ord.merchantName) : ''}</div>
+                </button>
+            `;
+        }
+
+        function openCalendarDayModal(dateKey) {
+            calendarActiveDayKey = dateKey;
+            const scopedOrders = getScopedCalendarOrders();
+            const dayOrders = scopedOrders
+                .map(o => ({ order: o, dt: parseOrderTimestamp(o.date) }))
+                .filter(entry => entry.dt && toDateKey(entry.dt) === dateKey)
+                .sort((a, b) => a.dt.getTime() - b.dt.getTime());
+
+            const parts = dateKey.split('-').map(Number);
+            const displayDate = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+            const formattedTitle = displayDate.toLocaleDateString(currentLang === 'he' ? 'he-IL' : 'en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+            });
+
+            const dayTotalIls = dayOrders.reduce((sum, entry) => {
+                const o = entry.order;
+                const val = extractOrderNisBreakdown(o).total || (Number(o.finalTotal || 0) * ILS_FIXED_RATE);
+                return sum + val;
+            }, 0);
+
+            document.getElementById('cal-day-modal-title').textContent = formattedTitle;
+            document.getElementById('cal-day-modal-subtitle').textContent =
+                `${dayOrders.length} ${dayOrders.length === 1 ? 'order' : 'orders'} • Total: ${formatDocMoneyIls(dayTotalIls)} • Click any order to open receipt & document`;
+
+            const listEl = document.getElementById('cal-day-modal-list');
+            if (!dayOrders.length) {
+                listEl.innerHTML = `<div class="p-8 text-center text-xs text-muted">No orders recorded on this day.</div>`;
+            } else {
+                listEl.innerHTML = dayOrders.map(({ order: o, dt }) => {
+                    const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
+                    const nis = extractOrderNisBreakdown(o);
+                    const totalIls = nis.total || (Number(o.finalTotal || 0) * ILS_FIXED_RATE);
+                    const safeId = String(o.orderId || '').replace(/'/g, "\\'");
+
+                    return `
+                        <button type="button" onclick="openOrderFromCalendarById('${safeId}')"
+                                class="w-full text-left p-4 bg-white hover:bg-ivory transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-mono text-xs font-bold px-2 py-0.5 bg-charcoal text-ivory">${escapeHtml(formatEventClock(dt))}</span>
+                                    <span class="font-semibold text-sm ${isRet ? 'text-red-700' : 'text-charcoal'}">${escapeHtml(o.customerName || 'Walk-In Client')}</span>
+                                    <span class="text-[11px] font-mono text-muted">#${escapeHtml(o.orderId || '')}</span>
+                                </div>
+                                <div class="text-xs text-muted truncate">${escapeHtml(o.itemsSummary || o.serialNumbers || '')}</div>
+                                <div class="text-[10px] text-champagne-dark font-semibold uppercase tracking-wider">
+                                    Rep: ${escapeHtml(o.merchantName || '-')} • ${escapeHtml(o.divisionTier || 'Original')}
+                                </div>
+                            </div>
+                            <div class="sm:text-right shrink-0">
+                                <div class="font-serif text-base font-bold ${isRet ? 'text-red-700' : 'text-charcoal'}">${formatDocMoneyIls(totalIls)}</div>
+                                <div class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold mt-0.5">
+                                    Open Order &amp; Receipt <i class="fas fa-arrow-right ml-1"></i>
+                                </div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('calendar-day-modal').classList.remove('hidden');
+            if (currentLang === 'he') applyPortalLanguage('he');
+        }
+
+        function closeCalendarDayModal() {
+            calendarActiveDayKey = '';
+            document.getElementById('calendar-day-modal').classList.add('hidden');
+        }
+
+        function renderOrderCalendar() {
+            const wrapper = document.getElementById('calendar-grid-wrapper');
+            const titleEl = document.getElementById('calendar-header-title');
+            const badgeEl = document.getElementById('calendar-scope-badge');
+            if (!wrapper || !titleEl || !currentUser) return;
+
+            const isAdmin = currentUser.role === 'Admin';
+            if (badgeEl) {
+                badgeEl.textContent = isAdmin
+                    ? 'All Merchants (Admin View)'
+                    : `${currentUser.name} Orders Only`;
+            }
+
+            const scopedOrders = getScopedCalendarOrders();
+            const eventsByDay = {};
+
+            scopedOrders.forEach(o => {
+                const dt = parseOrderTimestamp(o.date);
+                if (!dt) return;
+                const dayKey = toDateKey(dt);
+                if (!eventsByDay[dayKey]) eventsByDay[dayKey] = [];
+                eventsByDay[dayKey].push({
+                    order: o,
+                    dt,
+                    dayKey,
+                    hour: dt.getHours(),
+                    timeStr: formatEventClock(dt)
+                });
+            });
+
+            Object.keys(eventsByDay).forEach(k => {
+                eventsByDay[k].sort((a, b) => a.dt.getTime() - b.dt.getTime());
+            });
+
+            const todayKey = toDateKey(new Date());
+            const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+            if (calendarViewMode === 'week') {
+                const startOfWeek = new Date(calendarCursorDate.getFullYear(), calendarCursorDate.getMonth(), calendarCursorDate.getDate());
+                startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+                const weekDays = Array.from({ length: 7 }, (_, idx) => {
+                    const d = new Date(startOfWeek.getFullYear(), startOfWeek.getMonth(), startOfWeek.getDate() + idx);
+                    return { date: d, key: toDateKey(d) };
+                });
+
+                const endOfWeek = weekDays[6].date;
+                titleEl.textContent = `${startOfWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${endOfWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+                const hours = Array.from({ length: 16 }, (_, i) => i + 7); // 07:00 to 22:00
+
+                let html = `<div class="min-w-[780px] w-full select-none">`;
+                html += `<div class="grid grid-cols-8 border-b border-cream bg-ivory/70 sticky top-0 z-10">`;
+                html += `<div class="p-2 text-[10px] uppercase tracking-wider text-muted border-r border-cream text-center">Time</div>`;
+                weekDays.forEach((wd, idx) => {
+                    const isToday = wd.key === todayKey;
+                    const count = (eventsByDay[wd.key] || []).length;
+                    html += `
+                        <button type="button" onclick="openCalendarDayModal('${wd.key}')"
+                                class="p-2 text-center border-r border-cream last:border-r-0 hover:bg-cream/60 transition ${isToday ? 'bg-champagne/10' : ''}">
+                            <div class="text-[10px] uppercase tracking-wider text-muted">${weekdayNames[idx]}</div>
+                            <div class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold mt-0.5 ${isToday ? 'bg-champagne text-white' : 'text-charcoal'}">${wd.date.getDate()}</div>
+                            ${count > 0 ? `<div class="text-[9px] font-semibold text-champagne-dark mt-0.5">${count} ${count === 1 ? 'order' : 'orders'}</div>` : ''}
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+
+                hours.forEach(hr => {
+                    const label = `${String(hr).padStart(2, '0')}:00`;
+                    html += `<div class="grid grid-cols-8 border-b border-cream/70 min-h-[58px]">`;
+                    html += `<div class="p-1.5 text-[10px] font-mono text-muted border-r border-cream text-right pr-2">${label}</div>`;
+                    weekDays.forEach(wd => {
+                        const slotEvents = (eventsByDay[wd.key] || []).filter(ev => ev.hour === hr);
+                        html += `
+                            <div onclick="openCalendarDayModal('${wd.key}')"
+                                 class="p-1 border-r border-cream/70 last:border-r-0 hover:bg-ivory/70 cursor-pointer transition">
+                                ${slotEvents.map(ev => renderCalendarEventChip(ev, false)).join('')}
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                });
+
+                html += `</div>`;
+                wrapper.innerHTML = html;
+                return;
+            }
+
+            // Default: Full-Bleed Month Grid
+            const year = calendarCursorDate.getFullYear();
+            const month = calendarCursorDate.getMonth();
+            titleEl.textContent = new Date(year, month, 1).toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric'
+            });
+
+            const firstDayOfMonth = new Date(year, month, 1);
+            const startWeekday = firstDayOfMonth.getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+
+            let html = `<div class="min-w-[680px] w-full select-none">`;
+            html += `<div class="grid grid-cols-7 border-b border-cream bg-ivory/80">`;
+            weekdayNames.forEach(name => {
+                html += `<div class="py-2 px-2 text-[10px] uppercase tracking-widest font-semibold text-muted border-r border-cream last:border-r-0 text-center">${name}</div>`;
+            });
+            html += `</div>`;
+
+            html += `<div class="grid grid-cols-7">`;
+            for (let i = 0; i < totalCells; i++) {
+                const dayNum = i - startWeekday + 1;
+                const cellDate = new Date(year, month, dayNum);
+                const inMonth = dayNum >= 1 && dayNum <= daysInMonth;
+                const cellKey = toDateKey(cellDate);
+                const isToday = cellKey === todayKey;
+                const dayEvents = eventsByDay[cellKey] || [];
+                const maxVisible = 3;
+                const visibleEvents = dayEvents.slice(0, maxVisible);
+                const extraCount = dayEvents.length - visibleEvents.length;
+
+                html += `
+                    <div onclick="openCalendarDayModal('${cellKey}')"
+                         class="min-h-[118px] sm:min-h-[132px] p-1.5 border-r border-b border-cream last:border-r-0 flex flex-col gap-1 cursor-pointer hover:bg-ivory/70 transition ${inMonth ? 'bg-white' : 'bg-ivory/40 opacity-60'}">
+                        <div class="flex items-center justify-between px-0.5">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold ${isToday ? 'bg-champagne text-white font-bold' : 'text-charcoal'}">
+                                ${cellDate.getDate()}
+                            </span>
+                            ${dayEvents.length > 0 ? `<span class="text-[10px] font-semibold text-champagne-dark">${dayEvents.length}</span>` : ''}
+                        </div>
+                        <div class="space-y-1 flex-1">
+                            ${visibleEvents.map(ev => renderCalendarEventChip(ev, true)).join('')}
+                            ${extraCount > 0 ? `
+                                <button type="button" onclick="event.stopPropagation(); openCalendarDayModal('${cellKey}')"
+                                        class="w-full text-left px-1.5 py-0.5 text-[10px] font-semibold text-champagne-dark hover:underline">
+                                    +${extraCount} more
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            html += `</div></div>`;
+            wrapper.innerHTML = html;
         }
 
         async function sendDocumentEmail() {
