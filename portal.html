@@ -107,6 +107,42 @@
         padding: 5px 7px !important;
     }
 }
+        /* Global Tactile Button Press & Feedback Effect */
+button,
+a[href].btn,
+input[type="submit"],
+input[type="button"] {
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.15s ease,
+                box-shadow 0.15s ease,
+                background-color 0.15s ease,
+                border-color 0.15s ease !important;
+}
+
+/* Subtle lift/highlight on desktop hover */
+@media (hover: hover) {
+    button:not(:disabled):hover {
+        filter: brightness(1.04);
+    }
+}
+
+/* Crisp physical press-down on click or mobile tap */
+button:not(:disabled):active,
+input[type="submit"]:not(:disabled):active {
+    transform: scale(0.965) translateY(1px) !important;
+    filter: brightness(0.92) !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* Clear disabled state */
+button:disabled {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
     </style>
 </head>
 <body class="bg-ivory text-charcoal font-sans antialiased min-h-screen">
