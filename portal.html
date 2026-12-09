@@ -1051,13 +1051,134 @@
                             <button type="button" onclick="setCalendarMode('week')" data-cal-mode="week"
                                     class="cal-mode-btn px-3 py-1 text-muted hover:text-charcoal">Week</button>
                         </div>
+                        <button type="button" onclick="openCalendarEventModal()"
+                                class="px-3 py-1.5 bg-charcoal text-ivory text-[11px] uppercase tracking-wider font-semibold hover:bg-champagne transition whitespace-nowrap">
+                            <i class="fas fa-plus mr-1"></i> Add Event
+                        </button>
                     </div>
                 </div>
-
+<!-- Merchant / Admin Visit & Follow-Up Reminders Bar -->
+                <div id="calendar-reminders-panel" class="px-4 sm:px-6 py-3 bg-ivory/80 border-b border-cream">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <i class="far fa-bell text-champagne-dark text-xs"></i>
+                            <span class="text-[11px] uppercase tracking-widest font-semibold text-charcoal">Reminders</span>
+                            <span id="calendar-reminders-count" class="text-[10px] font-bold px-2 py-0.5 bg-cream text-charcoal">0</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-[10px] text-muted">
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 bg-champagne/40 border border-champagne inline-block"></span> Order</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 bg-sky-100 border border-sky-400 inline-block"></span> Visit / Event</span>
+                        </div>
+                    </div>
+                    <div id="calendar-reminders-list" class="flex gap-2 overflow-x-auto pb-1 text-xs"></div>
+                </div>
                 <!-- Full-Bleed Calendar Grid Container -->
                 <div id="calendar-grid-wrapper" class="w-full overflow-x-auto bg-white"></div>
             </div>
+<!-- ADD / EDIT CALENDAR EVENT MODAL -->
+            <div id="calendar-event-modal" onclick="if (event.target === this) closeCalendarEventModal()"
+                 class="fixed inset-0 z-[60] bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
+                <div class="bg-white max-w-lg w-full my-auto p-6 sm:p-8 border border-cream shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+                    <div class="flex items-start justify-between border-b border-cream pb-3 gap-3">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-widest text-sky-700 font-semibold">Client Visit &amp; Calendar Note</span>
+                            <h3 id="cal-ev-modal-title" class="font-serif text-xl text-charcoal mt-0.5">Add Calendar Event</h3>
+                        </div>
+                        <button type="button" onclick="closeCalendarEventModal()" class="text-muted hover:text-charcoal p-1">
+                            <i class="fas fa-times text-lg"></i>
+                        </button>
+                    </div>
 
+                    <form id="calendar-event-form" onsubmit="submitCalendarEvent(event)" class="space-y-3 text-xs">
+                        <input type="hidden" id="cal-ev-id">
+
+                        <div>
+                            <label class="block text-muted mb-1">Event / Visit Title *</label>
+                            <input type="text" id="cal-ev-title" required placeholder="e.g. Visited Yossi — Diamond Jewelry Store (No Sale)"
+                                   class="w-full p-2.5 bg-ivory border border-cream focus:outline-none focus:border-sky-500">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-muted mb-1">Customer / Store Name</label>
+                                <input type="text" id="cal-ev-customer" placeholder="Optional client or store..."
+                                       class="w-full p-2.5 bg-ivory border border-cream focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div>
+                                <label class="block text-muted mb-1">Outcome / Visit Status</label>
+                                <select id="cal-ev-outcome" class="w-full p-2.5 bg-ivory border border-cream focus:outline-none focus:border-sky-500">
+                                    <option value="No Sale — Follow Up">No Sale — Follow Up</option>
+                                    <option value="Interested / Quoting">Interested / Quoting</option>
+                                    <option value="Consignment / Showed Stock">Consignment / Showed Stock</option>
+                                    <option value="General Note / Meeting">General Note / Meeting</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-muted mb-1">Event Date *</label>
+                                <input type="date" id="cal-ev-date" required onchange="handleReminderPresetChange()"
+                                       class="w-full p-2.5 bg-ivory border border-cream focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div>
+                                <label class="block text-muted mb-1">Event Time (Default = Now)</label>
+                                <input type="time" id="cal-ev-time" required onchange="handleReminderPresetChange()"
+                                       class="w-full p-2.5 bg-ivory border border-cream font-mono focus:outline-none focus:border-sky-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-muted mb-1">Notes</label>
+                            <textarea id="cal-ev-notes" rows="3" placeholder="What did they ask for, sizes/cuts they liked, next steps..."
+                                      class="w-full p-2.5 bg-ivory border border-cream focus:outline-none focus:border-sky-500"></textarea>
+                        </div>
+
+                        <div class="bg-sky-50/70 border border-sky-200 p-3 space-y-2">
+                            <label class="block text-[11px] uppercase tracking-wider font-semibold text-sky-900">
+                                Remind Me About This
+                            </label>
+                            <select id="cal-ev-reminder-preset" onchange="handleReminderPresetChange()"
+                                    class="w-full p-2 bg-white border border-sky-200 text-xs font-medium">
+                                <option value="none">No Reminder</option>
+                                <option value="1w">In 1 Week</option>
+                                <option value="2w">In 2 Weeks</option>
+                                <option value="1m">In 1 Month</option>
+                                <option value="custom">Custom Date &amp; Time</option>
+                            </select>
+
+                            <div id="cal-ev-custom-reminder-box" class="hidden grid grid-cols-2 gap-2 pt-1">
+                                <div>
+                                    <label class="block text-[10px] text-muted mb-0.5">Reminder Date</label>
+                                    <input type="date" id="cal-ev-rem-date" onchange="handleReminderPresetChange()" class="w-full p-2 bg-white border border-sky-200 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-muted mb-0.5">Reminder Time</label>
+                                    <input type="time" id="cal-ev-rem-time" onchange="handleReminderPresetChange()" class="w-full p-2 bg-white border border-sky-200 text-xs font-mono">
+                                </div>
+                            </div>
+                            <div id="cal-ev-reminder-preview" class="text-[11px] text-sky-900 font-medium"></div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-cream">
+                            <button type="button" id="cal-ev-delete-btn" onclick="deleteActiveCalendarEvent()"
+                                    class="hidden px-4 py-2.5 bg-red-50 border border-red-200 text-red-700 text-[11px] uppercase tracking-wider font-semibold hover:bg-red-100 transition">
+                                <i class="fas fa-trash-alt mr-1"></i> Delete
+                            </button>
+                            <div class="flex gap-2 ml-auto">
+                                <button type="button" onclick="closeCalendarEventModal()"
+                                        class="px-4 py-2.5 border border-cream text-[11px] uppercase tracking-wider text-muted hover:text-charcoal">
+                                    Cancel
+                                </button>
+                                <button type="submit"
+                                        class="px-5 py-2.5 bg-charcoal text-ivory text-[11px] uppercase tracking-wider font-semibold hover:bg-champagne transition">
+                                    Save Event
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
             <!-- DAY ORDERS EXPANDED MODAL (Click a Day to See All Orders in Big) -->
             <div id="calendar-day-modal" onclick="if (event.target === this) closeCalendarDayModal()"
                  class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
@@ -2065,6 +2186,11 @@
             const custHistModal = document.getElementById('customer-history-modal');
             if (custHistModal && !custHistModal.classList.contains('hidden')) {
                 closeCustomerHistoryModal();
+                return;
+            }
+            const calEvModal = document.getElementById('calendar-event-modal');
+            if (calEvModal && !calEvModal.classList.contains('hidden')) {
+                closeCalendarEventModal();
                 return;
             }
             const calDayModal = document.getElementById('calendar-day-modal');
@@ -5302,7 +5428,308 @@ function sanitizeFilePart(str, fallback = 'Client') {
             calendarCursorDate = d;
             renderOrderCalendar();
         }
+const CALENDAR_EVENTS_STORAGE_KEY = 'lumiere_calendar_events_v1';
 
+        function loadCalendarCustomEvents() {
+            const serverEvents = Array.isArray(portalData.calendarEvents) ? portalData.calendarEvents : null;
+            if (serverEvents) {
+                try {
+                    localStorage.setItem(CALENDAR_EVENTS_STORAGE_KEY, JSON.stringify(serverEvents));
+                } catch (_) {}
+                return serverEvents;
+            }
+            try {
+                const raw = localStorage.getItem(CALENDAR_EVENTS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        async function persistCalendarCustomEvents(eventsList) {
+            portalData.calendarEvents = eventsList;
+            try {
+                localStorage.setItem(CALENDAR_EVENTS_STORAGE_KEY, JSON.stringify(eventsList));
+            } catch (_) {}
+
+            try {
+                const res = await apiPost({
+                    action: 'saveCalendarEvents',
+                    events: eventsList
+                });
+                if (res && res.data && Array.isArray(res.data.calendarEvents)) {
+                    portalData.calendarEvents = res.data.calendarEvents;
+                    localStorage.setItem(CALENDAR_EVENTS_STORAGE_KEY, JSON.stringify(portalData.calendarEvents));
+                }
+            } catch (_) {
+                // Gracefully keeps localStorage copy if backend Apps Script doesn't implement saveCalendarEvents yet
+            }
+        }
+
+        function getScopedCustomCalendarEvents() {
+            if (!currentUser) return [];
+            const all = loadCalendarCustomEvents();
+            if (currentUser.role === 'Admin') return all;
+
+            const userName = String(currentUser.name || '').trim().toLowerCase();
+            const userCode = String(currentUser.code || currentUser.merchantCode || currentUser.id || '').trim().toLowerCase();
+
+            return all.filter(ev => {
+                const ownerName = String(ev.merchantName || '').trim().toLowerCase();
+                const ownerCode = String(ev.merchantCode || '').trim().toLowerCase();
+                if (userName && ownerName === userName) return true;
+                if (userCode && ownerCode === userCode) return true;
+                return false;
+            });
+        }
+
+        function computeReminderIsoFromForm() {
+            const preset = document.getElementById('cal-ev-reminder-preset').value;
+            if (preset === 'none') return '';
+
+            const dateStr = document.getElementById('cal-ev-date').value;
+            const timeStr = document.getElementById('cal-ev-time').value || '09:00';
+            const base = parseOrderTimestamp(`${dateStr} ${timeStr}`) || new Date();
+
+            if (preset === 'custom') {
+                const rDate = document.getElementById('cal-ev-rem-date').value;
+                const rTime = document.getElementById('cal-ev-rem-time').value || '09:00';
+                if (!rDate) return '';
+                const customDt = parseOrderTimestamp(`${rDate} ${rTime}`);
+                return customDt ? customDt.toISOString() : '';
+            }
+
+            const target = new Date(base.getTime());
+            if (preset === '1w') target.setDate(target.getDate() + 7);
+            else if (preset === '2w') target.setDate(target.getDate() + 14);
+            else if (preset === '1m') target.setMonth(target.getMonth() + 1);
+            return target.toISOString();
+        }
+
+        function handleReminderPresetChange() {
+            const preset = document.getElementById('cal-ev-reminder-preset').value;
+            const customBox = document.getElementById('cal-ev-custom-reminder-box');
+            const preview = document.getElementById('cal-ev-reminder-preview');
+            customBox.classList.toggle('hidden', preset !== 'custom');
+
+            const iso = computeReminderIsoFromForm();
+            if (!iso) {
+                preview.textContent = '';
+                return;
+            }
+            const dt = new Date(iso);
+            preview.textContent = `Reminder scheduled for: ${dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${formatEventClock(dt)}`;
+        }
+
+        function openCalendarEventModal(eventId = '', prefillDateKey = '') {
+            const modal = document.getElementById('calendar-event-modal');
+            const deleteBtn = document.getElementById('cal-ev-delete-btn');
+            const now = new Date();
+            const defaultDate = prefillDateKey || toDateKey(now);
+            const defaultTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            if (eventId) {
+                const existing = loadCalendarCustomEvents().find(e => String(e.id) === String(eventId));
+                if (!existing) {
+                    showToast('Event not found.', 'error');
+                    return;
+                }
+                document.getElementById('cal-ev-modal-title').textContent = 'Edit Calendar Event';
+                document.getElementById('cal-ev-id').value = existing.id;
+                document.getElementById('cal-ev-title').value = existing.title || '';
+                document.getElementById('cal-ev-customer').value = existing.customerName || '';
+                document.getElementById('cal-ev-outcome').value = existing.outcome || 'No Sale — Follow Up';
+                document.getElementById('cal-ev-date').value = existing.dateKey || defaultDate;
+                document.getElementById('cal-ev-time').value = existing.timeStr || defaultTime;
+                document.getElementById('cal-ev-notes').value = existing.notes || '';
+                document.getElementById('cal-ev-reminder-preset').value = existing.reminderPreset || (existing.reminderAt ? 'custom' : 'none');
+
+                if (existing.reminderAt) {
+                    const rDt = new Date(existing.reminderAt);
+                    if (!Number.isNaN(rDt.getTime())) {
+                        document.getElementById('cal-ev-rem-date').value = toDateKey(rDt);
+                        document.getElementById('cal-ev-rem-time').value = formatEventClock(rDt);
+                    }
+                } else {
+                    document.getElementById('cal-ev-rem-date').value = '';
+                    document.getElementById('cal-ev-rem-time').value = '09:00';
+                }
+                deleteBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('cal-ev-modal-title').textContent = 'Add Calendar Event';
+                document.getElementById('cal-ev-id').value = '';
+                document.getElementById('cal-ev-title').value = '';
+                document.getElementById('cal-ev-customer').value = '';
+                document.getElementById('cal-ev-outcome').value = 'No Sale — Follow Up';
+                document.getElementById('cal-ev-date').value = defaultDate;
+                document.getElementById('cal-ev-time').value = defaultTime;
+                document.getElementById('cal-ev-notes').value = '';
+                document.getElementById('cal-ev-reminder-preset').value = 'none';
+                document.getElementById('cal-ev-rem-date').value = '';
+                document.getElementById('cal-ev-rem-time').value = '09:00';
+                deleteBtn.classList.add('hidden');
+            }
+
+            handleReminderPresetChange();
+            modal.classList.remove('hidden');
+            if (currentLang === 'he') applyPortalLanguage('he');
+        }
+
+        function closeCalendarEventModal() {
+            document.getElementById('calendar-event-modal').classList.add('hidden');
+        }
+
+        async function submitCalendarEvent(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const existingId = document.getElementById('cal-ev-id').value.trim();
+            const title = document.getElementById('cal-ev-title').value.trim();
+            const customerName = document.getElementById('cal-ev-customer').value.trim();
+            const outcome = document.getElementById('cal-ev-outcome').value;
+            const dateKey = document.getElementById('cal-ev-date').value;
+            const timeStr = document.getElementById('cal-ev-time').value || '09:00';
+            const notes = document.getElementById('cal-ev-notes').value.trim();
+            const reminderPreset = document.getElementById('cal-ev-reminder-preset').value;
+            const reminderAt = computeReminderIsoFromForm();
+
+            if (!title || !dateKey) return;
+
+            const all = loadCalendarCustomEvents();
+            if (existingId) {
+                const idx = all.findIndex(item => String(item.id) === String(existingId));
+                if (idx !== -1) {
+                    all[idx] = {
+                        ...all[idx],
+                        title,
+                        customerName,
+                        outcome,
+                        dateKey,
+                        timeStr,
+                        notes,
+                        reminderPreset,
+                        reminderAt,
+                        reminderDone: false,
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+            } else {
+                all.push({
+                    id: 'EVT-' + Date.now(),
+                    merchantName: currentUser.name || '',
+                    merchantCode: currentUser.code || currentUser.merchantCode || currentUser.id || '',
+                    title,
+                    customerName,
+                    outcome,
+                    dateKey,
+                    timeStr,
+                    notes,
+                    reminderPreset,
+                    reminderAt,
+                    reminderDone: false,
+                    createdAt: new Date().toISOString()
+                });
+            }
+
+            await persistCalendarCustomEvents(all);
+            closeCalendarEventModal();
+            if (calendarActiveDayKey) openCalendarDayModal(calendarActiveDayKey);
+            renderOrderCalendar();
+            showToast(existingId ? 'Calendar event updated.' : 'Calendar event added.', 'success');
+        }
+
+        async function deleteActiveCalendarEvent() {
+            const eventId = document.getElementById('cal-ev-id').value.trim();
+            if (!eventId) return;
+            await deleteCalendarEventById(eventId);
+            closeCalendarEventModal();
+        }
+
+        async function deleteCalendarEventById(eventId) {
+            const all = loadCalendarCustomEvents();
+            const target = all.find(e => String(e.id) === String(eventId));
+            if (!target) return;
+
+            const ok = await confirmPortalAction({
+                kicker: 'Calendar Event',
+                title: 'Delete This Event?',
+                confirmText: 'Delete',
+                detailsHtml: `
+                    <div><strong>${escapeHtml(target.title)}</strong></div>
+                    <div class="text-muted">${escapeHtml(target.dateKey)} at ${escapeHtml(target.timeStr)}</div>
+                `
+            });
+            if (!ok) return;
+
+            const remaining = all.filter(e => String(e.id) !== String(eventId));
+            await persistCalendarCustomEvents(remaining);
+            if (calendarActiveDayKey) openCalendarDayModal(calendarActiveDayKey);
+            renderOrderCalendar();
+            showToast('Event deleted.');
+        }
+
+        async function dismissCalendarReminder(eventId) {
+            const all = loadCalendarCustomEvents();
+            const idx = all.findIndex(e => String(e.id) === String(eventId));
+            if (idx === -1) return;
+            all[idx].reminderDone = true;
+            await persistCalendarCustomEvents(all);
+            renderOrderCalendar();
+            showToast('Reminder marked done.', 'success');
+        }
+
+        function renderCalendarRemindersBar() {
+            const listEl = document.getElementById('calendar-reminders-list');
+            const countEl = document.getElementById('calendar-reminders-count');
+            if (!listEl || !countEl) return;
+
+            const nowMs = Date.now();
+            const reminders = getScopedCustomCalendarEvents()
+                .filter(ev => ev.reminderAt && !ev.reminderDone)
+                .map(ev => ({ ev, remMs: new Date(ev.reminderAt).getTime() }))
+                .filter(x => !Number.isNaN(x.remMs))
+                .sort((a, b) => a.remMs - b.remMs);
+
+            const dueCount = reminders.filter(r => r.remMs <= nowMs).length;
+            countEl.textContent = dueCount > 0 ? `${dueCount} Due / ${reminders.length} Total` : String(reminders.length);
+            countEl.className = dueCount > 0
+                ? 'text-[10px] font-bold px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300'
+                : 'text-[10px] font-bold px-2 py-0.5 bg-cream text-charcoal';
+
+            if (reminders.length === 0) {
+                listEl.innerHTML = `<span class="text-[11px] text-muted py-1">No active follow-up reminders. Click <strong>+ Add Event</strong> to log a client visit and set a reminder.</span>`;
+                return;
+            }
+
+            listEl.innerHTML = reminders.map(({ ev, remMs }) => {
+                const isDue = remMs <= nowMs;
+                const rDt = new Date(remMs);
+                const whenStr = `${rDt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} ${formatEventClock(rDt)}`;
+                const safeId = String(ev.id).replace(/'/g, "\\'");
+
+                return `
+                    <div class="shrink-0 min-w-[230px] max-w-[290px] p-2.5 border ${isDue ? 'bg-amber-50 border-amber-300' : 'bg-white border-cream'} flex flex-col justify-between gap-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <button type="button" onclick="openCalendarEventModal('${safeId}')" class="text-left min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 ${isDue ? 'bg-amber-600 text-white' : 'bg-sky-100 text-sky-900'}">
+                                        ${isDue ? 'Due' : whenStr}
+                                    </span>
+                                    ${currentUser?.role === 'Admin' && ev.merchantName ? `<span class="text-[9px] text-muted truncate">${escapeHtml(ev.merchantName)}</span>` : ''}
+                                </div>
+                                <div class="font-semibold text-charcoal truncate mt-1">${escapeHtml(ev.title)}</div>
+                                ${ev.notes ? `<div class="text-[10px] text-muted truncate">${escapeHtml(ev.notes)}</div>` : ''}
+                            </button>
+                            <button type="button" onclick="dismissCalendarReminder('${safeId}')" title="Mark Reminder Done"
+                                    class="text-muted hover:text-emerald-700 p-1 shrink-0">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
         function openOrderFromCalendarById(orderId) {
             const found = (portalData.orders || []).find(o => String(o.orderId) === String(orderId));
             if (!found) {
@@ -5314,6 +5741,33 @@ function sanitizeFilePart(str, fallback = 'Client') {
         }
 
         function renderCalendarEventChip(ev, compact = true) {
+            if (ev.type === 'custom') {
+                const c = ev.customEvent;
+                const safeId = String(c.id).replace(/'/g, "\\'");
+                const label = c.customerName ? `${c.title} (${c.customerName})` : c.title;
+                if (compact) {
+                    return `
+                        <button type="button" onclick="event.stopPropagation(); openCalendarEventModal('${safeId}')"
+                                title="${escapeHtml(`${ev.timeStr} • ${label}${c.notes ? ' — ' + c.notes : ''}`)}"
+                                class="w-full text-left px-1.5 py-0.5 border bg-sky-50 border-sky-300 text-sky-950 hover:bg-sky-100 text-[10px] leading-tight truncate flex items-center gap-1 transition">
+                            <span class="font-mono font-bold shrink-0">${escapeHtml(ev.timeStr)}</span>
+                            <span class="font-semibold truncate">${escapeHtml(label)}</span>
+                        </button>
+                    `;
+                }
+                return `
+                    <button type="button" onclick="event.stopPropagation(); openCalendarEventModal('${safeId}')"
+                            class="w-full text-left p-2 border bg-sky-50 border-sky-300 text-sky-950 hover:bg-sky-100 mb-1 transition">
+                        <div class="flex items-center justify-between gap-1 text-[10px] font-mono font-bold">
+                            <span>${escapeHtml(ev.timeStr)}</span>
+                            <span class="text-[9px] uppercase text-sky-700">Visit</span>
+                        </div>
+                        <div class="text-[11px] font-semibold truncate mt-0.5">${escapeHtml(label)}</div>
+                        ${c.notes ? `<div class="text-[9px] text-sky-800/80 truncate">${escapeHtml(c.notes)}</div>` : ''}
+                    </button>
+                `;
+            }
+
             const ord = ev.order;
             const isRet = String(ord.orderId || '').startsWith('RET-') || Number(ord.finalTotal) < 0;
             const totalIls = extractOrderNisBreakdown(ord).total || (Number(ord.finalTotal || 0) * ILS_FIXED_RATE);
@@ -5349,11 +5803,20 @@ function sanitizeFilePart(str, fallback = 'Client') {
 
         function openCalendarDayModal(dateKey) {
             calendarActiveDayKey = dateKey;
-            const scopedOrders = getScopedCalendarOrders();
-            const dayOrders = scopedOrders
-                .map(o => ({ order: o, dt: parseOrderTimestamp(o.date) }))
-                .filter(entry => entry.dt && toDateKey(entry.dt) === dateKey)
-                .sort((a, b) => a.dt.getTime() - b.dt.getTime());
+
+            const dayOrders = getScopedCalendarOrders()
+                .map(o => ({ type: 'order', order: o, dt: parseOrderTimestamp(o.date) }))
+                .filter(entry => entry.dt && toDateKey(entry.dt) === dateKey);
+
+            const dayCustom = getScopedCustomCalendarEvents()
+                .filter(ev => ev.dateKey === dateKey)
+                .map(ev => ({
+                    type: 'custom',
+                    customEvent: ev,
+                    dt: parseOrderTimestamp(`${ev.dateKey} ${ev.timeStr || '09:00'}`) || new Date()
+                }));
+
+            const combined = [...dayOrders, ...dayCustom].sort((a, b) => a.dt.getTime() - b.dt.getTime());
 
             const parts = dateKey.split('-').map(Number);
             const displayDate = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
@@ -5372,13 +5835,56 @@ function sanitizeFilePart(str, fallback = 'Client') {
 
             document.getElementById('cal-day-modal-title').textContent = formattedTitle;
             document.getElementById('cal-day-modal-subtitle').textContent =
-                `${dayOrders.length} ${dayOrders.length === 1 ? 'order' : 'orders'} • Total: ${formatDocMoneyIls(dayTotalIls)} • Click any order to open receipt & document`;
+                `${dayOrders.length} order(s) (${formatDocMoneyIls(dayTotalIls)}) • ${dayCustom.length} visit/event note(s)`;
 
             const listEl = document.getElementById('cal-day-modal-list');
-            if (!dayOrders.length) {
-                listEl.innerHTML = `<div class="p-8 text-center text-xs text-muted">No orders recorded on this day.</div>`;
+            const addBtnHeader = `
+                <div class="p-3 bg-ivory flex justify-end">
+                    <button type="button" onclick="openCalendarEventModal('', '${dateKey}')"
+                            class="px-3 py-1.5 bg-charcoal text-ivory text-[10px] uppercase tracking-wider font-semibold hover:bg-champagne transition">
+                        <i class="fas fa-plus mr-1"></i> Add Event on This Day
+                    </button>
+                </div>
+            `;
+
+            if (!combined.length) {
+                listEl.innerHTML = addBtnHeader + `<div class="p-8 text-center text-xs text-muted">No orders or events recorded on this day.</div>`;
             } else {
-                listEl.innerHTML = dayOrders.map(({ order: o, dt }) => {
+                listEl.innerHTML = addBtnHeader + combined.map(entry => {
+                    if (entry.type === 'custom') {
+                        const ev = entry.customEvent;
+                        const safeId = String(ev.id).replace(/'/g, "\\'");
+                        return `
+                            <div class="p-4 bg-sky-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="space-y-1 min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-mono text-xs font-bold px-2 py-0.5 bg-sky-700 text-white">${escapeHtml(ev.timeStr || formatEventClock(entry.dt))}</span>
+                                        <span class="font-semibold text-sm text-sky-950">${escapeHtml(ev.title)}</span>
+                                        <span class="text-[10px] uppercase px-2 py-0.5 bg-sky-100 text-sky-900 font-semibold">${escapeHtml(ev.outcome || 'Visit')}</span>
+                                    </div>
+                                    ${ev.customerName ? `<div class="text-xs font-medium text-charcoal">Client: ${escapeHtml(ev.customerName)}</div>` : ''}
+                                    ${ev.notes ? `<div class="text-xs text-muted whitespace-pre-line">${escapeHtml(ev.notes)}</div>` : ''}
+                                    <div class="text-[10px] text-sky-800 uppercase tracking-wider font-semibold">
+                                        Rep: ${escapeHtml(ev.merchantName || '-')}
+                                        ${ev.reminderAt ? ` • Reminder: ${new Date(ev.reminderAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="openCalendarEventModal('${safeId}')"
+                                            class="border border-sky-300 bg-white px-3 py-1.5 text-[10px] uppercase tracking-wider font-semibold text-sky-900 hover:bg-sky-100">
+                                        <i class="fas fa-pen mr-1"></i> Edit
+                                    </button>
+                                    <button type="button" onclick="deleteCalendarEventById('${safeId}')"
+                                            class="border border-red-200 bg-white px-3 py-1.5 text-[10px] uppercase tracking-wider font-semibold text-red-700 hover:bg-red-50">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const o = entry.order;
+                    const dt = entry.dt;
                     const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
                     const nis = extractOrderNisBreakdown(o);
                     const totalIls = nis.total || (Number(o.finalTotal || 0) * ILS_FIXED_RATE);
@@ -5428,23 +5934,39 @@ function sanitizeFilePart(str, fallback = 'Client') {
             if (badgeEl) {
                 badgeEl.textContent = isAdmin
                     ? 'All Merchants (Admin View)'
-                    : `${currentUser.name} Orders Only`;
+                    : `${currentUser.name} Schedule Only`;
             }
 
-            const scopedOrders = getScopedCalendarOrders();
+            renderCalendarRemindersBar();
+
             const eventsByDay = {};
 
-            scopedOrders.forEach(o => {
+            getScopedCalendarOrders().forEach(o => {
                 const dt = parseOrderTimestamp(o.date);
                 if (!dt) return;
                 const dayKey = toDateKey(dt);
                 if (!eventsByDay[dayKey]) eventsByDay[dayKey] = [];
                 eventsByDay[dayKey].push({
+                    type: 'order',
                     order: o,
                     dt,
                     dayKey,
                     hour: dt.getHours(),
                     timeStr: formatEventClock(dt)
+                });
+            });
+
+            getScopedCustomCalendarEvents().forEach(ev => {
+                if (!ev.dateKey) return;
+                const dt = parseOrderTimestamp(`${ev.dateKey} ${ev.timeStr || '09:00'}`) || new Date();
+                if (!eventsByDay[ev.dateKey]) eventsByDay[ev.dateKey] = [];
+                eventsByDay[ev.dateKey].push({
+                    type: 'custom',
+                    customEvent: ev,
+                    dt,
+                    dayKey: ev.dateKey,
+                    hour: dt.getHours(),
+                    timeStr: ev.timeStr || formatEventClock(dt)
                 });
             });
 
@@ -5466,7 +5988,7 @@ function sanitizeFilePart(str, fallback = 'Client') {
                 const endOfWeek = weekDays[6].date;
                 titleEl.textContent = `${startOfWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${endOfWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
-                const hours = Array.from({ length: 16 }, (_, i) => i + 7); // 07:00 to 22:00
+                const hours = Array.from({ length: 16 }, (_, i) => i + 7);
 
                 let html = `<div class="min-w-[780px] w-full select-none">`;
                 html += `<div class="grid grid-cols-8 border-b border-cream bg-ivory/70 sticky top-0 z-10">`;
@@ -5479,7 +6001,7 @@ function sanitizeFilePart(str, fallback = 'Client') {
                                 class="p-2 text-center border-r border-cream last:border-r-0 hover:bg-cream/60 transition ${isToday ? 'bg-champagne/10' : ''}">
                             <div class="text-[10px] uppercase tracking-wider text-muted">${weekdayNames[idx]}</div>
                             <div class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold mt-0.5 ${isToday ? 'bg-champagne text-white' : 'text-charcoal'}">${wd.date.getDate()}</div>
-                            ${count > 0 ? `<div class="text-[9px] font-semibold text-champagne-dark mt-0.5">${count} ${count === 1 ? 'order' : 'orders'}</div>` : ''}
+                            ${count > 0 ? `<div class="text-[9px] font-semibold text-champagne-dark mt-0.5">${count} item(s)</div>` : ''}
                         </button>
                     `;
                 });
@@ -5506,7 +6028,6 @@ function sanitizeFilePart(str, fallback = 'Client') {
                 return;
             }
 
-            // Default: Full-Bleed Month Grid
             const year = calendarCursorDate.getFullYear();
             const month = calendarCursorDate.getMonth();
             titleEl.textContent = new Date(year, month, 1).toLocaleDateString('en-US', {
