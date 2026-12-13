@@ -525,7 +525,6 @@
                     <input type="text" id="stock-search" oninput="renderStockTable()" placeholder="Search serial #, model, details..."
                            class="px-4 py-2 bg-ivory border border-cream text-xs w-64 focus:outline-none focus:border-champagne">
                 </div>
-
                 <div class="bg-white border border-cream overflow-x-auto shadow-sm">
                     <table class="w-full text-left text-xs">
                         <thead class="bg-cream/70 uppercase tracking-wider text-muted border-b border-cream">
@@ -591,6 +590,20 @@
                            class="px-4 py-2 bg-ivory border border-cream text-xs w-64 focus:outline-none focus:border-champagne">
                 </div>
 
+                <!-- ADMIN ONLY: PENDING ORDER EDITS (>24h Merchant Edits Awaiting Approval) -->
+                <div id="admin-pending-edits-panel" class="hidden bg-amber-50/70 border border-amber-300 shadow-sm p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center justify-center w-6 h-6 bg-amber-600 text-white text-xs font-bold">!</span>
+                            <div>
+                                <h3 class="font-serif text-lg text-charcoal leading-tight">Pending Order Edits Requiring Approval</h3>
+                                <p class="text-[11px] text-amber-900">Orders edited by merchants more than 24 hours after placement stay unchanged until you approve.</p>
+                            </div>
+                        </div>
+                        <span id="admin-pending-edits-count" class="text-[11px] font-bold px-2.5 py-1 bg-amber-200/80 text-amber-950 uppercase tracking-wider">0 Pending</span>
+                    </div>
+                    <div id="admin-pending-edits-list" class="divide-y divide-amber-200/80 border border-amber-200 bg-white"></div>
+                </div>
                 <div class="bg-white border border-cream overflow-x-auto shadow-sm">
                     <table class="w-full text-left text-xs">
                         <thead class="bg-cream/70 uppercase tracking-wider text-muted border-b border-cream">
@@ -1423,7 +1436,39 @@
             </form>
         </div>
     </div>
+<!-- ADMIN REVIEW PENDING ORDER EDIT MODAL -->
+    <div id="review-pending-edit-modal" onclick="if (event.target === this) closeReviewPendingEditModal()"
+         class="fixed inset-0 z-[65] bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white max-w-2xl w-full my-auto p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between border-b border-cream pb-3 gap-3">
+                <div>
+                    <span class="text-[10px] uppercase tracking-widest text-amber-700 font-semibold">24h+ Merchant Edit Review</span>
+                    <h3 id="rev-edit-title" class="font-serif text-xl text-charcoal mt-0.5">Review Proposed Order Changes</h3>
+                    <p id="rev-edit-meta" class="text-[11px] text-muted mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeReviewPendingEditModal()" class="text-muted hover:text-charcoal p-1">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
 
+            <div id="rev-edit-diff-rows" class="divide-y divide-cream border border-cream bg-ivory/50 text-xs"></div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-cream">
+                <button type="button" onclick="closeReviewPendingEditModal()"
+                        class="px-4 py-2.5 border border-cream text-xs uppercase tracking-widest text-muted hover:text-charcoal">
+                    Close
+                </button>
+                <button type="button" id="rev-edit-reject-btn"
+                        class="px-4 py-2.5 bg-red-50 border border-red-200 text-red-700 text-xs uppercase tracking-widest font-semibold hover:bg-red-100 transition">
+                    Reject Edit
+                </button>
+                <button type="button" id="rev-edit-approve-btn"
+                        class="px-5 py-2.5 bg-charcoal text-ivory text-xs uppercase tracking-widest font-semibold hover:bg-champagne transition">
+                    Allow &amp; Apply Changes
+                </button>
+            </div>
+        </div>
+    </div>
     <!-- PRINTABLE & EMAILABLE תעודת משלוח / RECEIPT / RETURN INVOICE / פירוט הזמנה MODAL -->
     <div id="receipt-modal" onclick="if (event.target === this) this.classList.add('hidden')" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white max-w-2xl w-full my-auto p-8 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -2363,6 +2408,9 @@
                     console.error('Analytics render error:', err);
                 }
             }
+            if (tabName === 'orders' && typeof renderAdminPendingEditsPanel === 'function') {
+                renderAdminPendingEditsPanel();
+            }
             if (currentLang === 'he') {
                 applyPortalLanguage('he');
             }
@@ -2413,6 +2461,9 @@
                     }
                 }
             });
+            if (typeof renderAdminPendingEditsPanel === 'function') {
+                renderAdminPendingEditsPanel();
+            }
             if (currentLang === 'he') {
                 Promise.resolve().then(() => applyPortalLanguage('he'));
             }
@@ -3347,7 +3398,9 @@
                 String(o.serialNumbers || '').toLowerCase().includes(q) ||
                 String(o.merchantName || '').toLowerCase().includes(q)
             );
-
+if (typeof renderAdminPendingEditsPanel === 'function') {
+                renderAdminPendingEditsPanel();
+            }
             tbody.innerHTML = filtered.map(o => {
                 const splits = [];
                 if (Number(o.cashPaid) !== 0) splits.push(`<div><span>Cash</span>: $${Number(o.cashPaid).toLocaleString()}</div>`);
@@ -3358,11 +3411,15 @@
                 const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
                 const safeOrderJson = JSON.stringify(o).replace(/'/g, '&#39;');
                 const safeOrderId = escapeHtml(o.orderId || '');
+                const pendingEdit = getPendingEditForOrder(o.orderId);
+                const pendingBadgeHtml = pendingEdit
+                    ? `<div class="mt-1"><span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">Pending Edit Approval</span></div>`
+                    : '';
 
                 return `
                     <tr class="hover:bg-ivory/60 ${isRet ? 'bg-red-50/30' : ''}">
                         <td class="p-4">
-                            <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${safeOrderId}</div>
+                            <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${safeOrderId}</div>${pendingBadgeHtml}
                             <div class="text-[11px] text-muted whitespace-nowrap">${formatCompactOrderDate(o.date)}</div>
                         </td>
                         <td class="p-4 whitespace-nowrap">${escapeHtml(o.merchantName || '')}</td>
@@ -3373,7 +3430,7 @@
                         <td class="p-4 text-[11px] space-y-0.5 whitespace-nowrap">${splits.join('') || '-'}</td>
                         <td class="p-4 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5 justify-end">
-                                <button type="button" onclick="openEditOrderModal('${safeOrderId}')"
+                               <button type="button" onclick="${currentUser?.role === 'Admin' && pendingEdit ? `openReviewPendingEditModal('${String(pendingEdit.editId).replace(/'/g, "\\'")}')` : `openEditOrderModal('${safeOrderId}')`}"
                                         class="border border-cream px-2.5 py-1.5 text-[10px] uppercase tracking-wider font-semibold hover:border-champagne text-charcoal">
                                     <i class="fas fa-pen mr-1"></i> Edit
                                 </button>
@@ -3756,7 +3813,293 @@
                 }
             }
         }
+const PENDING_ORDER_EDITS_STORAGE_KEY = 'lumiere_pending_order_edits_v1';
+        const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+        let activeReviewPendingEditId = '';
 
+        function loadPendingOrderEdits() {
+            const serverList = Array.isArray(portalData.pendingOrderEdits) ? portalData.pendingOrderEdits : null;
+            if (serverList) {
+                try {
+                    localStorage.setItem(PENDING_ORDER_EDITS_STORAGE_KEY, JSON.stringify(serverList));
+                } catch (_) {}
+                return serverList;
+            }
+            try {
+                const raw = localStorage.getItem(PENDING_ORDER_EDITS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        async function persistPendingOrderEdits(list) {
+            portalData.pendingOrderEdits = list;
+            try {
+                localStorage.setItem(PENDING_ORDER_EDITS_STORAGE_KEY, JSON.stringify(list));
+            } catch (_) {}
+
+            try {
+                const res = await apiPost({
+                    action: 'savePendingOrderEdits',
+                    pendingOrderEdits: list
+                });
+                if (res && res.data && Array.isArray(res.data.pendingOrderEdits)) {
+                    portalData.pendingOrderEdits = res.data.pendingOrderEdits;
+                    localStorage.setItem(PENDING_ORDER_EDITS_STORAGE_KEY, JSON.stringify(portalData.pendingOrderEdits));
+                }
+            } catch (_) {
+                // Keeps localStorage copy if backend endpoint is not yet configured
+            }
+        }
+
+        function isOrderOlderThan24Hours(order) {
+            if (!order || !order.date) return false;
+            const placedAt = (typeof parseOrderTimestamp === 'function')
+                ? parseOrderTimestamp(order.date)
+                : new Date(order.date);
+            if (!placedAt || Number.isNaN(placedAt.getTime())) return false;
+            return (Date.now() - placedAt.getTime()) >= TWENTY_FOUR_HOURS_MS;
+        }
+
+        function getPendingEditForOrder(orderId) {
+            return loadPendingOrderEdits().find(
+                p => String(p.orderId) === String(orderId) && p.status === 'pending'
+            ) || null;
+        }
+
+        function updateOrdersTabPendingBadge() {
+            const ordersBtn = document.querySelector('.tab-btn[data-tab="orders"]');
+            if (!ordersBtn) return;
+
+            const existingBadge = ordersBtn.querySelector('.pending-edits-badge');
+            if (existingBadge) existingBadge.remove();
+
+            if (!currentUser || currentUser.role !== 'Admin') return;
+            const pendingCount = loadPendingOrderEdits().filter(p => p.status === 'pending').length;
+            if (pendingCount <= 0) return;
+
+            const badge = document.createElement('span');
+            badge.className = 'pending-edits-badge ml-1.5 inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold bg-amber-500 text-white rounded-full';
+            badge.textContent = String(pendingCount);
+            ordersBtn.appendChild(badge);
+        }
+
+        function renderAdminPendingEditsPanel() {
+            const panel = document.getElementById('admin-pending-edits-panel');
+            const listEl = document.getElementById('admin-pending-edits-list');
+            const countEl = document.getElementById('admin-pending-edits-count');
+            if (!panel || !listEl || !countEl) return;
+
+            updateOrdersTabPendingBadge();
+
+            if (!currentUser || currentUser.role !== 'Admin') {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            const pending = loadPendingOrderEdits().filter(p => p.status === 'pending');
+            if (pending.length === 0) {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            panel.classList.remove('hidden');
+            countEl.textContent = `${pending.length} Pending`;
+
+            listEl.innerHTML = pending.map(p => {
+                const safeId = String(p.editId).replace(/'/g, "\\'");
+                const prop = p.proposedOrder || {};
+                const propTotalIls = Number(prop.finalTotal || 0) * ILS_FIXED_RATE;
+
+                return `
+                    <div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 hover:bg-amber-50/40">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-mono text-xs font-bold px-2 py-0.5 bg-amber-600 text-white">PENDING EDIT</span>
+                                <span class="font-semibold text-sm text-charcoal">Order #${escapeHtml(p.orderId)}</span>
+                                <span class="text-xs text-muted">• Edited by <strong class="text-charcoal">${escapeHtml(p.requestedByName || 'Merchant')}</strong></span>
+                                <span class="text-[11px] text-muted">• ${escapeHtml(formatCompactOrderDate(p.requestedAt))}</span>
+                            </div>
+                            <div class="text-xs text-charcoal">
+                                Client: <strong>${escapeHtml(prop.customerName || '')}</strong> • Serials: <span class="font-mono">${escapeHtml(prop.serialNumbers || '')}</span> • Proposed Total: <strong class="font-serif">${formatDocMoneyIls(propTotalIls)}</strong>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="openReviewPendingEditModal('${safeId}')"
+                                    class="px-3 py-1.5 border border-cream bg-white text-charcoal text-[10px] uppercase tracking-wider font-semibold hover:border-champagne">
+                                Review
+                            </button>
+                            <button type="button" onclick="approvePendingOrderEdit('${safeId}')"
+                                    class="px-3 py-1.5 bg-charcoal text-ivory text-[10px] uppercase tracking-wider font-semibold hover:bg-champagne transition">
+                                Allow &amp; Apply
+                            </button>
+                            <button type="button" onclick="rejectPendingOrderEdit('${safeId}')"
+                                    class="px-3 py-1.5 bg-red-50 border border-red-200 text-red-700 text-[10px] uppercase tracking-wider font-semibold hover:bg-red-100 transition">
+                                Reject
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openReviewPendingEditModal(editId) {
+            const entry = loadPendingOrderEdits().find(p => String(p.editId) === String(editId));
+            if (!entry) {
+                showToast('Pending edit not found.', 'error');
+                return;
+            }
+
+            activeReviewPendingEditId = entry.editId;
+            const orig = entry.originalOrder || {};
+            const prop = entry.proposedOrder || {};
+
+            document.getElementById('rev-edit-title').textContent = `Order #${entry.orderId} — Proposed Changes`;
+            document.getElementById('rev-edit-meta').textContent =
+                `Requested by ${entry.requestedByName || 'Merchant'} on ${formatCompactOrderDate(entry.requestedAt)} (Order placed: ${formatCompactOrderDate(orig.date)})`;
+
+            const rows = [
+                { label: 'Customer', before: orig.customerName || '-', after: prop.customerName || '-' },
+                { label: 'Merchant / Rep', before: orig.merchantName || '-', after: prop.merchantName || '-' },
+                { label: 'Serial Numbers', before: orig.serialNumbers || '-', after: prop.serialNumbers || '-' },
+                { label: 'Items Summary', before: orig.itemsSummary || '-', after: prop.itemsSummary || '-' },
+                { label: 'Division Tier', before: orig.divisionTier || '-', after: prop.divisionTier || '-' },
+                {
+                    label: 'Final Total (₪)',
+                    before: formatDocMoneyIls((Number(orig.finalTotal) || 0) * ILS_FIXED_RATE),
+                    after: formatDocMoneyIls((Number(prop.finalTotal) || 0) * ILS_FIXED_RATE)
+                },
+                {
+                    label: 'Cash (₪)',
+                    before: formatDocMoneyIls((Number(orig.cashPaid) || 0) * ILS_FIXED_RATE),
+                    after: formatDocMoneyIls((Number(prop.cashPaid) || 0) * ILS_FIXED_RATE)
+                },
+                {
+                    label: 'Check (₪)',
+                    before: formatDocMoneyIls((Number(orig.checkPaid) || 0) * ILS_FIXED_RATE),
+                    after: formatDocMoneyIls((Number(prop.checkPaid) || 0) * ILS_FIXED_RATE)
+                },
+                {
+                    label: 'Bank (₪)',
+                    before: formatDocMoneyIls((Number(orig.bankPaid) || 0) * ILS_FIXED_RATE),
+                    after: formatDocMoneyIls((Number(prop.bankPaid) || 0) * ILS_FIXED_RATE)
+                },
+                {
+                    label: 'On Account (₪)',
+                    before: formatDocMoneyIls((Number(orig.accountOwed) || 0) * ILS_FIXED_RATE),
+                    after: formatDocMoneyIls((Number(prop.accountOwed) || 0) * ILS_FIXED_RATE)
+                },
+                {
+                    label: 'Notes',
+                    before: getCleanCustomerNotes(orig.paymentNotes) || '-',
+                    after: getCleanCustomerNotes(prop.paymentNotes) || '-'
+                }
+            ];
+
+            document.getElementById('rev-edit-diff-rows').innerHTML = rows.map(r => {
+                const changed = String(r.before) !== String(r.after);
+                return `
+                    <div class="p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center ${changed ? 'bg-amber-50/70' : ''}">
+                        <div class="sm:col-span-3 font-semibold text-muted uppercase text-[10px] tracking-wider">${escapeHtml(r.label)}</div>
+                        <div class="sm:col-span-4 text-muted line-through">${escapeHtml(r.before)}</div>
+                        <div class="sm:col-span-5 font-semibold ${changed ? 'text-charcoal' : 'text-muted'}">${escapeHtml(r.after)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const safeId = String(entry.editId).replace(/'/g, "\\'");
+            document.getElementById('rev-edit-approve-btn').onclick = () => approvePendingOrderEdit(safeId);
+            document.getElementById('rev-edit-reject-btn').onclick = () => rejectPendingOrderEdit(safeId);
+
+            document.getElementById('review-pending-edit-modal').classList.remove('hidden');
+            if (currentLang === 'he') applyPortalLanguage('he');
+        }
+
+        function closeReviewPendingEditModal() {
+            activeReviewPendingEditId = '';
+            document.getElementById('review-pending-edit-modal').classList.add('hidden');
+        }
+
+        async function approvePendingOrderEdit(editId) {
+            const allPending = loadPendingOrderEdits();
+            const idx = allPending.findIndex(p => String(p.editId) === String(editId));
+            if (idx === -1) return;
+
+            const entry = allPending[idx];
+            const appliedPayload = {
+                ...entry.proposedOrder,
+                editedAfter24hApprovedBy: currentUser?.name || 'Admin',
+                editedAfter24hApprovedAt: new Date().toISOString()
+            };
+
+            try {
+                let synced = false;
+                try {
+                    const res = await apiPost({
+                        action: 'updateOrder',
+                        order: appliedPayload,
+                        approvedEditId: entry.editId
+                    });
+                    if (res && res.data) {
+                        portalData = res.data;
+                        synced = true;
+                    }
+                } catch (_) {}
+
+                if (!synced) {
+                    const ordIdx = (portalData.orders || []).findIndex(o => String(o.orderId) === String(entry.orderId));
+                    if (ordIdx !== -1) {
+                        portalData.orders[ordIdx] = {
+                            ...portalData.orders[ordIdx],
+                            ...appliedPayload,
+                            nisPayments: {
+                                cash: Number(appliedPayload.cashPaid || 0) * ILS_FIXED_RATE,
+                                check: Number(appliedPayload.checkPaid || 0) * ILS_FIXED_RATE,
+                                bank: Number(appliedPayload.bankPaid || 0) * ILS_FIXED_RATE,
+                                account: Number(appliedPayload.accountOwed || 0) * ILS_FIXED_RATE,
+                                total: Number(appliedPayload.finalTotal || 0) * ILS_FIXED_RATE
+                            }
+                        };
+                    }
+                }
+
+                const updatedPending = loadPendingOrderEdits().filter(p => String(p.editId) !== String(editId));
+                await persistPendingOrderEdits(updatedPending);
+
+                if (activeReceiptOrder && String(activeReceiptOrder.orderId) === String(entry.orderId)) {
+                    const fresh = (portalData.orders || []).find(o => String(o.orderId) === String(entry.orderId));
+                    if (fresh) {
+                        activeReceiptOrder = fresh;
+                        if (!document.getElementById('receipt-modal').classList.contains('hidden')) {
+                            renderReceiptBody(activeReceiptOrder, activeDocKind);
+                        }
+                    }
+                }
+
+                closeReviewPendingEditModal();
+                syncAllViews();
+                if (!document.getElementById('view-analytics').classList.contains('hidden')) {
+                    renderAnalyticsView();
+                }
+                showToast(`Approved and applied edit for Order #${entry.orderId}.`, 'success');
+            } catch (err) {
+                showToast('Error approving edit: ' + err.message, 'error');
+            }
+        }
+
+        async function rejectPendingOrderEdit(editId) {
+            const allPending = loadPendingOrderEdits();
+            const target = allPending.find(p => String(p.editId) === String(editId));
+            if (!target) return;
+
+            const remaining = allPending.filter(p => String(p.editId) !== String(editId));
+            await persistPendingOrderEdits(remaining);
+            closeReviewPendingEditModal();
+            syncAllViews();
+            showToast(`Rejected proposed edit for Order #${target.orderId}. Original order kept.`);
+        }
         async function submitEditOrder(e) {
             e.preventDefault();
             const vals = getEditOrderFormValues();
@@ -3786,7 +4129,32 @@
                 accountOwed: Number((vals.accountIls / ILS_FIXED_RATE).toFixed(2)),
                 paymentNotes: combinedNotes
             };
+const existingOrder = (portalData.orders || []).find(o => String(o.orderId) === String(vals.orderId))
+                || (activeReceiptOrder && String(activeReceiptOrder.orderId) === String(vals.orderId) ? activeReceiptOrder : null);
+            const isNonAdmin = !currentUser || currentUser.role !== 'Admin';
 
+            if (isNonAdmin && existingOrder && isOrderOlderThan24Hours(existingOrder)) {
+                const currentPending = loadPendingOrderEdits().filter(p => String(p.orderId) !== String(vals.orderId));
+                const newPendingItem = {
+                    editId: 'PEND-' + Date.now(),
+                    orderId: vals.orderId,
+                    requestedByName: currentUser?.name || 'Merchant',
+                    requestedByRole: currentUser?.role || 'Merchant',
+                    requestedAt: new Date().toISOString(),
+                    status: 'pending',
+                    originalOrder: { ...existingOrder },
+                    proposedOrder: updatedOrderPayload
+                };
+                currentPending.unshift(newPendingItem);
+                await persistPendingOrderEdits(currentPending);
+                closeEditOrderModal();
+                renderOrdersTable();
+                showToast(
+                    `This order is over 24 hours old. Your edit was saved as pending and sent to the Admin for approval before updating Order #${vals.orderId}.`,
+                    'success'
+                );
+                return;
+            }
             const btn = document.getElementById('edit-ord-submit-btn');
             btn.disabled = true;
             btn.textContent = 'Saving Changes...';
