@@ -3015,16 +3015,20 @@
             const checksTag = formatChecksSummaryText();
             const existingNotes = document.getElementById('pay-notes').value.trim();
             const nisSummaryTag = `NIS_SPLIT|cash=${finalCashIls.toFixed(2)}|check=${checkIls.toFixed(2)}|bank=${bankIls.toFixed(2)}|acct=${accountIls.toFixed(2)}|total=${totals.finalTotalIls.toFixed(2)}`;
+            const lockedFinalTotalIls = Number(totals.finalTotalIls.toFixed(2));
+const lockedRateUsed = Number(ILS_FIXED_RATE);
+const lockedIlsTag = `LOCKED_ILS|total=${lockedFinalTotalIls.toFixed(2)}|rate=${lockedRateUsed}`;
             const discountTag = totals.discountUsd > 0
                 ? `Discount: ${totals.discountLabel} (-$${totals.discountUsd.toFixed(2)} / -₪${(totals.discountUsd * ILS_FIXED_RATE).toFixed(2)})`
                 : '';
             const combinedNotes = [
-                discountTag,
-                finalCashIls > 0 ? cashTag : '',
-                checksTag,
-                existingNotes,
-                nisSummaryTag
-            ].filter(Boolean).join(' • ');
+    discountTag,
+    finalCashIls > 0 ? cashTag : '',
+    checksTag,
+    existingNotes,
+    nisSummaryTag,
+    lockedIlsTag
+].filter(Boolean).join(' • ');
 
             const clientDisplay = custObj ? custObj.fullName : 'Walk-In Client';
             const serialList = cart.map(i => `#${i.id}`).join(', ');
@@ -3109,7 +3113,7 @@
             const salesOrders = (portalData.orders || []).filter(o => Number(o.finalTotal) > 0 && !String(o.orderId || '').startsWith('RET-'));
             sel.innerHTML = `<option value="">-- Select a Recorded Order to Auto-Fill --</option>` +
                 salesOrders.slice(0, 50).map(o => {
-                    const totalIls = Number(o.finalTotal || 0) * ILS_FIXED_RATE;
+                    const totalIls = extractOrderNisBreakdown(o).total;
                     return `<option value="${o.orderId}">${o.orderId} • ${o.customerName} • ₪${totalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (#${o.serialNumbers})</option>`;
                 }).join('');
             sel.value = currentVal;
@@ -3135,8 +3139,8 @@
                 document.getElementById('ret-customer-select').value = ord.customerId;
             }
             document.getElementById('ret-serials-input').value = ord.serialNumbers || '';
-            const origIls = Math.abs(Number(ord.originalTotal || 0)) * ILS_FIXED_RATE;
-            document.getElementById('ret-orig-value').value = origIls.toFixed(2);
+            const nis = extractOrderNisBreakdown(ord);
+            const lockedOrderTotalIls = Math.abs(Number(nis.total || 0));
 
             const divVal = normalizeReturnDivisorValue(ord.divisionTier);
             const divSelect = document.getElementById('ret-divisor');
@@ -3148,6 +3152,11 @@
                 divSelect.appendChild(customOpt);
             }
             divSelect.value = divVal;
+
+            // Back-calculate the pre-VAT, pre-divisor shekel base from the exact locked order shekel total
+            const effectiveDiv = parseFloat(divVal) || 1;
+            const origIls = (lockedOrderTotalIls / (1 + TAX_RATE)) * effectiveDiv;
+            document.getElementById('ret-orig-value').value = origIls.toFixed(2);
 
             recalculateReturnTotals();
             autoFillReturnCredit('account');
@@ -3207,9 +3216,10 @@
             const accountCreditUsd = Number((accountCreditIls / ILS_FIXED_RATE).toFixed(2));
 
             const userNotes = document.getElementById('ret-notes').value.trim();
-            const nisSummaryTag = `NIS_SPLIT|cash=${cashRefundIls.toFixed(2)}|check=${checkRefundIls.toFixed(2)}|bank=${bankRefundIls.toFixed(2)}|acct=${accountCreditIls.toFixed(2)}|total=${totals.totalIls.toFixed(2)}`;
-            const combinedNotes = [userNotes, nisSummaryTag].filter(Boolean).join(' • ');
-
+            const lockedReturnTotalIls = Number(totals.totalIls.toFixed(2));
+            const lockedIlsTag = `LOCKED_ILS|total=${(-lockedReturnTotalIls).toFixed(2)}|rate=${Number(ILS_FIXED_RATE)}`;
+            const nisSummaryTag = `NIS_SPLIT|cash=${(-cashRefundIls).toFixed(2)}|check=${(-checkRefundIls).toFixed(2)}|bank=${(-bankRefundIls).toFixed(2)}|acct=${(-accountCreditIls).toFixed(2)}|total=${(-lockedReturnTotalIls).toFixed(2)}`;
+            const combinedNotes = [userNotes, nisSummaryTag, lockedIlsTag].filter(Boolean).join(' • ');
             const destSelect = document.getElementById('ret-destination');
             const destText = destSelect.options[destSelect.selectedIndex].text;
             const clientDisplay = custObj ? custObj.fullName : 'Walk-In Client';
@@ -3402,12 +3412,12 @@ if (typeof renderAdminPendingEditsPanel === 'function') {
                 renderAdminPendingEditsPanel();
             }
             tbody.innerHTML = filtered.map(o => {
+                const nis = extractOrderNisBreakdown(o);
                 const splits = [];
-                if (Number(o.cashPaid) !== 0) splits.push(`<div><span>Cash</span>: $${Number(o.cashPaid).toLocaleString()}</div>`);
-                if (Number(o.checkPaid) !== 0) splits.push(`<div><span>Check</span>: $${Number(o.checkPaid).toLocaleString()}</div>`);
-                if (Number(o.bankPaid) !== 0) splits.push(`<div><span>Bank</span>: $${Number(o.bankPaid).toLocaleString()}</div>`);
-                if (Number(o.accountOwed) !== 0) splits.push(`<div class="text-amber-700 font-semibold"><span>Acct</span>: $${Number(o.accountOwed).toLocaleString()}</div>`);
-
+                if (Number(nis.cash) !== 0) splits.push(`<div><span>Cash</span>: ₪${Number(nis.cash).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
+                if (Number(nis.check) !== 0) splits.push(`<div><span>Check</span>: ₪${Number(nis.check).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
+                if (Number(nis.bank) !== 0) splits.push(`<div><span>Bank</span>: ₪${Number(nis.bank).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
+                if (Number(nis.account) !== 0) splits.push(`<div class="text-amber-700 font-semibold"><span>Acct</span>: ₪${Number(nis.account).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
                 const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
                 const safeOrderJson = JSON.stringify(o).replace(/'/g, '&#39;');
                 const safeOrderId = escapeHtml(o.orderId || '');
@@ -3426,7 +3436,7 @@ if (typeof renderAdminPendingEditsPanel === 'function') {
                         <td class="p-4 font-medium">${escapeHtml(o.customerName || '')}</td>
                         <td class="p-4 font-mono text-[11px]">${escapeHtml(o.serialNumbers || '')}</td>
                         <td class="p-4 whitespace-nowrap">${escapeHtml(o.divisionTier || '')} ${o.taxEnabled === 'Yes' ? '(+18% VAT)' : ''}</td>
-                        <td class="p-4 font-serif font-bold text-sm whitespace-nowrap ${isRet ? 'text-red-700' : ''}">$${Number(o.finalTotal || 0).toLocaleString()}</td>
+                        <td class="p-4 font-serif font-bold text-sm whitespace-nowrap ${isRet ? 'text-red-700' : ''}">₪${Number(nis.total || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         <td class="p-4 text-[11px] space-y-0.5 whitespace-nowrap">${splits.join('') || '-'}</td>
                         <td class="p-4 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5 justify-end">
@@ -5275,33 +5285,44 @@ const existingOrder = (portalData.orders || []).find(o => String(o.orderId) === 
             order_summary: 'פירוט הזמנה'
         };
 
+        
         function extractOrderNisBreakdown(order) {
             if (order.nisPayments) {
                 return order.nisPayments;
             }
             const notes = String(order.paymentNotes || '');
+            const lockedMatch = notes.match(/LOCKED_ILS\|total=([-\d.]+)\|rate=([-\d.]+)/);
+            const lockedTotal = lockedMatch ? parseFloat(lockedMatch[1]) : null;
+            const lockedRate = (lockedMatch && parseFloat(lockedMatch[2]) > 0)
+                ? parseFloat(lockedMatch[2])
+                : ILS_FIXED_RATE;
+
             const match = notes.match(/NIS_SPLIT\|cash=([-\d.]+)\|check=([-\d.]+)\|bank=([-\d.]+)\|acct=([-\d.]+)\|total=([-\d.]+)/);
             if (match) {
+                const splitTotal = parseFloat(match[5]);
                 return {
                     cash: parseFloat(match[1]) || 0,
                     check: parseFloat(match[2]) || 0,
                     bank: parseFloat(match[3]) || 0,
                     account: parseFloat(match[4]) || 0,
-                    total: parseFloat(match[5]) || 0
+                    total: (lockedTotal !== null && !Number.isNaN(lockedTotal)) ? lockedTotal : (splitTotal || 0)
                 };
             }
             return {
-                cash: (Number(order.cashPaid) || 0) * ILS_FIXED_RATE,
-                check: (Number(order.checkPaid) || 0) * ILS_FIXED_RATE,
-                bank: (Number(order.bankPaid) || 0) * ILS_FIXED_RATE,
-                account: (Number(order.accountOwed) || 0) * ILS_FIXED_RATE,
-                total: (Number(order.finalTotal) || 0) * ILS_FIXED_RATE
+                cash: (Number(order.cashPaid) || 0) * lockedRate,
+                check: (Number(order.checkPaid) || 0) * lockedRate,
+                bank: (Number(order.bankPaid) || 0) * lockedRate,
+                account: (Number(order.accountOwed) || 0) * lockedRate,
+                total: (lockedTotal !== null && !Number.isNaN(lockedTotal))
+                    ? lockedTotal
+                    : (Number(order.finalTotal) || 0) * lockedRate
             };
         }
 
         function getCleanCustomerNotes(rawNotes) {
             return String(rawNotes || '')
                 .replace(/\s*•?\s*NIS_SPLIT\|[^\s•]+/g, '')
+                .replace(/\s*•?\s*LOCKED_ILS\|[^\s•]+/g, '')
                 .replace(/\s*•?\s*Cash excl\. tax:[^•]+/g, '')
                 .replace(/\s*•?\s*Cash incl\. tax:[^•]+/g, '')
                 .trim();
