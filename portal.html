@@ -369,9 +369,14 @@
                                 <span>Discount (<span id="summary-discount-label">0%</span>):</span>
                                 <span id="summary-discount-amt">-₪0.00</span>
                             </div>
-                            <div class="flex justify-between font-medium text-charcoal">
+                            <div class="flex items-center justify-between gap-2 font-medium text-charcoal">
                                 <span>Subtotal after Discount:</span>
-                                <span id="summary-subtotal">₪0.00</span>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-xs font-semibold text-charcoal">₪</span>
+                                    <input type="number" id="summary-subtotal" step="0.01" min="0" value="0.00"
+                                           oninput="handleEditableSubtotalIlsInput(this.value)"
+                                           class="w-28 px-2 py-1 bg-white border border-champagne text-right text-xs font-bold text-charcoal focus:outline-none">
+                                </div>
                             </div>
                             <div class="flex justify-between text-muted">
                                 <span>VAT Tax (18%):</span>
@@ -2651,7 +2656,10 @@
                         <div class="flex items-center gap-4">
                             <div class="text-right">
                                 ${divisor !== 1 ? `<span class="text-[11px] text-muted line-through block">$${item.price.toLocaleString()}</span>` : ''}
-                                <span class="font-serif text-base font-bold text-charcoal">$${adjusted.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                                <span class="font-serif text-base font-bold text-charcoal block">$${adjusted.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                                <span class="text-[10px] font-sans font-normal italic text-muted leading-tight block mt-0.5">
+                                    ₪${(adjusted * ILS_FIXED_RATE * (1 + TAX_RATE)).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} including tax
+                                </span>
                             </div>
                             <button onclick="removeFromCart('${item.id}')" class="text-muted hover:text-red-600 p-1">
                                 <i class="fas fa-times"></i>
@@ -2742,12 +2750,59 @@
                 if (clearDiscBtn) clearDiscBtn.classList.add('hidden');
             }
 
-            document.getElementById('summary-subtotal').textContent = `₪${subtotalIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+const subInput = document.getElementById('summary-subtotal');
+            if (subInput && document.activeElement !== subInput) {
+                subInput.value = subtotalIls.toFixed(2);
+            }
             document.getElementById('summary-tax').textContent = `₪${taxAmountIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
             document.getElementById('summary-final-ils').textContent = `₪${finalTotalIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
 
             recalculatePayments();
             return { originalTotal, divisor, tierSubtotal, discountUsd, discountLabel, subtotal, taxAmount, finalTotal, finalTotalIls };
+        }
+        function handleEditableSubtotalIlsInput(rawIlsValue) {
+            const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+            if (originalTotalUsd <= 0) return;
+
+            const desiredSubtotalIls = parseFloat(rawIlsValue);
+            if (!Number.isFinite(desiredSubtotalIls) || desiredSubtotalIls <= 0) return;
+
+            const desiredSubtotalUsd = desiredSubtotalIls / ILS_FIXED_RATE;
+            const { discountUsd } = computeDiscountUsd(originalTotalUsd);
+            const targetPreDiscountUsd = desiredSubtotalUsd + discountUsd;
+            if (targetPreDiscountUsd <= 0) return;
+
+            const computedDivisor = Number((originalTotalUsd / targetPreDiscountUsd).toFixed(2));
+            if (!Number.isFinite(computedDivisor) || computedDivisor <= 0) return;
+
+            activeDivision = 'custom';
+            const customInput = document.getElementById('custom-div-input');
+            const customWrapper = document.getElementById('custom-div-wrapper');
+            if (customWrapper) customWrapper.classList.remove('hidden');
+            if (customInput) customInput.value = computedDivisor;
+
+            document.querySelectorAll('.div-btn').forEach(btn => {
+                if (btn.dataset.div === 'custom') {
+                    btn.classList.add('border-charcoal', 'bg-charcoal', 'text-ivory');
+                    btn.classList.remove('border-cream', 'bg-ivory');
+                } else {
+                    btn.classList.remove('border-charcoal', 'bg-charcoal', 'text-ivory');
+                    btn.classList.add('border-cream', 'bg-ivory');
+                }
+            });
+
+            const tierSubtotal = originalTotalUsd / computedDivisor;
+            const subtotal = Math.max(0, tierSubtotal - discountUsd);
+            const taxAmount = subtotal * TAX_RATE;
+            const finalTotal = subtotal + taxAmount;
+            const finalTotalIls = finalTotal * ILS_FIXED_RATE;
+
+            document.getElementById('summary-tier-label').textContent = `÷ ${computedDivisor}`;
+            document.getElementById('summary-tier-price').textContent = `$${tierSubtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('summary-tax').textContent = `₪${(taxAmount * ILS_FIXED_RATE).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('summary-final-ils').textContent = `₪${finalTotalIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+            recalculatePayments();
         }
 
         function getFinalTotalIlsNumber() {
