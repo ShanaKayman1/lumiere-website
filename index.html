@@ -71,7 +71,10 @@
                 <button onclick="switchPage('contact')" class="hover:text-champagne transition">Contact</button>
             </nav>
 
-            <div class="flex items-center space-x-5">
+            <div class="flex items-center space-x-4">
+                <button id="catalog-account-btn" onclick="handleHeaderAccountClick()" class="text-xs tracking-wider font-medium border border-cream bg-white px-3.5 py-2 hover:border-champagne transition">
+                    כניסה / הרשמה
+                </button>
                 <button onclick="openFavoritesModal()" class="relative p-2 hover:text-champagne transition" title="Wishlist">
                     <i class="far fa-heart text-xl"></i>
                     <span id="favorites-badge" class="absolute top-0 right-0 bg-champagne text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold hidden">0</span>
@@ -708,5 +711,289 @@
         });
     </script>
     <script src="app.js"></script>
+    <!-- EXCLUSIVE HEBREW CATALOG SIGNUP & LOGIN MODAL -->
+    <style>
+        body:not(.catalog-unlocked) #page-catalog,
+        body:not(.catalog-unlocked) #page-model-variants {
+            display: none !important;
+        }
+    </style>
+
+    <div id="catalog-auth-modal" dir="rtl" onclick="if (event.target === this) closeCatalogAuthModal()"
+         class="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-md my-auto border border-cream shadow-2xl p-7 sm:p-9 space-y-6 relative text-right">
+            <button type="button" onclick="closeCatalogAuthModal()"
+                    class="absolute top-4 left-4 w-9 h-9 bg-ivory flex items-center justify-center text-muted hover:text-charcoal transition">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="text-center space-y-1.5 pt-1">
+                <span class="text-[11px] uppercase tracking-[0.25em] text-champagne-dark font-semibold block">LUMIÈRE B2B &amp; VIP</span>
+                <h2 class="font-serif text-2xl text-charcoal font-bold">קטלוג היהלומים הבלעדי</h2>
+                <p class="text-xs text-muted">הצפייה בקטלוג ובמלאי החי הינה ללקוחות רשומים בלבד</p>
+            </div>
+
+            <!-- Tabs: Login vs Signup -->
+            <div class="grid grid-cols-2 border border-cream bg-ivory p-1 text-xs font-semibold">
+                <button type="button" id="auth-tab-signup" onclick="switchCatalogAuthTab('signup')"
+                        class="py-2.5 bg-charcoal text-ivory transition">
+                    הרשמה לקטלוג
+                </button>
+                <button type="button" id="auth-tab-login" onclick="switchCatalogAuthTab('login')"
+                        class="py-2.5 text-muted hover:text-charcoal transition">
+                    התחברות
+                </button>
+            </div>
+
+            <div id="catalog-auth-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 p-3 text-center"></div>
+
+            <!-- SIGNUP FORM (HEBREW) -->
+            <form id="catalog-signup-form" onsubmit="submitCatalogSignup(event)" class="space-y-3.5 text-xs">
+                <div>
+                    <label class="block text-charcoal font-semibold mb-1">ח.פ / עוסק מורשה *</label>
+                    <input type="text" id="cat-reg-company-id" required inputmode="numeric" placeholder="לדוגמה: 515123456"
+                           class="w-full p-3 bg-ivory border border-cream focus:outline-none focus:border-champagne">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-charcoal font-semibold mb-1">שם מלא / שם העסק *</label>
+                        <input type="text" id="cat-reg-fullname" required placeholder="שם פרטי ומשפחה"
+                               class="w-full p-3 bg-ivory border border-cream focus:outline-none focus:border-champagne">
+                    </div>
+                    <div>
+                        <label class="block text-charcoal font-semibold mb-1">איש קשר *</label>
+                        <input type="text" id="cat-reg-poc" required placeholder="שם איש הקשר"
+                               class="w-full p-3 bg-ivory border border-cream focus:outline-none focus:border-champagne">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-charcoal font-semibold mb-1">מספר טלפון *</label>
+                    <input type="tel" id="cat-reg-phone" required placeholder="050-0000000"
+                           class="w-full p-3 bg-ivory border border-cream focus:outline-none focus:border-champagne">
+                </div>
+                <div>
+                    <label class="block text-charcoal font-semibold mb-1">אימייל (ישמש להתחברות) *</label>
+                    <input type="email" id="cat-reg-email" required dir="ltr" placeholder="name@email.com"
+                           class="w-full p-3 bg-ivory border border-cream text-left focus:outline-none focus:border-champagne">
+                </div>
+                <div>
+                    <label class="block text-charcoal font-semibold mb-1">בחירת סיסמה *</label>
+                    <input type="password" id="cat-reg-password" required minlength="4" dir="ltr" placeholder="לפחות 4 תווים"
+                           class="w-full p-3 bg-ivory border border-cream text-left focus:outline-none focus:border-champagne">
+                </div>
+
+                <button type="submit" id="cat-signup-btn"
+                        class="w-full bg-charcoal text-ivory py-4 text-xs font-bold tracking-wider hover:bg-champagne transition">
+                    הרשמה וכניסה לקטלוג
+                </button>
+            </form>
+
+            <!-- LOGIN FORM (HEBREW) -->
+            <form id="catalog-login-form" onsubmit="submitCatalogLogin(event)" class="hidden space-y-4 text-xs">
+                <div>
+                    <label class="block text-charcoal font-semibold mb-1">אימייל *</label>
+                    <input type="email" id="cat-login-email" required dir="ltr" placeholder="name@email.com"
+                           class="w-full p-3 bg-ivory border border-cream text-left focus:outline-none focus:border-champagne">
+                </div>
+                <div>
+                    <label class="block text-charcoal font-semibold mb-1">סיסמה *</label>
+                    <input type="password" id="cat-login-password" required dir="ltr" placeholder="••••••"
+                           class="w-full p-3 bg-ivory border border-cream text-left focus:outline-none focus:border-champagne">
+                </div>
+
+                <button type="submit" id="cat-login-btn"
+                        class="w-full bg-charcoal text-ivory py-4 text-xs font-bold tracking-wider hover:bg-champagne transition">
+                    כניסה לקטלוג
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const CATALOG_USER_KEY = 'lumiere_catalog_customer_v1';
+            const KNOWN_DEVICE_KEY = 'lumiere_catalog_has_registered';
+            let pendingTargetPage = 'catalog';
+
+            function getSavedCatalogUser() {
+                try {
+                    const raw = localStorage.getItem(CATALOG_USER_KEY);
+                    const parsed = raw ? JSON.parse(raw) : null;
+                    return (parsed && parsed.email) ? parsed : null;
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function syncCatalogAuthUi() {
+                const user = getSavedCatalogUser();
+                const btn = document.getElementById('catalog-account-btn');
+                if (user) {
+                    document.body.classList.add('catalog-unlocked');
+                    if (btn) {
+                        btn.textContent = `שלום, ${user.pointOfContact || user.fullName} • התנתק`;
+                        btn.dir = 'rtl';
+                    }
+                } else {
+                    document.body.classList.remove('catalog-unlocked');
+                    if (btn) {
+                        btn.textContent = 'כניסה / הרשמה';
+                        btn.dir = 'rtl';
+                    }
+                }
+            }
+
+            window.openCatalogAuthModal = function(defaultTab) {
+                const tab = defaultTab || (localStorage.getItem(KNOWN_DEVICE_KEY) ? 'login' : 'signup');
+                switchCatalogAuthTab(tab);
+                document.getElementById('catalog-auth-modal').classList.remove('hidden');
+            };
+
+            window.closeCatalogAuthModal = function() {
+                document.getElementById('catalog-auth-modal').classList.add('hidden');
+            };
+
+            window.switchCatalogAuthTab = function(tab) {
+                const isSignup = tab === 'signup';
+                document.getElementById('catalog-signup-form').classList.toggle('hidden', !isSignup);
+                document.getElementById('catalog-login-form').classList.toggle('hidden', isSignup);
+
+                document.getElementById('auth-tab-signup').className = isSignup
+                    ? 'py-2.5 bg-charcoal text-ivory transition'
+                    : 'py-2.5 text-muted hover:text-charcoal transition';
+                document.getElementById('auth-tab-login').className = !isSignup
+                    ? 'py-2.5 bg-charcoal text-ivory transition'
+                    : 'py-2.5 text-muted hover:text-charcoal transition';
+
+                const errEl = document.getElementById('catalog-auth-error');
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+            };
+
+            window.handleHeaderAccountClick = function() {
+                const user = getSavedCatalogUser();
+                if (user) {
+                    if (confirm('האם להתנתק מהקטלוג?')) {
+                        localStorage.removeItem(CATALOG_USER_KEY);
+                        syncCatalogAuthUi();
+                        window.switchPage('home');
+                    }
+                } else {
+                    pendingTargetPage = 'catalog';
+                    openCatalogAuthModal();
+                }
+            };
+
+            async function postCatalogAuth(payload) {
+                const apiUrl = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.apiUrl) || '';
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.status !== 'success') {
+                    throw new Error(data.message || 'אירעה שגיאה, נא לנסות שוב.');
+                }
+                return data;
+            }
+
+            function finishCatalogAuthSuccess(customer) {
+                localStorage.setItem(CATALOG_USER_KEY, JSON.stringify(customer));
+                localStorage.setItem(KNOWN_DEVICE_KEY, '1');
+                syncCatalogAuthUi();
+                closeCatalogAuthModal();
+                window.switchPage(pendingTargetPage || 'catalog');
+            }
+
+            window.submitCatalogSignup = async function(e) {
+                e.preventDefault();
+                const btn = document.getElementById('cat-signup-btn');
+                const errEl = document.getElementById('catalog-auth-error');
+                errEl.classList.add('hidden');
+                btn.disabled = true;
+                btn.textContent = 'רושם ומחבר לקטלוג...';
+
+                try {
+                    const data = await postCatalogAuth({
+                        action: 'catalogSignup',
+                        signup: {
+                            companyId: document.getElementById('cat-reg-company-id').value.trim(),
+                            fullName: document.getElementById('cat-reg-fullname').value.trim(),
+                            pointOfContact: document.getElementById('cat-reg-poc').value.trim(),
+                            phone: document.getElementById('cat-reg-phone').value.trim(),
+                            email: document.getElementById('cat-reg-email').value.trim(),
+                            password: document.getElementById('cat-reg-password').value.trim()
+                        }
+                    });
+                    e.target.reset();
+                    finishCatalogAuthSuccess(data.customer);
+                } catch (err) {
+                    errEl.textContent = err.message;
+                    errEl.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'הרשמה וכניסה לקטלוג';
+                }
+            };
+
+            window.submitCatalogLogin = async function(e) {
+                e.preventDefault();
+                const btn = document.getElementById('cat-login-btn');
+                const errEl = document.getElementById('catalog-auth-error');
+                errEl.classList.add('hidden');
+                btn.disabled = true;
+                btn.textContent = 'מתחבר...';
+
+                try {
+                    const data = await postCatalogAuth({
+                        action: 'catalogLogin',
+                        email: document.getElementById('cat-login-email').value.trim(),
+                        password: document.getElementById('cat-login-password').value.trim()
+                    });
+                    e.target.reset();
+                    finishCatalogAuthSuccess(data.customer);
+                } catch (err) {
+                    errEl.textContent = err.message;
+                    errEl.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'כניסה לקטלוג';
+                }
+            };
+
+            // Wrap switchPage & wishlist so Catalog is strictly gated
+            const _baseSwitchPage = window.switchPage;
+            window.switchPage = function(pageId) {
+                if ((pageId === 'catalog' || pageId === 'model-variants') && !getSavedCatalogUser()) {
+                    pendingTargetPage = 'catalog';
+                    openCatalogAuthModal();
+                    return;
+                }
+                if (typeof _baseSwitchPage === 'function') {
+                    _baseSwitchPage(pageId);
+                }
+                if (pageId === 'catalog') {
+                    setTimeout(() => {
+                        document.querySelectorAll('#product-grid > div').forEach(el => el.classList.add('is-visible'));
+                    }, 120);
+                }
+            };
+
+            const _baseOpenFavorites = window.openFavoritesModal;
+            if (typeof _baseOpenFavorites === 'function') {
+                window.openFavoritesModal = function() {
+                    if (!getSavedCatalogUser()) {
+                        pendingTargetPage = 'catalog';
+                        openCatalogAuthModal();
+                        return;
+                    }
+                    _baseOpenFavorites();
+                };
+            }
+
+            syncCatalogAuthUi();
+        })();
+    </script>
 </body>
 </html>
