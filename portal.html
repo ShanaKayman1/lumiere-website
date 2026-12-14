@@ -237,21 +237,44 @@
         <!-- MAIN CONTENT -->
         <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 flex-1">
 
-            <!-- TAB 1: POS & NEW ORDER -->
-            <div id="view-pos" class="tab-view grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <!-- Left Column: Scanner + Cart Items -->
-                <div class="lg:col-span-7 space-y-6">
+           <!-- TAB 1: POS & NEW ORDER -->
+            <div id="view-pos" class="tab-view grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+                <!-- Mobile Quick-Jump Step Bar (Visible on phones/tablets only) -->
+                <div class="lg:hidden sticky top-[96px] z-20 bg-charcoal text-ivory p-2 rounded-sm shadow-md grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+                    <button type="button" onclick="document.getElementById('pos-step-scan').scrollIntoView({behavior:'smooth', block:'start'})"
+                            class="py-2 px-2 bg-gray-800 hover:bg-champagne hover:text-white rounded-sm truncate">
+                        <i class="fas fa-barcode mr-1 text-champagne"></i> POS
+                    </button>
+                    <button type="button" onclick="document.getElementById('pos-step-price').scrollIntoView({behavior:'smooth', block:'start'})"
+                            class="py-2 px-2 bg-gray-800 hover:bg-champagne hover:text-white rounded-sm truncate">
+                        2. Price
+                    </button>
+                    <button type="button" onclick="document.getElementById('pos-step-pay').scrollIntoView({behavior:'smooth', block:'start'})"
+                            class="py-2 px-2 bg-emerald-700 text-white rounded-sm truncate">
+                        3. Cash / Pay
+                    </button>
+                </div>
+
+                <!-- Left Column: Scanner + Cart Items (Sticky on Desktop) -->
+                <div id="pos-step-scan" class="lg:col-span-7 space-y-5 lg:sticky lg:top-28 scroll-mt-36">
                     <!-- Bluetooth Scanner & Live Autocomplete Box -->
-                    <div class="bg-white p-6 border border-cream shadow-sm space-y-3">
+                    <div class="bg-white p-6 border-2 border-champagne/50 shadow-sm space-y-3.5 rounded-sm">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <label for="scanner-input" class="text-xs uppercase tracking-widest font-semibold text-charcoal flex items-center gap-2">
-                                <i class="fas fa-barcode text-champagne-dark text-base"></i> Scan or Search Serial # (8...)
+                            <label for="scanner-input" class="text-xs sm:text-sm uppercase tracking-widest font-bold text-charcoal flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-full bg-champagne/20 text-champagne-dark inline-flex items-center justify-center shrink-0">
+                                    <i class="fas fa-barcode text-sm"></i>
+                                </span>
+                                <span>Scan or Search Serial # (8...)</span>
                             </label>
                             <div class="flex items-center gap-2">
-                                <button type="button" onclick="toggleScannerKeyboard()" class="text-[11px] text-muted hover:text-charcoal border border-cream px-2 py-0.5">
+                                <button type="button" onclick="toggleScannerKeyboard()" class="text-[11px] text-muted hover:text-charcoal border border-cream bg-ivory px-2.5 py-1 rounded-sm">
                                     <i class="far fa-keyboard mr-1"></i> Toggle Keyboard
                                 </button>
-                                <span class="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 font-medium">Scanner Ready</span>
+                                <span class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-semibold rounded-sm inline-flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span>Scanner Ready</span>
+                                </span>
                             </div>
                         </div>
 
@@ -259,26 +282,30 @@
                             <form onsubmit="handleScanSubmit(event)" class="flex gap-2">
                                 <input type="text" id="scanner-input" placeholder="Scan tag or type 80446..." autocomplete="off"
                                        oninput="handleScannerInput()" onfocus="handleScannerInput()"
-                                       class="flex-1 px-4 py-3.5 bg-ivory border-2 border-champagne/60 text-lg font-mono font-semibold focus:outline-none focus:border-champagne">
-                                <button type="submit" class="bg-charcoal text-ivory px-6 py-3.5 text-xs uppercase tracking-widest font-medium hover:bg-champagne transition">
+                                       class="flex-1 px-4 py-3.5 bg-ivory border-2 border-champagne text-lg sm:text-xl font-mono font-bold focus:outline-none focus:bg-white focus:border-charcoal rounded-sm">
+                                <button type="submit" class="bg-champagne text-white px-7 py-3.5 text-xs sm:text-sm uppercase tracking-widest font-bold hover:bg-champagne-dark transition shadow-sm rounded-sm">
                                     Add
                                 </button>
                             </form>
 
                             <!-- Live Autocomplete Dropdown -->
-                            <div id="scanner-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 bg-white border border-champagne shadow-xl max-h-72 overflow-y-auto divide-y divide-cream"></div>
+                            <div id="scanner-suggestions" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 bg-white border-2 border-champagne shadow-2xl max-h-72 overflow-y-auto divide-y divide-cream rounded-sm"></div>
                         </div>
 
                         <p class="text-[11px] text-muted">Type digits or model name to tap from your stock dropdown, or scan a tag with a Bluetooth scanner.</p>
                     </div>
 
                     <!-- Active Order Items -->
-                    <div class="bg-white border border-cream shadow-sm">
-                        <div class="p-5 border-b border-cream flex items-center justify-between">
-                            <h2 class="font-serif text-xl">Order Items (<span id="cart-count">0</span>)</h2>
-                            <button onclick="clearCart()" class="text-xs text-muted hover:text-red-600 underline">Clear All</button>
+                    <div class="bg-white border border-cream shadow-sm rounded-sm overflow-hidden">
+                        <div class="p-4 sm:px-6 bg-ivory/70 border-b border-cream flex items-center justify-between">
+                            <h2 class="font-serif text-xl font-bold text-charcoal">
+                                <span>Order Items</span> (<span id="cart-count" class="text-champagne-dark">0</span>)
+                            </h2>
+                            <button onclick="clearCart()" class="text-xs font-medium text-muted hover:text-red-600 px-2.5 py-1 border border-cream bg-white rounded-sm">
+                                Clear All
+                            </button>
                         </div>
-                        <div id="cart-items-container" class="divide-y divide-cream">
+                        <div id="cart-items-container" class="divide-y divide-cream max-h-[500px] overflow-y-auto">
                             <div class="p-12 text-center text-muted text-sm">
                                 Scan or search a serial number starting with <strong class="text-charcoal">8...</strong> to begin an order.
                             </div>
@@ -286,157 +313,185 @@
                     </div>
                 </div>
 
-                <!-- Right Column: Customer, Pricing Division, Taxed Total & Split Payment -->
-                <div class="lg:col-span-5 space-y-6">
+                <!-- Right Column: Guided 1 → 2 → 3 Checkout Flow -->
+                <div class="lg:col-span-5 space-y-5">
                     <!-- Step 1: Customer Selection -->
-                    <div class="bg-white p-6 border border-cream shadow-sm space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">1. Customer</h3>
-                            <button onclick="openNewCustomerModal()" class="text-xs text-champagne-dark font-semibold hover:underline">
+                    <div class="bg-white p-5 sm:p-6 border border-cream shadow-sm space-y-3.5 rounded-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-6 h-6 rounded-full bg-charcoal text-ivory text-xs font-bold inline-flex items-center justify-center shrink-0">1</span>
+                                <h3 class="text-xs sm:text-sm uppercase tracking-widest font-bold text-charcoal">1. Customer</h3>
+                            </div>
+                            <button onclick="openNewCustomerModal()" class="text-xs bg-champagne/15 text-champagne-dark border border-champagne/40 px-3 py-1.5 font-bold hover:bg-champagne hover:text-white transition rounded-sm">
                                 + New Customer
                             </button>
                         </div>
-                        <select id="pos-customer-select" onchange="updateCustomerBalanceBanner()" class="w-full p-3 bg-ivory border border-cream text-sm focus:outline-none focus:border-champagne">
+                        <select id="pos-customer-select" onchange="updateCustomerBalanceBanner()" class="w-full p-3.5 bg-ivory border-2 border-cream text-sm font-medium focus:outline-none focus:border-champagne rounded-sm">
                             <option value="">-- Walk-In / Select Customer --</option>
                         </select>
-                        <div id="selected-customer-balance" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-900 p-2.5 flex justify-between">
+                        <div id="selected-customer-balance" class="hidden text-xs bg-amber-50 border-l-4 border-l-amber-500 border border-amber-200 text-amber-950 p-3 flex justify-between items-center rounded-sm">
                             <span>Existing Account Balance Owed:</span>
-                            <strong id="selected-customer-balance-amt">$0</strong>
+                            <strong id="selected-customer-balance-amt" class="text-sm font-bold">$0</strong>
                         </div>
                     </div>
 
                     <!-- Step 2: Division Tier & Standard Taxed Total -->
-                    <div class="bg-white p-6 border border-cream shadow-sm space-y-5">
-                        <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">2. Price Tier &amp; Total Due</h3>
+                    <div id="pos-step-price" class="bg-white p-5 sm:p-6 border border-cream shadow-sm space-y-5 rounded-sm scroll-mt-36">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-full bg-charcoal text-ivory text-xs font-bold inline-flex items-center justify-center shrink-0">2</span>
+                            <h3 class="text-xs sm:text-sm uppercase tracking-widest font-bold text-charcoal">2. Price Tier &amp; Total Due</h3>
+                        </div>
 
                         <div>
-                            <label class="block text-[11px] uppercase tracking-wider text-muted mb-2">Divide Original Price By:</label>
+                            <label class="block text-[11px] uppercase tracking-wider font-semibold text-muted mb-2">Divide Original Price By:</label>
                             <div class="grid grid-cols-3 gap-2">
-                                <button type="button" onclick="setDivision(1)" data-div="1" class="div-btn py-2.5 text-xs font-semibold border border-charcoal bg-charcoal text-ivory">Original (÷1)</button>
-                                <button type="button" onclick="setDivision(2)" data-div="2" class="div-btn py-2.5 text-xs font-semibold border border-cream bg-ivory hover:border-champagne">÷ 2</button>
-                                <button type="button" onclick="setDivision(3)" data-div="3" class="div-btn py-2.5 text-xs font-semibold border border-cream bg-ivory hover:border-champagne">÷ 3</button>
-                                <button type="button" onclick="setDivision(3.4)" data-div="3.4" class="div-btn py-2.5 text-xs font-semibold border border-cream bg-ivory hover:border-champagne">÷ 3.4</button>
-                                <button type="button" onclick="setDivision(3.6)" data-div="3.6" class="div-btn py-2.5 text-xs font-semibold border border-cream bg-ivory hover:border-champagne">÷ 3.6</button>
-                                <button type="button" onclick="setDivision('custom')" data-div="custom" class="div-btn py-2.5 text-xs font-semibold border border-cream bg-ivory hover:border-champagne">Custom</button>
+                                <button type="button" onclick="setDivision(1)" data-div="1" class="div-btn py-3 text-xs sm:text-sm font-bold border border-charcoal bg-charcoal text-ivory rounded-sm">Original (÷1)</button>
+                                <button type="button" onclick="setDivision(2)" data-div="2" class="div-btn py-3 text-xs sm:text-sm font-bold border border-cream bg-ivory hover:border-champagne rounded-sm">÷ 2</button>
+                                <button type="button" onclick="setDivision(3)" data-div="3" class="div-btn py-3 text-xs sm:text-sm font-bold border border-cream bg-ivory hover:border-champagne rounded-sm">÷ 3</button>
+                                <button type="button" onclick="setDivision(3.4)" data-div="3.4" class="div-btn py-3 text-xs sm:text-sm font-bold border border-cream bg-ivory hover:border-champagne rounded-sm">÷ 3.4</button>
+                                <button type="button" onclick="setDivision(3.6)" data-div="3.6" class="div-btn py-3 text-xs sm:text-sm font-bold border border-cream bg-ivory hover:border-champagne rounded-sm">÷ 3.6</button>
+                                <button type="button" onclick="setDivision('custom')" data-div="custom" class="div-btn py-3 text-xs sm:text-sm font-bold border border-cream bg-ivory hover:border-champagne rounded-sm">Custom</button>
                             </div>
-                            <div id="custom-div-wrapper" class="hidden mt-3">
-                                <label class="block text-[11px] text-muted mb-1">Enter Custom Divisor (e.g. 2.5):</label>
+                            <div id="custom-div-wrapper" class="hidden mt-3 bg-ivory p-3 border border-champagne/60 rounded-sm">
+                                <label class="block text-[11px] font-semibold text-charcoal mb-1">Enter Custom Divisor (e.g. 2.5):</label>
                                 <input type="number" id="custom-div-input" step="0.01" min="0.1" value="1" oninput="recalculateTotals()"
-                                       class="w-full p-2.5 bg-ivory border border-champagne text-sm font-semibold">
+                                       class="w-full p-2.5 bg-white border border-champagne text-sm font-bold rounded-sm">
                             </div>
                         </div>
 
-                        <!-- Seamless Discount Line (% or Fixed $ / ₪) -->
-                        <div class="pt-3 border-t border-cream space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <label for="pos-discount-input" class="text-[11px] uppercase tracking-wider text-muted font-semibold">
-                                    Discount (Optional)
+                        <!-- Collapsible Discount Drawer (% or Fixed $ / ₪) -->
+                        <details class="pt-3 border-t border-cream group">
+                            <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-semibold text-champagne-dark hover:text-charcoal select-none py-1">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <i class="fas fa-tag text-[11px]"></i>
+                                    <span>Discount (Optional)</span>
+                                </span>
+                                <i class="fas fa-chevron-down text-[10px] text-muted transition-transform group-open:rotate-180"></i>
+                            </summary>
+
+                            <div class="mt-2.5 space-y-2 bg-ivory/70 p-3 border border-cream rounded-sm">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label for="pos-discount-input" class="text-[11px] uppercase tracking-wider text-muted font-semibold">
+                                        Discount (Optional)
+                                    </label>
+                                    <div class="inline-flex border border-cream bg-white p-0.5 text-[10px] font-semibold">
+                                        <button type="button" onclick="setDiscountMode('percent')" data-disc-mode="percent"
+                                                class="disc-mode-btn px-2 py-0.5 bg-charcoal text-ivory">% Off</button>
+                                        <button type="button" onclick="setDiscountMode('fixed_usd')" data-disc-mode="fixed_usd"
+                                                class="disc-mode-btn px-2 py-0.5 text-muted hover:text-charcoal">$ Off</button>
+                                        <button type="button" onclick="setDiscountMode('fixed_ils')" data-disc-mode="fixed_ils"
+                                                class="disc-mode-btn px-2 py-0.5 text-muted hover:text-charcoal">₪ Off</button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="relative flex-1">
+                                        <span id="discount-prefix-symbol" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted">%</span>
+                                        <input type="number" id="pos-discount-input" step="0.01" min="0" placeholder="0"
+                                               oninput="recalculateTotals()"
+                                               class="w-full pl-7 pr-3 py-2 bg-white border border-cream text-xs font-semibold focus:outline-none focus:border-champagne">
+                                    </div>
+                                    <button type="button" id="clear-discount-btn" onclick="clearDiscount()"
+                                            class="hidden px-2.5 py-2 text-[11px] text-red-600 border border-red-200 bg-red-50">
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Totals Breakdown: Sub-lines + High-Contrast Hero Total -->
+                        <div class="space-y-3">
+                            <div class="bg-ivory p-4 border border-cream space-y-2.5 text-xs rounded-sm">
+                                <div class="flex justify-between text-muted">
+                                    <span>Original Catalog Total:</span>
+                                    <span id="summary-original">$0.00</span>
+                                </div>
+                                <div class="flex justify-between font-medium text-charcoal">
+                                    <span><span>Tier Price</span> (<span id="summary-tier-label">Original</span>):</span>
+                                    <span id="summary-tier-price">$0.00</span>
+                                </div>
+                                <div id="summary-discount-row" class="hidden flex justify-between font-semibold text-emerald-700">
+                                    <span><span>Discount</span> (<span id="summary-discount-label">0%</span>):</span>
+                                    <span id="summary-discount-amt">-₪0.00</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 font-semibold text-charcoal pt-2 border-t border-cream">
+                                    <label for="summary-subtotal" class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <span>Subtotal after Discount:</span>
+                                        <i class="fas fa-pen text-[10px] text-champagne-dark"></i>
+                                    </label>
+                                    <div class="flex items-center gap-1">
+                                        <span class="text-xs font-bold text-charcoal">₪</span>
+                                        <input type="number" id="summary-subtotal" step="0.01" min="0" value="0.00"
+                                               oninput="handleEditableSubtotalIlsInput(this.value)"
+                                               class="w-28 px-2.5 py-1.5 bg-white border-2 border-champagne/70 text-right text-sm font-bold text-charcoal focus:border-charcoal focus:outline-none rounded-sm">
+                                    </div>
+                                </div>
+                                <div class="flex justify-between text-muted">
+                                    <span>VAT Tax (18%):</span>
+                                    <span id="summary-tax">₪0.00</span>
+                                </div>
+                            </div>
+
+                            <!-- Hero Final Shekel Total Card -->
+                            <div class="bg-charcoal text-ivory p-4 rounded-sm flex items-center justify-between gap-3 shadow-sm">
+                                <label for="summary-final-ils" class="text-xs sm:text-sm font-serif font-bold text-champagne cursor-pointer leading-snug">
+                                    Total incl. VAT in NIS (× <span id="summary-rate-label">3.26</span>):
                                 </label>
-                                <div class="inline-flex border border-cream bg-ivory p-0.5 text-[10px] font-semibold">
-                                    <button type="button" onclick="setDiscountMode('percent')" data-disc-mode="percent"
-                                            class="disc-mode-btn px-2 py-0.5 bg-charcoal text-ivory">% Off</button>
-                                    <button type="button" onclick="setDiscountMode('fixed_usd')" data-disc-mode="fixed_usd"
-                                            class="disc-mode-btn px-2 py-0.5 text-muted hover:text-charcoal">$ Off</button>
-                                    <button type="button" onclick="setDiscountMode('fixed_ils')" data-disc-mode="fixed_ils"
-                                            class="disc-mode-btn px-2 py-0.5 text-muted hover:text-charcoal">₪ Off</button>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <div class="relative flex-1">
-                                    <span id="discount-prefix-symbol" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted">%</span>
-                                    <input type="number" id="pos-discount-input" step="0.01" min="0" placeholder="0"
-                                           oninput="recalculateTotals()"
-                                           class="w-full pl-7 pr-3 py-2 bg-ivory border border-cream text-xs font-semibold focus:outline-none focus:border-champagne">
-                                </div>
-                                <button type="button" id="clear-discount-btn" onclick="clearDiscount()"
-                                        class="hidden px-2.5 py-2 text-[11px] text-muted hover:text-red-600 border border-cream bg-ivory">
-                                    Clear
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Totals Breakdown: First 2 lines in USD, remaining lines in NIS -->
-                        <div class="bg-ivory p-4 border border-cream space-y-2 text-xs">
-                            <div class="flex justify-between text-muted">
-                                <span>Original Catalog Total:</span>
-                                <span id="summary-original">$0.00</span>
-                            </div>
-                            <div class="flex justify-between font-medium text-charcoal">
-                                <span>Tier Price (<span id="summary-tier-label">Original</span>):</span>
-                                <span id="summary-tier-price">$0.00</span>
-                            </div>
-                            <div id="summary-discount-row" class="hidden flex justify-between font-medium text-emerald-700">
-                                <span>Discount (<span id="summary-discount-label">0%</span>):</span>
-                                <span id="summary-discount-amt">-₪0.00</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-2 font-medium text-charcoal">
-                                <span>Subtotal after Discount:</span>
-                                <div class="flex items-center gap-1">
-                                    <span class="text-xs font-semibold text-charcoal">₪</span>
-                                    <input type="number" id="summary-subtotal" step="0.01" min="0" value="0.00"
-                                           oninput="handleEditableSubtotalIlsInput(this.value)"
-                                           class="w-28 px-2 py-1 bg-white border border-champagne text-right text-xs font-bold text-charcoal focus:outline-none">
-                                </div>
-                            </div>
-                            <div class="flex justify-between text-muted">
-                                <span>VAT Tax (18%):</span>
-                                <span id="summary-tax">₪0.00</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-2 text-base font-serif font-bold text-champagne-dark pt-2 border-t border-cream">
-                                <span>Total incl. VAT in NIS (× <span id="summary-rate-label">3.26</span>):</span>
-                                <div class="flex items-center gap-1 font-sans">
-                                    <span class="text-sm font-bold text-champagne-dark">₪</span>
+                                <div class="flex items-center gap-1.5 font-sans shrink-0">
+                                    <span class="text-lg font-bold text-champagne">₪</span>
                                     <input type="number" id="summary-final-ils" step="0.01" min="0" value="0.00"
                                            oninput="handleEditableFinalIlsInput(this.value)"
-                                           class="w-32 px-2 py-1 bg-white border border-champagne text-right text-sm font-bold text-champagne-dark focus:outline-none">
+                                           class="w-32 sm:w-36 px-2.5 py-1.5 bg-white border-2 border-champagne text-right text-lg font-bold text-charcoal focus:outline-none rounded-sm">
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Step 3: Guided Split Payment (in NIS ₪) -->
-                    <div class="bg-white p-6 border border-cream shadow-sm space-y-4">
+                    <div id="pos-step-pay" class="bg-white p-5 sm:p-6 border border-cream shadow-sm space-y-4 rounded-sm scroll-mt-36">
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-xs uppercase tracking-widest font-semibold text-charcoal">3. Payment (₪ NIS)</h3>
-                            <div class="flex items-center gap-3">
-                                <button type="button" onclick="fillRemainingTo('cash')" class="text-[11px] text-emerald-700 font-semibold hover:underline">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-6 h-6 rounded-full bg-charcoal text-ivory text-xs font-bold inline-flex items-center justify-center shrink-0">3</span>
+                                <h3 class="text-xs sm:text-sm uppercase tracking-widest font-bold text-charcoal">3. Payment (₪ NIS)</h3>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <button type="button" onclick="fillRemainingTo('cash')" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 font-semibold hover:bg-emerald-100 rounded-sm">
                                     Balance Cash
                                 </button>
-                                <button type="button" onclick="clearAllPayments()" class="text-[11px] text-muted hover:text-red-600 underline">
+                                <button type="button" onclick="clearAllPayments()" class="text-xs text-muted hover:text-red-600 underline">
                                     Reset
                                 </button>
                             </div>
                         </div>
 
                         <!-- One-Tap Full Order Shortcuts -->
-                        <div class="bg-ivory p-3 border border-cream space-y-2">
-                            <span class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Pay 100% of Order in 1 Tap:</span>
-                            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                        <div class="bg-ivory p-3.5 border border-cream space-y-2.5 rounded-sm">
+                            <span class="block text-[11px] uppercase tracking-wider text-charcoal font-bold">Pay 100% of Order in 1 Tap:</span>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
                                 <button type="button" onclick="payFullOrder('cash_tax')"
-                                        class="py-2 px-2.5 bg-charcoal text-ivory font-semibold hover:bg-champagne transition">
+                                        class="py-3 px-2.5 bg-emerald-700 text-white font-bold hover:bg-emerald-800 transition rounded-sm shadow-2xs">
                                     Full Cash (With Tax)
                                 </button>
                                 <button type="button" onclick="payFullOrder('cash_notax')"
-                                        class="py-2 px-2.5 bg-white border border-champagne text-charcoal font-semibold hover:bg-champagne hover:text-white transition">
+                                        class="py-3 px-2.5 bg-white border-2 border-emerald-600 text-emerald-900 font-bold hover:bg-emerald-50 transition rounded-sm">
                                     Full Cash (No Tax)
                                 </button>
                                 <button type="button" onclick="payFullOrder('bank')"
-                                        class="py-1.5 px-2 bg-white border border-cream text-charcoal hover:border-champagne">
+                                        class="py-2.5 px-2.5 bg-white border border-slate-300 text-slate-800 font-semibold hover:border-slate-500 rounded-sm">
                                     Full Bank Transfer
                                 </button>
                                 <button type="button" onclick="payFullOrder('account')"
-                                        class="py-1.5 px-2 bg-white border border-cream text-charcoal hover:border-champagne">
+                                        class="py-2.5 px-2.5 bg-amber-50 border border-amber-300 text-amber-950 font-semibold hover:bg-amber-100 rounded-sm">
                                     Full On Account
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Split Payment Fields -->
+                        <!-- Color-Coded Split Payment Fields -->
                         <div class="space-y-3 text-xs">
-                            <!-- Cash with Inline Tax Toggle -->
-                            <div class="bg-ivory/70 p-3 border border-cream space-y-2">
+                            <!-- Cash with Inline Tax Toggle (Emerald) -->
+                            <div class="bg-emerald-50/50 p-3.5 border border-emerald-200 border-l-4 border-l-emerald-600 space-y-2 rounded-sm">
                                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <label class="text-charcoal font-semibold">
+                                    <label for="pay-cash" class="text-charcoal font-bold text-xs sm:text-sm">
                                         <i class="fas fa-money-bill-wave mr-1 text-emerald-700"></i> Cash Given (₪)
                                     </label>
                                     <div class="inline-flex border border-cream bg-white p-0.5 text-[10px] font-semibold">
@@ -452,19 +507,19 @@
                                 </div>
                                 <input type="number" id="pay-cash" step="0.01" min="0" placeholder="Enter cash amount in ₪..."
                                        oninput="recalculatePayments()"
-                                       class="w-full p-2.5 bg-white border border-cream text-sm font-semibold focus:border-champagne focus:outline-none">
-                                <div id="cash-credit-hint" class="text-[11px] text-muted">Covers ₪0.00 of total due</div>
+                                       class="w-full p-2.5 bg-white border border-emerald-300 text-base font-bold focus:border-emerald-700 focus:outline-none rounded-sm">
+                                <div id="cash-credit-hint" class="text-[11px] text-emerald-900 font-medium">Covers ₪0.00 of total due</div>
                             </div>
 
-                            <!-- Multiple Checks Section -->
-                            <div class="bg-ivory/70 p-3 border border-cream space-y-2">
+                            <!-- Multiple Checks Section (Blue) -->
+                            <div class="bg-blue-50/50 p-3.5 border border-blue-200 border-l-4 border-l-blue-600 space-y-2 rounded-sm">
                                 <div class="flex items-center justify-between gap-2">
-                                    <label class="text-charcoal font-semibold">
-                                        <i class="fas fa-money-check-alt mr-1 text-blue-700"></i> Checks (₪)
-                                        <span id="checks-total-badge" class="ml-1.5 text-[11px] font-bold text-blue-800">(₪0.00)</span>
+                                    <label class="text-charcoal font-bold text-xs sm:text-sm">
+                                        <i class="fas fa-money-check-alt mr-1 text-blue-700"></i> <span>Checks (₪)</span>
+                                        <span id="checks-total-badge" class="ml-1 text-xs font-bold text-blue-800">(₪0.00)</span>
                                     </label>
                                     <button type="button" onclick="addCheckRow()"
-                                            class="px-2.5 py-1 bg-charcoal text-ivory text-[10px] uppercase tracking-wider font-semibold hover:bg-champagne transition">
+                                            class="px-3 py-1.5 bg-blue-700 text-white text-[11px] uppercase tracking-wider font-bold hover:bg-blue-800 transition rounded-sm">
                                         + Add Check
                                     </button>
                                 </div>
@@ -472,46 +527,46 @@
                                 <p id="no-checks-hint" class="text-[11px] text-muted">Click "+ Add Check" to record one or more checks with individual amounts and due dates.</p>
                             </div>
 
-                            <!-- Bank & On Account -->
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[11px] text-muted mb-1">Bank (₪)</label>
+                            <!-- Bank (Slate) & On Account (Amber) -->
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="bg-slate-50 p-3 border border-slate-200 border-l-4 border-l-slate-500 rounded-sm">
+                                    <label for="pay-bank" class="block text-xs font-bold text-slate-800 mb-1">Bank (₪)</label>
                                     <input type="number" id="pay-bank" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                                           class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+                                           class="w-full p-2 bg-white border border-slate-300 text-sm font-bold focus:border-slate-700 focus:outline-none rounded-sm">
                                 </div>
-                                <div>
-                                    <label class="block text-[11px] text-muted mb-1">On Account (₪)</label>
+                                <div class="bg-amber-50/60 p-3 border border-amber-200 border-l-4 border-l-amber-500 rounded-sm">
+                                    <label for="pay-account" class="block text-xs font-bold text-amber-950 mb-1">On Account (₪)</label>
                                     <input type="number" id="pay-account" step="0.01" min="0" placeholder="0.00" oninput="recalculatePayments()"
-                                           class="w-full p-2 bg-ivory border border-cream font-semibold focus:border-champagne focus:outline-none">
+                                           class="w-full p-2 bg-white border border-amber-300 text-sm font-bold focus:border-amber-600 focus:outline-none rounded-sm">
                                 </div>
                             </div>
                         </div>
 
                         <!-- Dynamic Remaining Balance + One-Tap "Put Rest In..." Bar -->
-                        <div id="remaining-action-box" class="bg-ivory p-3 border border-cream space-y-2 text-xs">
+                        <div id="remaining-action-box" class="bg-ivory p-3.5 border-2 border-cream space-y-2.5 text-xs rounded-sm">
                             <div class="flex items-center justify-between">
-                                <span class="text-muted font-medium">Remaining Balance (₪):</span>
+                                <span class="text-charcoal font-bold">Remaining Balance (₪):</span>
                                 <span id="unallocated-balance" class="font-serif text-base font-bold text-charcoal">₪0.00</span>
                             </div>
-                            <div id="quick-rest-buttons" class="hidden flex flex-wrap gap-1.5 pt-1">
+                            <div id="quick-rest-buttons" class="hidden flex flex-wrap gap-1.5 pt-2 border-t border-cream">
                                 <button type="button" onclick="fillRemainingTo('cash_notax')"
-                                        class="text-[10px] px-2 py-1 bg-amber-100 text-amber-950 font-semibold hover:opacity-80">
+                                        class="text-[11px] px-2.5 py-1.5 bg-amber-100 border border-amber-300 text-amber-950 font-bold hover:opacity-80 rounded-sm">
                                     + Rest Cash (No Tax)
                                 </button>
                                 <button type="button" onclick="fillRemainingTo('cash')"
-                                        class="text-[10px] px-2 py-1 bg-emerald-100 text-emerald-900 font-semibold hover:opacity-80">
+                                        class="text-[11px] px-2.5 py-1.5 bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold hover:opacity-80 rounded-sm">
                                     + Rest Cash (With Tax)
                                 </button>
                                 <button type="button" onclick="fillRemainingTo('check')"
-                                        class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
+                                        class="text-[11px] px-2.5 py-1.5 bg-blue-50 border border-blue-200 text-blue-900 font-bold hover:border-blue-400 rounded-sm">
                                     + Rest Check
                                 </button>
                                 <button type="button" onclick="fillRemainingTo('bank')"
-                                        class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
+                                        class="text-[11px] px-2.5 py-1.5 bg-white border border-slate-300 text-slate-800 font-bold hover:border-slate-500 rounded-sm">
                                     + Rest Bank
                                 </button>
                                 <button type="button" onclick="fillRemainingTo('account')"
-                                        class="text-[10px] px-2 py-1 bg-white border border-cream font-semibold hover:border-champagne">
+                                        class="text-[11px] px-2.5 py-1.5 bg-amber-50 border border-amber-300 text-amber-950 font-bold hover:border-amber-500 rounded-sm">
                                     + Rest On Account
                                 </button>
                             </div>
@@ -519,17 +574,16 @@
 
                         <div>
                             <input type="text" id="pay-notes" placeholder="Bank reference or additional payment notes..."
-                                   class="w-full p-2.5 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
+                                   class="w-full p-3 bg-ivory border border-cream text-xs sm:text-sm focus:outline-none focus:border-champagne rounded-sm">
                         </div>
 
                         <button type="button" id="complete-order-btn" onclick="submitOrder()"
-                                class="w-full bg-champagne text-white py-4 text-xs tracking-[0.2em] uppercase font-bold hover:bg-champagne-dark transition shadow-md">
+                                class="w-full bg-emerald-700 text-white py-4.5 sm:py-5 text-xs sm:text-sm tracking-[0.18em] uppercase font-bold hover:bg-emerald-800 transition shadow-lg rounded-sm">
                             Complete Sale &amp; Open תעודת משלוח
                         </button>
                     </div>
                 </div>
             </div>
-
             <!-- TAB 2A: MY STOCK (Merchant Assigned Items) -->
             <div id="view-mystock" class="tab-view hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 border border-cream">
