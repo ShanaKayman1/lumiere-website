@@ -711,7 +711,7 @@
         });
     </script>
     <script src="app.js"></script>
-    <!-- EXCLUSIVE HEBREW CATALOG SIGNUP & LOGIN MODAL -->
+  <!-- EXCLUSIVE HEBREW CATALOG SIGNUP & LOGIN MODAL -->
     <style>
         body:not(.catalog-unlocked) #page-catalog,
         body:not(.catalog-unlocked) #page-model-variants {
@@ -730,11 +730,11 @@
             <div class="text-center space-y-1.5 pt-1">
                 <span class="text-[11px] uppercase tracking-[0.25em] text-champagne-dark font-semibold block">LUMIÈRE B2B &amp; VIP</span>
                 <h2 class="font-serif text-2xl text-charcoal font-bold">קטלוג היהלומים הבלעדי</h2>
-                <p class="text-xs text-muted">הצפייה בקטלוג ובמלאי החי הינה ללקוחות רשומים בלבד</p>
+                <p class="text-xs text-muted">הצפייה בקטלוג ובמלאי הינה ללקוחות רשומים בלבד</p>
             </div>
 
             <!-- Tabs: Login vs Signup -->
-            <div class="grid grid-cols-2 border border-cream bg-ivory p-1 text-xs font-semibold">
+            <div id="catalog-auth-tabs" class="grid grid-cols-2 border border-cream bg-ivory p-1 text-xs font-semibold">
                 <button type="button" id="auth-tab-signup" onclick="switchCatalogAuthTab('signup')"
                         class="py-2.5 bg-charcoal text-ivory transition">
                     הרשמה לקטלוג
@@ -746,6 +746,7 @@
             </div>
 
             <div id="catalog-auth-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 p-3 text-center"></div>
+            <div id="catalog-auth-success" class="hidden text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 p-3 text-center"></div>
 
             <!-- SIGNUP FORM (HEBREW) -->
             <form id="catalog-signup-form" onsubmit="submitCatalogSignup(event)" class="space-y-3.5 text-xs">
@@ -777,8 +778,8 @@
                            class="w-full p-3 bg-ivory border border-cream text-left focus:outline-none focus:border-champagne">
                 </div>
                 <div>
-                    <label class="block text-charcoal font-semibold mb-1">בחירת סיסמה *</label>
-                    <input type="password" id="cat-reg-password" required minlength="4" dir="ltr" placeholder="לפחות 4 תווים"
+                    <label class="block text-charcoal font-semibold mb-1">בחירת סיסמה (לפחות 8 תווים) *</label>
+                    <input type="password" id="cat-reg-password" required minlength="8" dir="ltr" placeholder="לפחות 8 תווים"
                            class="w-full p-3 bg-ivory border border-cream text-left focus:outline-none focus:border-champagne">
                 </div>
 
@@ -796,8 +797,14 @@
                            class="w-full p-3 bg-ivory border border-cream text-left focus:outline-none focus:border-champagne">
                 </div>
                 <div>
-                    <label class="block text-charcoal font-semibold mb-1">סיסמה *</label>
-                    <input type="password" id="cat-login-password" required dir="ltr" placeholder="••••••"
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-charcoal font-semibold">סיסמה *</label>
+                        <button type="button" onclick="openForgotPasswordView()"
+                                class="text-[11px] text-champagne-dark hover:text-charcoal underline font-medium">
+                            שכחתי סיסמה?
+                        </button>
+                    </div>
+                    <input type="password" id="cat-login-password" required minlength="8" dir="ltr" placeholder="לפחות 8 תווים"
                            class="w-full p-3 bg-ivory border border-cream text-left focus:outline-none focus:border-champagne">
                 </div>
 
@@ -805,6 +812,30 @@
                         class="w-full bg-charcoal text-ivory py-4 text-xs font-bold tracking-wider hover:bg-champagne transition">
                     כניסה לקטלוג
                 </button>
+            </form>
+
+            <!-- FORGOT PASSWORD FORM (HEBREW) -->
+            <form id="catalog-forgot-form" onsubmit="submitCatalogForgotPassword(event)" class="hidden space-y-4 text-xs">
+                <div class="bg-ivory p-3.5 border border-cream text-muted leading-relaxed">
+                    הזינו את כתובת האימייל שאיתה נרשמתם, ונשלח אליכם את הסיסמה למייל מיד.
+                </div>
+                <div>
+                    <label class="block text-charcoal font-semibold mb-1">אימייל משויך לחשבון *</label>
+                    <input type="email" id="cat-forgot-email" required dir="ltr" placeholder="name@email.com"
+                           class="w-full p-3 bg-ivory border border-cream text-left focus:outline-none focus:border-champagne">
+                </div>
+
+                <button type="submit" id="cat-forgot-btn"
+                        class="w-full bg-charcoal text-ivory py-4 text-xs font-bold tracking-wider hover:bg-champagne transition">
+                    שלח את הסיסמה למייל
+                </button>
+
+                <div class="text-center pt-1">
+                    <button type="button" onclick="switchCatalogAuthTab('login')"
+                            class="text-xs text-muted hover:text-charcoal underline">
+                        חזרה להתחברות
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -823,6 +854,15 @@
                 } catch (_) {
                     return null;
                 }
+            }
+
+            function clearAuthMessages() {
+                const errEl = document.getElementById('catalog-auth-error');
+                const okEl = document.getElementById('catalog-auth-success');
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+                okEl.classList.add('hidden');
+                okEl.textContent = '';
             }
 
             function syncCatalogAuthUi() {
@@ -855,19 +895,29 @@
 
             window.switchCatalogAuthTab = function(tab) {
                 const isSignup = tab === 'signup';
+                const isForgot = tab === 'forgot';
+
+                document.getElementById('catalog-auth-tabs').classList.toggle('hidden', isForgot);
                 document.getElementById('catalog-signup-form').classList.toggle('hidden', !isSignup);
-                document.getElementById('catalog-login-form').classList.toggle('hidden', isSignup);
+                document.getElementById('catalog-login-form').classList.toggle('hidden', isSignup || isForgot);
+                document.getElementById('catalog-forgot-form').classList.toggle('hidden', !isForgot);
 
                 document.getElementById('auth-tab-signup').className = isSignup
                     ? 'py-2.5 bg-charcoal text-ivory transition'
                     : 'py-2.5 text-muted hover:text-charcoal transition';
-                document.getElementById('auth-tab-login').className = !isSignup
+                document.getElementById('auth-tab-login').className = (!isSignup && !isForgot)
                     ? 'py-2.5 bg-charcoal text-ivory transition'
                     : 'py-2.5 text-muted hover:text-charcoal transition';
 
-                const errEl = document.getElementById('catalog-auth-error');
-                errEl.classList.add('hidden');
-                errEl.textContent = '';
+                clearAuthMessages();
+            };
+
+            window.openForgotPasswordView = function() {
+                const typedLoginEmail = document.getElementById('cat-login-email').value.trim();
+                if (typedLoginEmail) {
+                    document.getElementById('cat-forgot-email').value = typedLoginEmail;
+                }
+                switchCatalogAuthTab('forgot');
             };
 
             window.handleHeaderAccountClick = function() {
@@ -908,9 +958,17 @@
 
             window.submitCatalogSignup = async function(e) {
                 e.preventDefault();
-                const btn = document.getElementById('cat-signup-btn');
+                clearAuthMessages();
                 const errEl = document.getElementById('catalog-auth-error');
-                errEl.classList.add('hidden');
+                const passVal = document.getElementById('cat-reg-password').value.trim();
+
+                if (passVal.length < 8) {
+                    errEl.textContent = 'הסיסמה חייבת להכיל לפחות 8 תווים.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                const btn = document.getElementById('cat-signup-btn');
                 btn.disabled = true;
                 btn.textContent = 'רושם ומחבר לקטלוג...';
 
@@ -923,7 +981,7 @@
                             pointOfContact: document.getElementById('cat-reg-poc').value.trim(),
                             phone: document.getElementById('cat-reg-phone').value.trim(),
                             email: document.getElementById('cat-reg-email').value.trim(),
-                            password: document.getElementById('cat-reg-password').value.trim()
+                            password: passVal
                         }
                     });
                     e.target.reset();
@@ -939,9 +997,17 @@
 
             window.submitCatalogLogin = async function(e) {
                 e.preventDefault();
-                const btn = document.getElementById('cat-login-btn');
+                clearAuthMessages();
                 const errEl = document.getElementById('catalog-auth-error');
-                errEl.classList.add('hidden');
+                const passVal = document.getElementById('cat-login-password').value.trim();
+
+                if (passVal.length < 8) {
+                    errEl.textContent = 'הסיסמה חייבת להכיל לפחות 8 תווים.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                const btn = document.getElementById('cat-login-btn');
                 btn.disabled = true;
                 btn.textContent = 'מתחבר...';
 
@@ -949,7 +1015,7 @@
                     const data = await postCatalogAuth({
                         action: 'catalogLogin',
                         email: document.getElementById('cat-login-email').value.trim(),
-                        password: document.getElementById('cat-login-password').value.trim()
+                        password: passVal
                     });
                     e.target.reset();
                     finishCatalogAuthSuccess(data.customer);
@@ -959,6 +1025,35 @@
                 } finally {
                     btn.disabled = false;
                     btn.textContent = 'כניסה לקטלוג';
+                }
+            };
+
+            window.submitCatalogForgotPassword = async function(e) {
+                e.preventDefault();
+                clearAuthMessages();
+                const emailVal = document.getElementById('cat-forgot-email').value.trim();
+                const btn = document.getElementById('cat-forgot-btn');
+                const errEl = document.getElementById('catalog-auth-error');
+                const okEl = document.getElementById('catalog-auth-success');
+
+                btn.disabled = true;
+                btn.textContent = 'שולח סיסמה למייל...';
+
+                try {
+                    const data = await postCatalogAuth({
+                        action: 'catalogForgotPassword',
+                        email: emailVal
+                    });
+                    document.getElementById('cat-login-email').value = emailVal;
+                    switchCatalogAuthTab('login');
+                    okEl.textContent = data.message || 'הסיסמה נשלחה לכתובת האימייל שלך.';
+                    okEl.classList.remove('hidden');
+                } catch (err) {
+                    errEl.textContent = err.message;
+                    errEl.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'שלח את הסיסמה למייל';
                 }
             };
 
