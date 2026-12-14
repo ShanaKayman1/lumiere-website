@@ -3749,34 +3749,25 @@ if (typeof renderAdminPendingEditsPanel === 'function') {
                 return;
             }
 
+            const existingCust = (portalData.customers || []).find(c => String(c.customerId) === String(updated.customerId));
+            if (existingCust && existingCust.merchant) {
+                updated.merchant = existingCust.merchant;
+            }
+
             const btn = document.getElementById('edit-cust-submit-btn');
             btn.disabled = true;
             btn.textContent = 'Saving Changes...';
 
             try {
-                let syncedWithBackend = false;
-                try {
-                    const res = await apiPost({
-                        action: 'updateCustomer',
-                        customer: updated
-                    });
-                    if (res && res.data) {
-                        portalData = res.data;
-                        syncedWithBackend = true;
-                    }
-                } catch (backendErr) {
-                    // Fallback local update if backend endpoint uses legacy action names
-                    console.warn('Backend updateCustomer fallback:', backendErr);
+                const res = await apiPost({
+                    action: 'updateCustomer',
+                    customer: updated
+                });
+                if (res && res.data) {
+                    portalData = res.data;
                 }
 
-                if (!syncedWithBackend) {
-                    const idx = (portalData.customers || []).findIndex(c => String(c.customerId) === String(updated.customerId));
-                    if (idx !== -1) {
-                        portalData.customers[idx] = { ...portalData.customers[idx], ...updated };
-                    }
-                }
-
-                // Propagate updated customer display name onto matching orders in local state
+                // Propagate updated customer details onto matching orders in local state
                 (portalData.orders || []).forEach(o => {
                     if (String(o.customerId) === String(updated.customerId)) {
                         o.customerName = updated.fullName;
@@ -3793,9 +3784,9 @@ if (typeof renderAdminPendingEditsPanel === 'function') {
                     renderAnalyticsView();
                 }
                 closeEditCustomerModal();
-                showToast(`Customer "${updated.fullName}" updated successfully.`, 'success');
+                showToast(`Customer "${updated.fullName}" saved to Google Sheet.`, 'success');
             } catch (err) {
-                showToast('Error updating customer: ' + err.message, 'error');
+                showToast('Error saving customer: ' + err.message, 'error');
             } finally {
                 btn.disabled = false;
                 btn.textContent = 'Save Customer Changes';
