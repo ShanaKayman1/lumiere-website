@@ -3673,16 +3673,48 @@
             `).join('');
         }
 
+        function openSoldItemReceipt(serialId) {
+            const target = String(serialId || '').trim();
+            if (!target) return;
+
+            const orders = portalData.orders || [];
+            // Find the latest sale order (excluding RET- return rows) containing this exact serial number
+            const matchedOrder = orders.find(o => {
+                const isReturn = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
+                if (isReturn) return false;
+                const serialList = String(o.serialNumbers || '')
+                    .split(/[\s,]+/)
+                    .map(s => s.replace(/^#/, '').trim())
+                    .filter(Boolean);
+                return serialList.includes(target);
+            });
+
+            if (!matchedOrder) {
+                showToast(
+                    currentLang === 'he'
+                        ? `לא נמצאה הזמנה מקושרת עבור פריט #${target}`
+                        : `No recorded order found for item #${target}.`,
+                    'error'
+                );
+                return;
+            }
+
+            openReceiptModal(matchedOrder);
+        }
+
+
+
         function renderAllInventoryTable() {
             const tbody = document.getElementById('allinv-table-body');
             if (!tbody) return;
             const query = (document.getElementById('allinv-search')?.value || '').toLowerCase();
             const statusFilter = document.getElementById('allinv-status-filter')?.value || 'all';
             const fallback = getFallbackImage();
+            const isAdmin = currentUser?.role === 'Admin';
 
             const list = (portalData.inventory || []).filter(item => {
                 const st = String(item.status || '').toLowerCase();
-                if (currentUser?.role !== 'Admin' && st === 'sold') return false;
+                if (!isAdmin && st === 'sold') return false;
 
                 if (statusFilter === 'vault' && st !== '') return false;
                 if (statusFilter === 'assigned' && !st.startsWith('assigned:')) return false;
@@ -3699,30 +3731,66 @@
             });
 
             tbody.innerHTML = list.map(item => {
-                const isSold = String(item.status || '').toLowerCase() === 'sold';
-                const badgeClass = isSold
-                    ? 'bg-red-100 text-red-800'
-                    : (item.status ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800');
+                const rawStatus = String(item.status || '').trim();
+                const isSold = rawStatus.toLowerCase() === 'sold';
+
+                // Resolve merchant name from item.assignedTo or "Assigned: Name"
+                const assignedMerchant = String(
+                    item.assignedTo ||
+                    (rawStatus.toLowerCase().startsWith('assigned:') ? rawStatus.slice(9) : '')
+                ).trim();
+                const isAssigned = !isSold && Boolean(assignedMerchant);
+
                 const usdPrice = Number(item.price) || 0;
                 const baseIls = usdPrice * ILS_FIXED_RATE;
                 const inclTaxIls = baseIls * 1.18;
+                const safeSerial = String(item.id || '').replace(/'/g, "\\'");
+                const safeMerchant = assignedMerchant.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                let statusHtml = '';
+                if (isSold) {
+                    statusHtml = `
+                        <button type="button" onclick="openSoldItemReceipt('${safeSerial}')" title="Click to open Order Receipt"
+                                class="px-2.5 py-1 text-[10px] uppercase font-semibold rounded-2xs bg-red-100 text-red-800 hover:bg-red-200 border border-red-300 cursor-pointer transition inline-flex items-center gap-1.5 shadow-2xs">
+                            <span>${escapeHtml(rawStatus || 'Sold')}</span>
+                            <i class="fas fa-receipt text-[9px] opacity-80"></i>
+                        </button>`;
+                } else if (isAssigned && isAdmin) {
+                    statusHtml = `
+                        <button type="button" onclick="openMerchantStockModal('${safeMerchant}')" title="Click to inspect ${escapeHtml(assignedMerchant)}'s assigned stock"
+                                class="px-2.5 py-1 text-[10px] uppercase font-semibold rounded-2xs bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300 cursor-pointer transition inline-flex items-center gap-1.5 shadow-2xs">
+                            <span>${escapeHtml(rawStatus)}</span>
+                            <i class="fas fa-external-link-alt text-[9px] opacity-75"></i>
+                        </button>`;
+                } else if (isAssigned) {
+                    statusHtml = `<span class="px-2.5 py-1 text-[10px] uppercase font-semibold bg-amber-100 text-amber-900">${escapeHtml(rawStatus)}</span>`;
+                } else if (isAdmin) {
+                    statusHtml = `
+                        <button type="button" onclick="openMerchantStockModal('__VAULT__')" title="Click to inspect Main Vault stock"
+                                class="px-2.5 py-1 text-[10px] uppercase font-semibold rounded-2xs bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300 cursor-pointer transition inline-flex items-center gap-1.5 shadow-2xs">
+                            <span>${escapeHtml(rawStatus || 'Available')}</span>
+                            <i class="fas fa-vault text-[9px] opacity-75"></i>
+                        </button>`;
+                } else {
+                    statusHtml = `<span class="px-2.5 py-1 text-[10px] uppercase font-semibold bg-emerald-100 text-emerald-800">${escapeHtml(rawStatus || 'Available')}</span>`;
+                }
 
                 return `
                     <tr class="hover:bg-ivory/60">
                         <td class="p-4"><img src="${item.image || fallback}" class="w-12 h-12 object-contain bg-cream p-1" onerror="this.src='${fallback}'"></td>
-                        <td class="p-4 font-mono font-bold text-charcoal whitespace-nowrap">#${item.id || ''}</td>
+                        <td class="p-4 font-mono font-bold text-charcoal whitespace-nowrap">#${escapeHtml(item.id || '')}</td>
                         <td class="p-4">
-                            <div class="font-semibold text-charcoal">${item.modelNumber || ''}</div>
-                            <div class="text-muted line-clamp-1">${item.details || item.category || ''}</div>
+                            <div class="font-semibold text-charcoal">${escapeHtml(item.modelNumber || '')}</div>
+                            <div class="text-muted line-clamp-1">${escapeHtml(item.details || item.category || '')}</div>
                         </td>
-                        <td class="p-4 text-muted whitespace-nowrap">${item.caratWeight || '-'} CT • ${item.color || '-'} / ${item.clarity || '-'} • ${item.goldColor || item.metal || ''}</td>
+                        <td class="p-4 text-muted whitespace-nowrap">${escapeHtml(item.caratWeight || '-')} CT • ${escapeHtml(item.color || '-')} / ${escapeHtml(item.clarity || '-')} • ${escapeHtml(item.goldColor || item.metal || '')}</td>
                         <td class="p-4 whitespace-nowrap">
                             <div class="font-serif font-semibold text-charcoal">$${usdPrice.toLocaleString()}</div>
                             <div class="text-[10px] font-sans font-normal italic text-muted leading-tight mt-0.5">
                                 ₪${inclTaxIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} including tax
                             </div>
                         </td>
-                        <td class="p-4 whitespace-nowrap"><span class="px-2.5 py-1 text-[10px] uppercase font-semibold ${badgeClass}">${item.status || 'Available'}</span></td>
+                        <td class="p-4 whitespace-nowrap">${statusHtml}</td>
                     </tr>
                 `;
             }).join('');
@@ -3731,7 +3799,6 @@
                 applyPortalLanguage('he');
             }
         }
-
         function formatCompactOrderDate(rawDate) {
             if (!rawDate) return '';
             const parsed = new Date(rawDate);
