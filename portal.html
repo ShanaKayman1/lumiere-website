@@ -2583,6 +2583,12 @@
             addSerialToCart(serial);
         }
 
+       let manualIlsOverride = null;
+
+        function clearManualIlsOverride() {
+            manualIlsOverride = null;
+        }
+
         function addSerialToCart(serial) {
             const cleanSerial = String(serial).trim();
             if (cart.some(c => c.id === cleanSerial)) {
@@ -2597,22 +2603,26 @@
                 return;
             }
 
+            clearManualIlsOverride();
             cart.push(item);
             renderCart();
             showToast(`Added #${cleanSerial} (${item.modelNumber || item.category})`);
         }
 
         function removeFromCart(serial) {
+            clearManualIlsOverride();
             cart = cart.filter(c => c.id !== serial);
             renderCart();
         }
 
         function clearCart() {
+            clearManualIlsOverride();
             cart = [];
             renderCart();
         }
 
         function setDivision(div) {
+            clearManualIlsOverride();
             activeDivision = div;
             document.querySelectorAll('.div-btn').forEach(btn => {
                 if (String(btn.dataset.div) === String(div)) {
@@ -2646,7 +2656,9 @@
                 return;
             }
 
-            const divisor = getEffectiveDivisor();
+            const divisor = (manualIlsOverride && manualIlsOverride.divisor > 0)
+                ? manualIlsOverride.divisor
+                : getEffectiveDivisor();
             const fallback = getFallbackImage();
 
             container.innerHTML = cart.map(item => {
@@ -2665,7 +2677,7 @@
                         </div>
                         <div class="flex items-center gap-4">
                             <div class="text-right">
-                                ${divisor !== 1 ? `<span class="text-[11px] text-muted line-through block">$${item.price.toLocaleString()}</span>` : ''}
+                                ${Math.abs(divisor - 1) >= 0.00001 ? `<span class="text-[11px] text-muted line-through block">$${item.price.toLocaleString()}</span>` : ''}
                                 <span class="font-serif text-base font-bold text-charcoal block">$${adjusted.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
                                 <span class="text-[10px] font-sans font-normal italic text-muted leading-tight block mt-0.5">
                                     ₪${(adjusted * ILS_FIXED_RATE * (1 + TAX_RATE)).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} including tax
@@ -2683,6 +2695,7 @@
         }
 
         function setDiscountMode(mode) {
+            clearManualIlsOverride();
             discountMode = mode;
             document.querySelectorAll('.disc-mode-btn').forEach(btn => {
                 if (btn.dataset.discMode === mode) {
@@ -2700,6 +2713,7 @@
         }
 
         function clearDiscount() {
+            clearManualIlsOverride();
             const input = document.getElementById('pos-discount-input');
             if (input) input.value = '';
             recalculateTotals();
@@ -2731,21 +2745,49 @@
         }
 
         function recalculateTotals() {
-            const divisor = getEffectiveDivisor();
+            const activeId = document.activeElement?.id;
+            if (activeId === 'custom-div-input' || activeId === 'pos-discount-input') {
+                clearManualIlsOverride();
+            }
+
+            if (cart.length === 0) {
+                clearManualIlsOverride();
+            }
+
+            const divisor = (manualIlsOverride && manualIlsOverride.divisor > 0)
+                ? manualIlsOverride.divisor
+                : getEffectiveDivisor();
+
             const originalTotal = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
-            const tierSubtotal = originalTotal / divisor;
+            const tierSubtotal = divisor > 0 ? (originalTotal / divisor) : originalTotal;
             const { discountUsd, discountLabel } = computeDiscountUsd(tierSubtotal);
-            const subtotal = Math.max(0, tierSubtotal - discountUsd);
-            const taxAmount = subtotal * TAX_RATE;
-            const finalTotal = subtotal + taxAmount;
+
+            let subtotalIls, taxAmountIls, finalTotalIls;
+            let subtotal, taxAmount, finalTotal;
+
+            if (manualIlsOverride && cart.length > 0) {
+                subtotalIls = manualIlsOverride.subtotalIls;
+                taxAmountIls = manualIlsOverride.taxAmountIls;
+                finalTotalIls = manualIlsOverride.finalTotalIls;
+
+                subtotal = ILS_FIXED_RATE > 0 ? (subtotalIls / ILS_FIXED_RATE) : 0;
+                taxAmount = ILS_FIXED_RATE > 0 ? (taxAmountIls / ILS_FIXED_RATE) : 0;
+                finalTotal = ILS_FIXED_RATE > 0 ? (finalTotalIls / ILS_FIXED_RATE) : 0;
+            } else {
+                subtotal = Math.max(0, tierSubtotal - discountUsd);
+                taxAmount = subtotal * TAX_RATE;
+                finalTotal = subtotal + taxAmount;
+
+                subtotalIls = subtotal * ILS_FIXED_RATE;
+                taxAmountIls = taxAmount * ILS_FIXED_RATE;
+                finalTotalIls = finalTotal * ILS_FIXED_RATE;
+            }
 
             const discountIls = discountUsd * ILS_FIXED_RATE;
-            const subtotalIls = subtotal * ILS_FIXED_RATE;
-            const taxAmountIls = taxAmount * ILS_FIXED_RATE;
-            const finalTotalIls = finalTotal * ILS_FIXED_RATE;
 
             document.getElementById('summary-original').textContent = `$${originalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('summary-tier-label').textContent = divisor === 1 ? 'Original' : `÷ ${divisor}`;
+            document.getElementById('summary-tier-label').textContent =
+                Math.abs(divisor - 1) < 0.00001 ? 'Original' : `÷ ${Number(divisor.toFixed(4))}`;
             document.getElementById('summary-tier-price').textContent = `$${tierSubtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
 
             const discRow = document.getElementById('summary-discount-row');
@@ -2760,21 +2802,30 @@
                 if (clearDiscBtn) clearDiscBtn.classList.add('hidden');
             }
 
-const subInput = document.getElementById('summary-subtotal');
+            const subInput = document.getElementById('summary-subtotal');
             if (subInput && document.activeElement !== subInput) {
                 subInput.value = subtotalIls.toFixed(2);
             }
             document.getElementById('summary-tax').textContent = `₪${taxAmountIls.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-const finalIlsInput = document.getElementById('summary-final-ils');
+
+            const finalIlsInput = document.getElementById('summary-final-ils');
             if (finalIlsInput && document.activeElement !== finalIlsInput) {
                 finalIlsInput.value = finalTotalIls.toFixed(2);
             }
-            
+
             recalculatePayments();
             return { originalTotal, divisor, tierSubtotal, discountUsd, discountLabel, subtotal, taxAmount, finalTotal, finalTotalIls };
         }
-        
+
         function getEffectiveOrderTotalsIls() {
+            if (manualIlsOverride && cart.length > 0) {
+                return {
+                    subtotalIls: manualIlsOverride.subtotalIls,
+                    taxIls: manualIlsOverride.taxAmountIls,
+                    totalIls: manualIlsOverride.finalTotalIls
+                };
+            }
+
             const subInput = document.getElementById('summary-subtotal');
             const finalInput = document.getElementById('summary-final-ils');
             const subVal = parseFloat(subInput?.value);
@@ -2791,14 +2842,9 @@ const finalIlsInput = document.getElementById('summary-final-ils');
                 const taxIls = totalIls - subVal;
                 return { subtotalIls: subVal, taxIls, totalIls };
             }
-        
+
             const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
-            let divisor = 1;
-            if (activeDivision === 'custom') {
-                divisor = parseFloat(document.getElementById('custom-div-input')?.value) || 1;
-            } else {
-                divisor = parseFloat(activeDivision) || 1;
-            }
+            const divisor = getEffectiveDivisor();
             const tierSubtotalUsd = divisor > 0 ? originalTotalUsd / divisor : originalTotalUsd;
             const { discountUsd } = computeDiscountUsd(tierSubtotalUsd);
             const subtotalIls = Math.max(0, (tierSubtotalUsd - discountUsd) * ILS_FIXED_RATE);
@@ -2808,15 +2854,7 @@ const finalIlsInput = document.getElementById('summary-final-ils');
             return { subtotalIls, taxIls, totalIls };
         }
 
-        function handleEditableSubtotalIlsInput(rawIlsValue) {
-            const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
-            if (originalTotalUsd <= 0) return;
-
-            const desiredSubtotalIls = parseFloat(rawIlsValue);
-            if (!Number.isFinite(desiredSubtotalIls) || desiredSubtotalIls < 0) return;
-
-            const desiredSubtotalUsd = desiredSubtotalIls / ILS_FIXED_RATE;
-
+        function applyComputedCustomDivisorUi(originalTotalUsd, desiredSubtotalUsd) {
             const rawDiscVal = parseFloat(document.getElementById('pos-discount-input')?.value) || 0;
             let targetTierSubtotalUsd = desiredSubtotalUsd;
 
@@ -2831,16 +2869,16 @@ const finalIlsInput = document.getElementById('summary-final-ils');
                 }
             }
 
-            if (targetTierSubtotalUsd <= 0) return;
+            if (originalTotalUsd <= 0 || targetTierSubtotalUsd <= 0) return 1;
 
-            const computedDivisor = Number((originalTotalUsd / targetTierSubtotalUsd).toFixed(4));
-            if (!Number.isFinite(computedDivisor) || computedDivisor <= 0) return;
+            const computedDivisor = Number((originalTotalUsd / targetTierSubtotalUsd).toFixed(6));
+            if (!Number.isFinite(computedDivisor) || computedDivisor <= 0) return 1;
 
             activeDivision = 'custom';
             const customInput = document.getElementById('custom-div-input');
             const customWrapper = document.getElementById('custom-div-wrapper');
             if (customWrapper) customWrapper.classList.remove('hidden');
-            if (customInput) customInput.value = Number(computedDivisor.toFixed(2));
+            if (customInput) customInput.value = Number(computedDivisor.toFixed(6));
 
             document.querySelectorAll('.div-btn').forEach(btn => {
                 if (btn.dataset.div === 'custom') {
@@ -2854,20 +2892,48 @@ const finalIlsInput = document.getElementById('summary-final-ils');
 
             const tierSubtotalUsd = originalTotalUsd / computedDivisor;
             const { discountUsd, discountLabel } = computeDiscountUsd(tierSubtotalUsd);
-            const taxAmountIls = desiredSubtotalIls * TAX_RATE;
-            const finalTotalIls = desiredSubtotalIls + taxAmountIls;
-
-            document.getElementById('summary-tier-label').textContent = `÷ ${Number(computedDivisor.toFixed(2))}`;
-            document.getElementById('summary-tier-price').textContent = `$${tierSubtotalUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('summary-tier-label').textContent =
+                Math.abs(computedDivisor - 1) < 0.00001 ? 'Original' : `÷ ${Number(computedDivisor.toFixed(4))}`;
+            document.getElementById('summary-tier-price').textContent =
+                `$${tierSubtotalUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
             const discRow = document.getElementById('summary-discount-row');
             if (discountUsd > 0) {
                 discRow.classList.remove('hidden');
                 document.getElementById('summary-discount-label').textContent = discountLabel;
-                document.getElementById('summary-discount-amt').textContent = `-₪${(discountUsd * ILS_FIXED_RATE).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                document.getElementById('summary-discount-amt').textContent =
+                    `-₪${(discountUsd * ILS_FIXED_RATE).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             }
 
-            document.getElementById('summary-tax').textContent = `₪${taxAmountIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            return computedDivisor;
+        }
+
+        function handleEditableSubtotalIlsInput(rawIlsValue) {
+            if (String(rawIlsValue ?? '').trim() === '') {
+                clearManualIlsOverride();
+                return;
+            }
+
+            const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+            if (originalTotalUsd <= 0 || ILS_FIXED_RATE <= 0) return;
+
+            const desiredSubtotalIls = parseFloat(rawIlsValue);
+            if (!Number.isFinite(desiredSubtotalIls) || desiredSubtotalIls < 0) return;
+
+            const taxAmountIls = Number((desiredSubtotalIls * TAX_RATE).toFixed(2));
+            const finalTotalIls = Number((desiredSubtotalIls + taxAmountIls).toFixed(2));
+            const computedDivisor = applyComputedCustomDivisorUi(originalTotalUsd, desiredSubtotalIls / ILS_FIXED_RATE);
+
+            manualIlsOverride = {
+                mode: 'subtotal',
+                subtotalIls: Number(desiredSubtotalIls.toFixed(2)),
+                taxAmountIls,
+                finalTotalIls,
+                divisor: computedDivisor
+            };
+
+            document.getElementById('summary-tax').textContent =
+                `₪${taxAmountIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
             const finalIlsInput = document.getElementById('summary-final-ils');
             if (finalIlsInput && document.activeElement !== finalIlsInput) {
@@ -2878,11 +2944,26 @@ const finalIlsInput = document.getElementById('summary-final-ils');
         }
 
         function handleEditableFinalIlsInput(rawFinalIlsValue) {
+            if (String(rawFinalIlsValue ?? '').trim() === '') {
+                clearManualIlsOverride();
+                return;
+            }
+
             const desiredFinalIls = parseFloat(rawFinalIlsValue);
             if (!Number.isFinite(desiredFinalIls) || desiredFinalIls < 0 || ILS_FIXED_RATE <= 0) return;
 
-            const desiredSubtotalIls = desiredFinalIls / (1 + TAX_RATE);
-            const desiredTaxIls = desiredFinalIls - desiredSubtotalIls;
+            const desiredSubtotalIls = Number((desiredFinalIls / (1 + TAX_RATE)).toFixed(2));
+            const desiredTaxIls = Number((desiredFinalIls - desiredSubtotalIls).toFixed(2));
+            const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+            const computedDivisor = applyComputedCustomDivisorUi(originalTotalUsd, desiredSubtotalIls / ILS_FIXED_RATE);
+
+            manualIlsOverride = {
+                mode: 'final',
+                subtotalIls: desiredSubtotalIls,
+                taxAmountIls: desiredTaxIls,
+                finalTotalIls: Number(desiredFinalIls.toFixed(2)),
+                divisor: computedDivisor
+            };
 
             const subInput = document.getElementById('summary-subtotal');
             if (subInput && document.activeElement !== subInput) {
@@ -2894,60 +2975,14 @@ const finalIlsInput = document.getElementById('summary-final-ils');
                 taxEl.textContent = `₪${desiredTaxIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             }
 
-            const originalTotalUsd = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
-            const desiredSubtotalUsd = desiredSubtotalIls / ILS_FIXED_RATE;
-
-            const rawDiscVal = parseFloat(document.getElementById('pos-discount-input')?.value) || 0;
-            let targetTierSubtotalUsd = desiredSubtotalUsd;
-            if (rawDiscVal > 0) {
-                if (discountMode === 'percent') {
-                    const pct = Math.min(99.99, Math.max(0, rawDiscVal));
-                    targetTierSubtotalUsd = desiredSubtotalUsd / (1 - pct / 100);
-                } else if (discountMode === 'fixed_usd') {
-                    targetTierSubtotalUsd = desiredSubtotalUsd + Math.max(0, rawDiscVal);
-                } else if (discountMode === 'fixed_ils') {
-                    targetTierSubtotalUsd = desiredSubtotalUsd + (Math.max(0, rawDiscVal) / ILS_FIXED_RATE);
-                }
-            }
-
-            if (originalTotalUsd > 0 && targetTierSubtotalUsd > 0) {
-                const computedDivisor = Number((originalTotalUsd / targetTierSubtotalUsd).toFixed(4));
-                if (Number.isFinite(computedDivisor) && computedDivisor > 0) {
-                    activeDivision = 'custom';
-                    const customInput = document.getElementById('custom-div-input');
-                    const customWrapper = document.getElementById('custom-div-wrapper');
-                    if (customWrapper) customWrapper.classList.remove('hidden');
-                    if (customInput) customInput.value = Number(computedDivisor.toFixed(2));
-
-                    document.querySelectorAll('.div-btn').forEach(btn => {
-                        if (btn.dataset.div === 'custom') {
-                            btn.classList.add('border-charcoal', 'bg-charcoal', 'text-ivory');
-                            btn.classList.remove('border-cream', 'bg-ivory');
-                        } else {
-                            btn.classList.remove('border-charcoal', 'bg-charcoal', 'text-ivory');
-                            btn.classList.add('border-cream', 'bg-ivory');
-                        }
-                    });
-
-                    const tierSubtotalUsd = originalTotalUsd / computedDivisor;
-                    const { discountUsd, discountLabel } = computeDiscountUsd(tierSubtotalUsd);
-                    document.getElementById('summary-tier-label').textContent = `÷ ${Number(computedDivisor.toFixed(2))}`;
-                    document.getElementById('summary-tier-price').textContent = `$${tierSubtotalUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-                    const discRow = document.getElementById('summary-discount-row');
-                    if (discountUsd > 0) {
-                        discRow.classList.remove('hidden');
-                        document.getElementById('summary-discount-label').textContent = discountLabel;
-                        document.getElementById('summary-discount-amt').textContent = `-₪${(discountUsd * ILS_FIXED_RATE).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-                    }
-                }
-            }
-
             recalculatePayments();
         }
-        
 
         function getFinalTotalIlsNumber() {
+            if (manualIlsOverride && cart.length > 0) {
+                return manualIlsOverride.finalTotalIls;
+            }
+
             const finalInput = document.getElementById('summary-final-ils');
             const typedFinal = parseFloat(finalInput?.value);
             if (finalInput && finalInput.value.trim() !== '' && Number.isFinite(typedFinal) && typedFinal >= 0) {
@@ -3176,191 +3211,195 @@ const finalIlsInput = document.getElementById('summary-final-ils');
             recalculatePayments();
         }
 
-  async function submitOrder() {
-    if (!cart || cart.length === 0) {
-        return showToast(
-            currentLang === 'he' ? 'העגלה ריקה — סרוק או הוסף פריט תחילה' : 'Cart is empty — scan or add an item first.',
-            'error'
-        );
-    }
-
-    const custId = document.getElementById('pos-customer-select')?.value || '';
-    const custObj = (portalData.customers || []).find(c => String(c.customerId) === String(custId));
-    const customerName = custObj ? custObj.fullName : 'Walk-In Client';
-
-    // Exact shekel figures at the moment of order creation
-    const totals = recalculateTotals();
-    const effectiveIls = getEffectiveOrderTotalsIls();
-    const rate = Number(ILS_FIXED_RATE) || 3.26;
-
-    const lockedTotalIls = Number(effectiveIls.totalIls.toFixed(2));
-    const subtotalIls = Number(effectiveIls.subtotalIls.toFixed(2));
-    const taxIls = Number(effectiveIls.taxIls.toFixed(2));
-
-    // Convert locked shekel figures back to USD for Google Sheets backend columns
-    const finalTotalUsd = Number((lockedTotalIls / rate).toFixed(2));
-    const subtotalUsd = Number((subtotalIls / rate).toFixed(2));
-    const taxUsd = Number((taxIls / rate).toFixed(2));
-
-    // Read split payments in NIS (₪)
-    const cashEnteredIls = getCashEnteredAmount();
-    const cashCoverageIls = getCashCoverageAgainstTotalDue();
-    const checkIls = getTotalChecksIls();
-    const bankIls = parseFloat(document.getElementById('pay-bank')?.value) || 0;
-    const accountIls = parseFloat(document.getElementById('pay-account')?.value) || 0;
-
-    if (accountIls > 0 && !custObj) {
-        return showToast(
-            currentLang === 'he' ? 'בחר לקוח עבור יתרה בחשבון' : 'Select a customer when putting a balance On Account.',
-            'error'
-        );
-    }
-
-    const totalCoveredIls = cashCoverageIls + checkIls + bankIls + accountIls;
-    let finalCashCoverageIls = cashCoverageIls;
-    let finalCashEnteredIls = cashEnteredIls;
-
-    // If no split amounts were entered, default 100% to Cash (With Tax)
-    if (totalCoveredIls <= 0.01) {
-        finalCashEnteredIls = lockedTotalIls;
-        finalCashCoverageIls = lockedTotalIls;
-    } else if (Math.abs(totalCoveredIls - lockedTotalIls) > 0.05) {
-        return showToast(
-            currentLang === 'he'
-                ? `סכום התשלום (₪${totalCoveredIls.toFixed(2)}) אינו תואם לסה"כ (₪${lockedTotalIls.toFixed(2)})`
-                : `Payment split (₪${totalCoveredIls.toFixed(2)}) does not match total due (₪${lockedTotalIls.toFixed(2)}).`,
-            'error'
-        );
-    }
-
-    const checksDetailsText = formatChecksSummaryText();
-    const userNotes = document.getElementById('pay-notes')?.value.trim() || '';
-    const taxCashNote = finalCashEnteredIls > 0
-        ? (cashIncludesTax
-            ? `Cash incl. tax: ₪${finalCashEnteredIls.toFixed(2)}`
-            : `Cash excl. tax: ₪${finalCashEnteredIls.toFixed(2)} (covers ₪${finalCashCoverageIls.toFixed(2)})`)
-        : '';
-
-    const nisSummaryTag =
-        `NIS_SPLIT|cash=${finalCashCoverageIls.toFixed(2)}` +
-        `|check=${checkIls.toFixed(2)}` +
-        `|bank=${bankIls.toFixed(2)}` +
-        `|acct=${accountIls.toFixed(2)}` +
-        `|total=${lockedTotalIls.toFixed(2)}`;
-    const lockedIlsTag = `LOCKED_ILS|total=${lockedTotalIls.toFixed(2)}|rate=${rate}`;
-
-    const combinedNotes = [userNotes, checksDetailsText, taxCashNote, nisSummaryTag, lockedIlsTag]
-        .filter(Boolean)
-        .join(' • ');
-
-    const serialNumbers = cart.map(item => item.id).join(', ');
-    const itemsSummary = cart.map(item => `#${item.id} ${item.modelNumber || item.category}`).join(', ');
-    const divisionLabel = totals.divisor === 1 ? 'Original' : `÷ ${totals.divisor}`;
-
-    const confirmed = await confirmPortalAction({
-        kicker: 'Confirm Sale',
-        title: 'Complete Sale & Issue תעודת משלוח?',
-        confirmText: 'Complete Sale',
-        detailsHtml: `
-            <div><span class="text-muted">Customer:</span> <strong>${escapeHtml(customerName)}</strong></div>
-            <div><span class="text-muted">Items (${cart.length}):</span> <span class="font-mono font-semibold">${cart.map(i => '#' + escapeHtml(i.id)).join(', ')}</span></div>
-            <div><span class="text-muted">Final Total (Locked):</span> <strong class="font-serif text-sm text-champagne-dark">₪${lockedTotalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
-        `
-    });
-    if (!confirmed) return;
-
-    const btn = document.getElementById('complete-order-btn');
-    const originalBtnText = btn ? btn.textContent : '';
-    if (btn) {
-        btn.disabled = true;
-        btn.textContent = currentLang === 'he' ? 'שומר הזמנה...' : 'Recording Sale...';
-    }
-
-    try {
-        const cartSnapshot = cart.map(item => ({ ...item }));
-        const orderPayload = {
-            merchantName: currentUser.name,
-            customerId: custObj ? custObj.customerId : '',
-            customerName,
-            serialNumbers,
-            itemsSummary,
-            originalTotal: Number(totals.originalTotal.toFixed(2)),
-            divisionTier: divisionLabel,
-            discountLabel: totals.discountLabel || '',
-            subtotal: subtotalUsd,
-            taxEnabled: 'Yes',
-            taxAmount: taxUsd,
-            finalTotal: finalTotalUsd,
-            lockedTotalIls,
-            exchangeRateUsed: rate,
-            cashPaid: Number((finalCashCoverageIls / rate).toFixed(2)),
-            checkPaid: Number((checkIls / rate).toFixed(2)),
-            bankPaid: Number((bankIls / rate).toFixed(2)),
-            accountOwed: Number((accountIls / rate).toFixed(2)),
-            paymentNotes: combinedNotes
-        };
-
-        const res = await apiPost({
-            action: 'createOrder',
-            order: orderPayload
-        });
-
-        const serverOrder = res.order || {};
-        const finalOrderObj = {
-            ...orderPayload,
-            ...serverOrder,
-            orderId: serverOrder.orderId || res.orderId || `ORD-${Date.now()}`,
-            date: serverOrder.date || new Date().toLocaleString(),
-            items: cartSnapshot,
-            paymentNotes: serverOrder.paymentNotes || combinedNotes,
-            nisPayments: {
-                cash: finalCashCoverageIls,
-                check: checkIls,
-                bank: bankIls,
-                account: accountIls,
-                total: lockedTotalIls
+ async function submitOrder() {
+            if (!cart || cart.length === 0) {
+                return showToast(
+                    currentLang === 'he' ? 'העגלה ריקה — סרוק או הוסף פריט תחילה' : 'Cart is empty — scan or add an item first.',
+                    'error'
+                );
             }
-        };
 
-        if (res.data && typeof res.data === 'object') {
-            portalData = res.data;
-            const idx = (portalData.orders || []).findIndex(o => String(o.orderId) === String(finalOrderObj.orderId));
-            if (idx >= 0) {
-                portalData.orders[idx] = {
-                    ...portalData.orders[idx],
-                    paymentNotes: portalData.orders[idx].paymentNotes || combinedNotes,
-                    nisPayments: finalOrderObj.nisPayments
+            const custId = document.getElementById('pos-customer-select')?.value || '';
+            const custObj = (portalData.customers || []).find(c => String(c.customerId) === String(custId));
+            const customerName = custObj ? custObj.fullName : 'Walk-In Client';
+
+            // Exact shekel figures at the moment of order creation (respecting manual overrides)
+            const totals = recalculateTotals();
+            const effectiveIls = getEffectiveOrderTotalsIls();
+            const rate = Number(ILS_FIXED_RATE) || 3.26;
+
+            const lockedTotalIls = Number(effectiveIls.totalIls.toFixed(2));
+            const subtotalIls = Number(effectiveIls.subtotalIls.toFixed(2));
+            const taxIls = Number(effectiveIls.taxIls.toFixed(2));
+
+            // Convert locked shekel figures back to USD for Google Sheets backend columns
+            const finalTotalUsd = Number((lockedTotalIls / rate).toFixed(2));
+            const subtotalUsd = Number((subtotalIls / rate).toFixed(2));
+            const taxUsd = Number((taxIls / rate).toFixed(2));
+
+            // Read split payments in NIS (₪)
+            const cashEnteredIls = getCashEnteredAmount();
+            const cashCoverageIls = getCashCoverageAgainstTotalDue();
+            const checkIls = getTotalChecksIls();
+            const bankIls = parseFloat(document.getElementById('pay-bank')?.value) || 0;
+            const accountIls = parseFloat(document.getElementById('pay-account')?.value) || 0;
+
+            if (accountIls > 0 && !custObj) {
+                return showToast(
+                    currentLang === 'he' ? 'בחר לקוח עבור יתרה בחשבון' : 'Select a customer when putting a balance On Account.',
+                    'error'
+                );
+            }
+
+            const totalCoveredIls = cashCoverageIls + checkIls + bankIls + accountIls;
+            let finalCashCoverageIls = cashCoverageIls;
+            let finalCashEnteredIls = cashEnteredIls;
+
+            // If no split amounts were entered, default 100% to Cash (With Tax)
+            if (totalCoveredIls <= 0.01) {
+                finalCashEnteredIls = lockedTotalIls;
+                finalCashCoverageIls = lockedTotalIls;
+            } else if (Math.abs(totalCoveredIls - lockedTotalIls) > 0.05) {
+                return showToast(
+                    currentLang === 'he'
+                        ? `סכום התשלום (₪${totalCoveredIls.toFixed(2)}) אינו תואם לסה"כ (₪${lockedTotalIls.toFixed(2)})`
+                        : `Payment split (₪${totalCoveredIls.toFixed(2)}) does not match total due (₪${lockedTotalIls.toFixed(2)}).`,
+                    'error'
+                );
+            }
+
+            const checksDetailsText = formatChecksSummaryText();
+            const userNotes = document.getElementById('pay-notes')?.value.trim() || '';
+            const taxCashNote = finalCashEnteredIls > 0
+                ? (cashIncludesTax
+                    ? `Cash incl. tax: ₪${finalCashEnteredIls.toFixed(2)}`
+                    : `Cash excl. tax: ₪${finalCashEnteredIls.toFixed(2)} (covers ₪${finalCashCoverageIls.toFixed(2)})`)
+                : '';
+
+            const nisSummaryTag =
+                `NIS_SPLIT|cash=${finalCashCoverageIls.toFixed(2)}` +
+                `|check=${checkIls.toFixed(2)}` +
+                `|bank=${bankIls.toFixed(2)}` +
+                `|acct=${accountIls.toFixed(2)}` +
+                `|total=${lockedTotalIls.toFixed(2)}`;
+            const lockedIlsTag = `LOCKED_ILS|total=${lockedTotalIls.toFixed(2)}|rate=${rate}`;
+
+            const combinedNotes = [userNotes, checksDetailsText, taxCashNote, nisSummaryTag, lockedIlsTag]
+                .filter(Boolean)
+                .join(' • ');
+
+            const serialNumbers = cart.map(item => item.id).join(', ');
+            const itemsSummary = cart.map(item => `#${item.id} ${item.modelNumber || item.category}`).join(', ');
+            const divisionLabel = Math.abs(totals.divisor - 1) < 0.00001
+                ? 'Original'
+                : `÷ ${Number(totals.divisor.toFixed(6))}`;
+
+            const confirmed = await confirmPortalAction({
+                kicker: 'Confirm Sale',
+                title: 'Complete Sale & Issue תעודת משלוח?',
+                confirmText: 'Complete Sale',
+                detailsHtml: `
+                    <div><span class="text-muted">Customer:</span> <strong>${escapeHtml(customerName)}</strong></div>
+                    <div><span class="text-muted">Items (${cart.length}):</span> <span class="font-mono font-semibold">${cart.map(i => '#' + escapeHtml(i.id)).join(', ')}</span></div>
+                    <div><span class="text-muted">Final Total (Locked):</span> <strong class="font-serif text-sm text-champagne-dark">₪${lockedTotalIls.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+                `
+            });
+            if (!confirmed) return;
+
+            const btn = document.getElementById('complete-order-btn');
+            const originalBtnText = btn ? btn.textContent : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = currentLang === 'he' ? 'שומר הזמנה...' : 'Recording Sale...';
+            }
+
+            try {
+                const cartSnapshot = cart.map(item => ({ ...item }));
+                const orderPayload = {
+                    items: cartSnapshot,
+                    merchantName: currentUser.name,
+                    customerId: custObj ? custObj.customerId : '',
+                    customerName,
+                    serialNumbers,
+                    itemsSummary,
+                    originalTotal: Number(totals.originalTotal.toFixed(2)),
+                    divisionTier: divisionLabel,
+                    discountLabel: totals.discountLabel || '',
+                    subtotal: subtotalUsd,
+                    taxEnabled: 'Yes',
+                    taxAmount: taxUsd,
+                    finalTotal: finalTotalUsd,
+                    lockedTotalIls,
+                    exchangeRateUsed: rate,
+                    cashPaid: Number((finalCashCoverageIls / rate).toFixed(2)),
+                    checkPaid: Number((checkIls / rate).toFixed(2)),
+                    bankPaid: Number((bankIls / rate).toFixed(2)),
+                    accountOwed: Number((accountIls / rate).toFixed(2)),
+                    paymentNotes: combinedNotes
                 };
-            } else {
-                portalData.orders = [finalOrderObj, ...(portalData.orders || [])];
+
+                const res = await apiPost({
+                    action: 'createOrder',
+                    order: orderPayload
+                });
+
+                const serverOrder = res.order || {};
+                const finalOrderObj = {
+                    ...orderPayload,
+                    ...serverOrder,
+                    orderId: serverOrder.orderId || res.orderId || `ORD-${Date.now()}`,
+                    date: serverOrder.date || new Date().toLocaleString(),
+                    items: cartSnapshot,
+                    paymentNotes: serverOrder.paymentNotes || combinedNotes,
+                    nisPayments: {
+                        cash: finalCashCoverageIls,
+                        check: checkIls,
+                        bank: bankIls,
+                        account: accountIls,
+                        total: lockedTotalIls
+                    }
+                };
+
+                if (res.data && typeof res.data === 'object') {
+                    portalData = res.data;
+                    const idx = (portalData.orders || []).findIndex(o => String(o.orderId) === String(finalOrderObj.orderId));
+                    if (idx >= 0) {
+                        portalData.orders[idx] = {
+                            ...portalData.orders[idx],
+                            paymentNotes: portalData.orders[idx].paymentNotes || combinedNotes,
+                            nisPayments: finalOrderObj.nisPayments
+                        };
+                    } else {
+                        portalData.orders = [finalOrderObj, ...(portalData.orders || [])];
+                    }
+                } else {
+                    portalData.orders = [finalOrderObj, ...(portalData.orders || [])];
+                }
+
+                // Reset POS state
+                clearManualIlsOverride();
+                cart = [];
+                activeDivision = 1;
+                setDivision(1);
+                clearDiscount();
+                clearAllPayments();
+                const notesEl = document.getElementById('pay-notes');
+                if (notesEl) notesEl.value = '';
+                renderCart();
+                syncAllViews();
+
+                showToast(`Order ${finalOrderObj.orderId} recorded!`, 'success');
+                openReceiptModal(finalOrderObj, 'tax_invoice');
+            } catch (err) {
+                console.error('submitOrder error:', err);
+                showToast('Order Error: ' + err.message, 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = originalBtnText || 'Complete Sale & Open תעודת משלוח';
+                }
             }
-        } else {
-            portalData.orders = [finalOrderObj, ...(portalData.orders || [])];
         }
-
-        // Reset POS state
-        cart = [];
-        activeDivision = 1;
-        setDivision(1);
-        clearDiscount();
-        clearAllPayments();
-        const notesEl = document.getElementById('pay-notes');
-        if (notesEl) notesEl.value = '';
-        renderCart();
-        syncAllViews();
-
-        showToast(`Order ${finalOrderObj.orderId} recorded!`, 'success');
-        openReceiptModal(finalOrderObj, 'tax_invoice');
-    } catch (err) {
-        console.error('submitOrder error:', err);
-        showToast('Order Error: ' + err.message, 'error');
-    } finally {
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = originalBtnText || 'Complete Sale & Open תעודת משלוח';
-        }
-    }
-}
         /* ---------------- SMART RETURNS & RETURN INVOICE ---------------- */
 
         function populateReturnOrderPicker() {
