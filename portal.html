@@ -1547,95 +1547,114 @@
             </div>
         </div>
     </div>
-    <!-- PRINTABLE & EMAILABLE תעודת משלוח / RECEIPT / RETURN INVOICE / פירוט הזמנה MODAL -->
-    <div id="receipt-modal" onclick="if (event.target === this) this.classList.add('hidden')" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white max-w-2xl w-full my-auto p-8 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-            <!-- Document Format Switcher + Quick Edit Order Button -->
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-ivory p-2.5 border border-cream no-print">
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[10px] uppercase tracking-widest font-semibold text-muted px-1">Document:</span>
-                    <button type="button" onclick="setModalDocumentKind('tax_invoice')" id="doc-kind-tax_invoice"
-                            class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-charcoal text-ivory">
-                        תעודת משלוח
+  <!-- PRINTABLE & EMAILABLE תעודת משלוח / RECEIPT / RETURN INVOICE / פירוט הזמנה MODAL -->
+<div id="receipt-modal" onclick="if (event.target === this) this.classList.add('hidden')"
+     class="fixed inset-0 z-50 bg-black/60 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white max-w-2xl w-full sm:my-auto p-4 sm:p-8 space-y-4 sm:space-y-5 shadow-2xl max-h-[95dvh] sm:max-h-[92vh] overflow-y-auto rounded-t-md sm:rounded-sm">
+
+        <!-- Document Format Switcher + Quick Edit Order + Top Close -->
+        <div class="bg-ivory p-2.5 sm:p-3 border border-cream space-y-2.5 rounded-sm no-print">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-muted">Document Format</span>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="editActiveReceiptOrder()"
+                            class="h-9 px-3 text-[11px] font-semibold bg-white border border-champagne text-charcoal hover:bg-champagne hover:text-white active:bg-champagne active:text-white transition rounded-sm inline-flex items-center gap-1.5">
+                        <i class="fas fa-pen text-[10px]"></i>
+                        <span>Edit Order</span>
                     </button>
-                    <button type="button" onclick="setModalDocumentKind('receipt')" id="doc-kind-receipt"
-                            class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne">
-                        קבלה
-                    </button>
-                    <button type="button" onclick="setModalDocumentKind('credit_note')" id="doc-kind-credit_note"
-                            class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne">
-                        חשבונית זיכוי
-                    </button>
-                    <button type="button" onclick="setModalDocumentKind('order_summary')" id="doc-kind-order_summary"
-                            class="doc-kind-btn px-3 py-1.5 text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne">
-                        פירוט הזמנה
+                    <button type="button" onclick="document.getElementById('receipt-modal').classList.add('hidden')"
+                            aria-label="Close modal"
+                            class="w-9 h-9 bg-white border border-cream text-muted hover:text-charcoal active:bg-cream rounded-sm inline-flex items-center justify-center transition">
+                        <i class="fas fa-times text-sm"></i>
                     </button>
                 </div>
-                <button type="button" onclick="editActiveReceiptOrder()"
-                        class="px-3 py-1.5 text-[11px] font-semibold bg-white border border-champagne text-charcoal hover:bg-champagne hover:text-white transition">
-                    <i class="fas fa-pen mr-1"></i> Edit Order
-                </button>
             </div>
 
-            <!-- Printable Sheet -->
-            <div id="print-document-sheet" class="space-y-4">
-                <div class="text-center border-b border-cream pb-4 space-y-1">
-                    <img id="receipt-brand-logo"
-                         src="/lumiere-logo.png"
-                         data-fallback="https://raw.githubusercontent.com/ShanaKayman1/lumiere-website/main/lumiere-logo.png"
-                         alt="LUMIÈRE Logo"
-                         onerror="if (!this.dataset.triedFallback && this.dataset.fallback) { this.dataset.triedFallback = '1'; this.src = this.dataset.fallback; } else { this.style.display = 'none'; document.getElementById('receipt-gem-fallback').classList.remove('hidden'); }"
-                         class="h-12 w-auto mx-auto object-contain mb-1">
-                    <div id="receipt-gem-fallback" class="hidden text-champagne text-lg"><i class="far fa-gem"></i></div>
-                    <h2 class="font-serif text-2xl tracking-widest font-bold">LUMIÈRE</h2>
-                    <p id="receipt-doc-title-he" dir="rtl" class="text-sm font-bold text-charcoal">תעודת משלוח</p>
-                    <p id="receipt-doc-subtitle" class="text-[11px] uppercase tracking-widest text-muted">Order #</p>
-                </div>
-
-                <div id="receipt-content" class="space-y-4 text-xs"></div>
-            </div>
-
-            <!-- Send PDF via Email Box -->
-            <div class="bg-ivory p-4 border border-cream space-y-3 no-print">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="text-[11px] uppercase tracking-wider font-semibold text-charcoal">
-                        <i class="far fa-envelope mr-1 text-champagne-dark"></i> Email Branded PDF
-                    </span>
-                    <span id="receipt-active-doc-pill" class="text-[11px] font-semibold bg-white border border-cream px-2.5 py-1 text-charcoal">
-                        Sending: תעודת משלוח
-                    </span>
-                </div>
-                <div class="space-y-1">
-                    <label class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Send From (Outgoing Email):</label>
-                    <select id="receipt-from-email-select" class="w-full px-3 py-2 bg-white border border-cream text-xs focus:outline-none focus:border-champagne">
-                        <option value="">Default Account Email</option>
-                    </select>
-                </div>
-                <div class="flex gap-2">
-                    <input type="email" id="receipt-email-input" placeholder="customer@email.com"
-                           class="flex-1 px-3 py-2.5 bg-white border border-cream text-xs focus:outline-none focus:border-champagne">
-                    <button type="button" id="send-receipt-email-btn" onclick="sendDocumentEmail()"
-                            class="bg-champagne text-white px-4 py-2.5 text-[11px] uppercase tracking-wider font-semibold hover:bg-champagne-dark transition whitespace-nowrap">
-                        Send PDF
-                    </button>
-                </div>
-                <div id="receipt-drive-link" class="hidden text-[11px] text-emerald-700"></div>
-            </div>
-
-            <div class="flex gap-3 pt-2 border-t border-cream no-print">
-                <button type="button" onclick="downloadActiveDocument()" class="flex-1 bg-champagne text-white py-3 text-xs uppercase tracking-widest font-semibold hover:bg-champagne-dark transition">
-                    <i class="fas fa-download mr-1.5"></i> Download File
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
+                <button type="button" onclick="setModalDocumentKind('tax_invoice')" id="doc-kind-tax_invoice"
+                        class="doc-kind-btn h-10 sm:h-9 px-3 text-xs sm:text-[11px] font-semibold bg-charcoal text-ivory rounded-sm">
+                    תעודת משלוח
                 </button>
-                <button type="button" onclick="printActiveDocument()" class="flex-1 bg-charcoal text-ivory py-3 text-xs uppercase tracking-widest hover:bg-champagne transition">
-                    <i class="fas fa-print mr-1.5"></i> Print / Save PDF
+                <button type="button" onclick="setModalDocumentKind('receipt')" id="doc-kind-receipt"
+                        class="doc-kind-btn h-10 sm:h-9 px-3 text-xs sm:text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne rounded-sm">
+                    קבלה
                 </button>
-                <button type="button" onclick="document.getElementById('receipt-modal').classList.add('hidden')" class="px-6 py-3 border border-cream text-xs uppercase tracking-widest">
-                    Close
+                <button type="button" onclick="setModalDocumentKind('credit_note')" id="doc-kind-credit_note"
+                        class="doc-kind-btn h-10 sm:h-9 px-3 text-xs sm:text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne rounded-sm">
+                    חשבונית זיכוי
+                </button>
+                <button type="button" onclick="setModalDocumentKind('order_summary')" id="doc-kind-order_summary"
+                        class="doc-kind-btn h-10 sm:h-9 px-3 text-xs sm:text-[11px] font-semibold bg-white border border-cream text-charcoal hover:border-champagne rounded-sm">
+                    פירוט הזמנה
                 </button>
             </div>
         </div>
-    </div>
 
+        <!-- Printable Sheet -->
+        <div id="print-document-sheet" class="space-y-4">
+            <div class="text-center border-b border-cream pb-3.5 sm:pb-4 space-y-1">
+                <img id="receipt-brand-logo"
+                     src="/lumiere-logo.png"
+                     data-fallback="https://raw.githubusercontent.com/ShanaKayman1/lumiere-website/main/lumiere-logo.png"
+                     alt="LUMIÈRE Logo"
+                     onerror="if (!this.dataset.triedFallback && this.dataset.fallback) { this.dataset.triedFallback = '1'; this.src = this.dataset.fallback; } else { this.style.display = 'none'; document.getElementById('receipt-gem-fallback').classList.remove('hidden'); }"
+                     class="h-10 sm:h-12 w-auto mx-auto object-contain mb-1">
+                <div id="receipt-gem-fallback" class="hidden text-champagne text-lg"><i class="far fa-gem"></i></div>
+                <h2 class="font-serif text-xl sm:text-2xl tracking-widest font-bold">LUMIÈRE</h2>
+                <p id="receipt-doc-title-he" dir="rtl" class="text-sm font-bold text-charcoal">תעודת משלוח</p>
+                <p id="receipt-doc-subtitle" class="text-[11px] uppercase tracking-widest text-muted">Order #</p>
+            </div>
+
+            <div id="receipt-content" class="space-y-4 text-xs overflow-x-auto"></div>
+        </div>
+
+        <!-- Send PDF via Email Box -->
+        <div class="bg-ivory p-3.5 sm:p-4 border border-cream space-y-3 rounded-sm no-print">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-charcoal">
+                    <i class="far fa-envelope mr-1 text-champagne-dark"></i> Email Branded PDF
+                </span>
+                <span id="receipt-active-doc-pill" class="text-[11px] font-semibold bg-white border border-cream px-2.5 py-1 text-charcoal rounded-sm">
+                    Sending: תעודת משלוח
+                </span>
+            </div>
+            <div class="space-y-1">
+                <label for="receipt-from-email-select" class="block text-[10px] uppercase tracking-wider text-muted font-semibold">Send From (Outgoing Email):</label>
+                <select id="receipt-from-email-select"
+                        class="w-full h-11 sm:h-10 px-3 bg-white border border-cream text-base sm:text-xs focus:outline-none focus:border-champagne rounded-sm">
+                    <option value="">Default Account Email</option>
+                </select>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <input type="email" id="receipt-email-input" placeholder="customer@email.com"
+                       class="flex-1 min-w-0 h-11 sm:h-10 px-3 bg-white border border-cream text-base sm:text-xs focus:outline-none focus:border-champagne rounded-sm">
+                <button type="button" id="send-receipt-email-btn" onclick="sendDocumentEmail()"
+                        class="h-11 sm:h-10 bg-champagne text-white px-5 text-xs sm:text-[11px] uppercase tracking-wider font-semibold hover:bg-champagne-dark active:bg-champagne-dark transition whitespace-nowrap rounded-sm shrink-0">
+                    Send PDF
+                </button>
+            </div>
+            <div id="receipt-drive-link" class="hidden text-[11px] text-emerald-700 break-all"></div>
+        </div>
+
+        <!-- Bottom Action Buttons -->
+        <div class="grid grid-cols-2 sm:flex gap-2 sm:gap-3 pt-2 border-t border-cream no-print">
+            <button type="button" onclick="downloadActiveDocument()"
+                    class="min-h-[44px] sm:flex-1 bg-champagne text-white py-3 px-3 text-xs uppercase tracking-wider sm:tracking-widest font-semibold hover:bg-champagne-dark active:bg-champagne-dark transition rounded-sm inline-flex items-center justify-center gap-1.5">
+                <i class="fas fa-download"></i>
+                <span>Download</span>
+            </button>
+            <button type="button" onclick="printActiveDocument()"
+                    class="min-h-[44px] sm:flex-1 bg-charcoal text-ivory py-3 px-3 text-xs uppercase tracking-wider sm:tracking-widest font-semibold hover:bg-champagne active:bg-champagne transition rounded-sm inline-flex items-center justify-center gap-1.5">
+                <i class="fas fa-print"></i>
+                <span>Print / PDF</span>
+            </button>
+            <button type="button" onclick="document.getElementById('receipt-modal').classList.add('hidden')"
+                    class="col-span-2 min-h-[44px] px-6 py-3 border border-cream bg-white hover:bg-ivory active:bg-ivory text-xs uppercase tracking-widest font-semibold rounded-sm transition">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
     <!-- MERCHANT STOCK INSPECTOR MODAL -->
     <div id="merchant-stock-modal" onclick="if (event.target === this) closeMerchantStockModal()" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white max-w-4xl w-full my-auto p-7 border border-cream shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
