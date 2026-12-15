@@ -711,33 +711,26 @@
         });
     </script>
     <script src="app.js"></script>
-  <!-- EXCLUSIVE HEBREW CATALOG SIGNUP & LOGIN MODAL -->
-    <style>
-        body:not(.catalog-unlocked) #page-catalog,
-        body:not(.catalog-unlocked) #page-model-variants {
-            display: none !important;
-        }
-    </style>
-
-    <div id="catalog-auth-modal" dir="rtl" onclick="if (event.target === this) closeCatalogAuthModal()"
-         class="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white w-full max-w-md my-auto border border-cream shadow-2xl p-7 sm:p-9 space-y-6 relative text-right">
-            <button type="button" onclick="closeCatalogAuthModal()"
+ <!-- OPTIONAL HEBREW VIP / B2B CATALOG SIGNUP & LOGIN MODAL -->
+    <div id="catalog-auth-modal" dir="rtl" onclick="if (event.target === this) dismissCatalogAuthModal()"
+         class="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-md my-auto border border-cream shadow-2xl p-7 sm:p-9 space-y-5 relative text-right">
+            <button type="button" onclick="dismissCatalogAuthModal()" title="סגור והמשך לקטלוג"
                     class="absolute top-4 left-4 w-9 h-9 bg-ivory flex items-center justify-center text-muted hover:text-charcoal transition">
                 <i class="fas fa-times"></i>
             </button>
 
             <div class="text-center space-y-1.5 pt-1">
                 <span class="text-[11px] uppercase tracking-[0.25em] text-champagne-dark font-semibold block">LUMIÈRE B2B &amp; VIP</span>
-                <h2 class="font-serif text-2xl text-charcoal font-bold">קטלוג היהלומים הבלעדי</h2>
-                <p class="text-xs text-muted">הצפייה בקטלוג ובמלאי הינה ללקוחות רשומים בלבד</p>
+                <h2 class="font-serif text-2xl text-charcoal font-bold">הצטרפות ללקוחות הקטלוג</h2>
+                <p class="text-xs text-muted">הירשמו לקבלת עדכונים על דגמים חדשים ושירות אישי מהיר (אופציונלי)</p>
             </div>
 
             <!-- Tabs: Login vs Signup -->
             <div id="catalog-auth-tabs" class="grid grid-cols-2 border border-cream bg-ivory p-1 text-xs font-semibold">
                 <button type="button" id="auth-tab-signup" onclick="switchCatalogAuthTab('signup')"
                         class="py-2.5 bg-charcoal text-ivory transition">
-                    הרשמה לקטלוג
+                    הרשמה מהירה
                 </button>
                 <button type="button" id="auth-tab-login" onclick="switchCatalogAuthTab('login')"
                         class="py-2.5 text-muted hover:text-charcoal transition">
@@ -784,8 +777,8 @@
                 </div>
 
                 <button type="submit" id="cat-signup-btn"
-                        class="w-full bg-charcoal text-ivory py-4 text-xs font-bold tracking-wider hover:bg-champagne transition">
-                    הרשמה וכניסה לקטלוג
+                        class="w-full bg-charcoal text-ivory py-3.5 text-xs font-bold tracking-wider hover:bg-champagne transition">
+                    הרשמה ושמירת פרטים
                 </button>
             </form>
 
@@ -809,8 +802,8 @@
                 </div>
 
                 <button type="submit" id="cat-login-btn"
-                        class="w-full bg-charcoal text-ivory py-4 text-xs font-bold tracking-wider hover:bg-champagne transition">
-                    כניסה לקטלוג
+                        class="w-full bg-charcoal text-ivory py-3.5 text-xs font-bold tracking-wider hover:bg-champagne transition">
+                    כניסה לחשבון
                 </button>
             </form>
 
@@ -826,7 +819,7 @@
                 </div>
 
                 <button type="submit" id="cat-forgot-btn"
-                        class="w-full bg-charcoal text-ivory py-4 text-xs font-bold tracking-wider hover:bg-champagne transition">
+                        class="w-full bg-charcoal text-ivory py-3.5 text-xs font-bold tracking-wider hover:bg-champagne transition">
                     שלח את הסיסמה למייל
                 </button>
 
@@ -837,6 +830,14 @@
                     </button>
                 </div>
             </form>
+
+            <!-- Skip / Continue Without Registration Link -->
+            <div class="pt-3 border-t border-cream text-center">
+                <button type="button" onclick="dismissCatalogAuthModal()"
+                        class="text-xs text-muted hover:text-charcoal underline font-medium py-1">
+                    המשך צפייה בקטלוג ללא הרשמה &larr;
+                </button>
+            </div>
         </div>
     </div>
 
@@ -844,7 +845,7 @@
         (function() {
             const CATALOG_USER_KEY = 'lumiere_catalog_customer_v1';
             const KNOWN_DEVICE_KEY = 'lumiere_catalog_has_registered';
-            let pendingTargetPage = 'catalog';
+            const DISMISSED_SESSION_KEY = 'lumiere_catalog_prompt_dismissed';
 
             function getSavedCatalogUser() {
                 try {
@@ -868,15 +869,11 @@
             function syncCatalogAuthUi() {
                 const user = getSavedCatalogUser();
                 const btn = document.getElementById('catalog-account-btn');
-                if (user) {
-                    document.body.classList.add('catalog-unlocked');
-                    if (btn) {
+                if (btn) {
+                    if (user) {
                         btn.textContent = `שלום, ${user.pointOfContact || user.fullName} • התנתק`;
                         btn.dir = 'rtl';
-                    }
-                } else {
-                    document.body.classList.remove('catalog-unlocked');
-                    if (btn) {
+                    } else {
                         btn.textContent = 'כניסה / הרשמה';
                         btn.dir = 'rtl';
                     }
@@ -891,6 +888,11 @@
 
             window.closeCatalogAuthModal = function() {
                 document.getElementById('catalog-auth-modal').classList.add('hidden');
+            };
+
+            window.dismissCatalogAuthModal = function() {
+                sessionStorage.setItem(DISMISSED_SESSION_KEY, '1');
+                closeCatalogAuthModal();
             };
 
             window.switchCatalogAuthTab = function(tab) {
@@ -923,13 +925,11 @@
             window.handleHeaderAccountClick = function() {
                 const user = getSavedCatalogUser();
                 if (user) {
-                    if (confirm('האם להתנתק מהקטלוג?')) {
+                    if (confirm('האם להתנתק מהחשבון?')) {
                         localStorage.removeItem(CATALOG_USER_KEY);
                         syncCatalogAuthUi();
-                        window.switchPage('home');
                     }
                 } else {
-                    pendingTargetPage = 'catalog';
                     openCatalogAuthModal();
                 }
             };
@@ -953,7 +953,6 @@
                 localStorage.setItem(KNOWN_DEVICE_KEY, '1');
                 syncCatalogAuthUi();
                 closeCatalogAuthModal();
-                window.switchPage(pendingTargetPage || 'catalog');
             }
 
             window.submitCatalogSignup = async function(e) {
@@ -970,7 +969,7 @@
 
                 const btn = document.getElementById('cat-signup-btn');
                 btn.disabled = true;
-                btn.textContent = 'רושם ומחבר לקטלוג...';
+                btn.textContent = 'שומר פרטים...';
 
                 try {
                     const data = await postCatalogAuth({
@@ -991,7 +990,7 @@
                     errEl.classList.remove('hidden');
                 } finally {
                     btn.disabled = false;
-                    btn.textContent = 'הרשמה וכניסה לקטלוג';
+                    btn.textContent = 'הרשמה ושמירת פרטים';
                 }
             };
 
@@ -1024,7 +1023,7 @@
                     errEl.classList.remove('hidden');
                 } finally {
                     btn.disabled = false;
-                    btn.textContent = 'כניסה לקטלוג';
+                    btn.textContent = 'כניסה לחשבון';
                 }
             };
 
@@ -1057,35 +1056,22 @@
                 }
             };
 
-            // Wrap switchPage & wishlist so Catalog is strictly gated
+            // Always open the requested page immediately; gently offer optional signup once per session when entering Catalog
             const _baseSwitchPage = window.switchPage;
             window.switchPage = function(pageId) {
-                if ((pageId === 'catalog' || pageId === 'model-variants') && !getSavedCatalogUser()) {
-                    pendingTargetPage = 'catalog';
-                    openCatalogAuthModal();
-                    return;
-                }
                 if (typeof _baseSwitchPage === 'function') {
                     _baseSwitchPage(pageId);
                 }
-                if (pageId === 'catalog') {
-                    setTimeout(() => {
-                        document.querySelectorAll('#product-grid > div').forEach(el => el.classList.add('is-visible'));
-                    }, 120);
+                if (pageId === 'catalog' && !getSavedCatalogUser() && !sessionStorage.getItem(DISMISSED_SESSION_KEY)) {
+                    openCatalogAuthModal();
                 }
             };
 
-            const _baseOpenFavorites = window.openFavoritesModal;
-            if (typeof _baseOpenFavorites === 'function') {
-                window.openFavoritesModal = function() {
-                    if (!getSavedCatalogUser()) {
-                        pendingTargetPage = 'catalog';
-                        openCatalogAuthModal();
-                        return;
-                    }
-                    _baseOpenFavorites();
-                };
-            }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !document.getElementById('catalog-auth-modal').classList.contains('hidden')) {
+                    dismissCatalogAuthModal();
+                }
+            });
 
             syncCatalogAuthUi();
         })();
