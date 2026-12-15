@@ -1592,17 +1592,20 @@
 
         <!-- Printable Sheet -->
         <div id="print-document-sheet" class="space-y-4">
-            <div class="text-center border-b border-cream pb-3.5 sm:pb-4 space-y-1">
-                <img id="receipt-brand-logo"
-                     src="/lumiere-logo.png"
-                     data-fallback="https://raw.githubusercontent.com/ShanaKayman1/lumiere-website/main/lumiere-logo.png"
-                     alt="LUMIÈRE Logo"
-                     onerror="if (!this.dataset.triedFallback && this.dataset.fallback) { this.dataset.triedFallback = '1'; this.src = this.dataset.fallback; } else { this.style.display = 'none'; document.getElementById('receipt-gem-fallback').classList.remove('hidden'); }"
-                     class="h-10 sm:h-12 w-auto mx-auto object-contain mb-1">
-                <div id="receipt-gem-fallback" class="hidden text-champagne text-lg"><i class="far fa-gem"></i></div>
-                <h2 class="font-serif text-xl sm:text-2xl tracking-widest font-bold">LUMIÈRE</h2>
-                <p id="receipt-doc-title-he" dir="rtl" class="text-sm font-bold text-charcoal">תעודת משלוח</p>
-                <p id="receipt-doc-subtitle" class="text-[11px] uppercase tracking-widest text-muted">Order #</p>
+            <div class="border-b border-cream pb-4 space-y-2">
+                <div class="w-full overflow-hidden rounded-sm bg-ivory border border-cream">
+                    <img id="receipt-brand-logo"
+                         src="/lumiere-logo.png"
+                         data-fallback="https://raw.githubusercontent.com/ShanaKayman1/lumiere-website/main/lumiere-logo.png"
+                         alt="LUMIÈRE Banner"
+                         onerror="if (!this.dataset.triedFallback && this.dataset.fallback) { this.dataset.triedFallback = '1'; this.src = this.dataset.fallback; } else { this.style.display = 'none'; document.getElementById('receipt-gem-fallback').classList.remove('hidden'); }"
+                         class="w-full h-24 sm:h-32 object-contain mx-auto block">
+                    <div id="receipt-gem-fallback" class="hidden text-center py-6 text-champagne text-xl"><i class="far fa-gem"></i></div>
+                </div>
+                <div class="text-center space-y-0.5 pt-1">
+                    <p id="receipt-doc-title-he" dir="rtl" class="text-sm font-bold text-charcoal">תעודת משלוח</p>
+                    <p id="receipt-doc-subtitle" class="text-[11px] uppercase tracking-widest text-muted">Order #</p>
+                </div>
             </div>
 
             <div id="receipt-content" class="space-y-4 text-xs overflow-x-auto"></div>
@@ -5988,6 +5991,7 @@ function sanitizeFilePart(str, fallback = 'Client') {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${filename}</title>
 <style>
+img.banner-logo { width: 100%; max-height: 120px; object-fit: contain; display: block; margin: 0 auto 10px; }
   body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; color: #222222; margin: 24px; line-height: 1.45; }
   img { max-height: 56px; width: auto; display: block; margin: 0 auto 8px; }
   .text-center { text-align: center; }
@@ -6008,8 +6012,8 @@ function sanitizeFilePart(str, fallback = 'Client') {
 </head>
 <body>
   <div class="text-center border-b">
-    <img src="${getFallbackImage()}" alt="LUMIÈRE">
-    <div><strong>LUMIÈRE</strong> — ${titleHe}</div>
+<img class="banner-logo" src="${getFallbackImage()}" alt="LUMIÈRE">
+<div><strong>LUMIÈRE</strong> — ${titleHe}</div>
   </div>
   ${sheetEl ? sheetEl.querySelector('#receipt-content').innerHTML : ''}
 </body>
