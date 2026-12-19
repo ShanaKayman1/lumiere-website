@@ -3,34 +3,134 @@ let uniqueProducts = [];
 let filteredProducts = [];
 let favorites = JSON.parse(localStorage.getItem('lumiere_favorites')) || [];
 
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function escapeJsArg(str) {
+    return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+// ============================================================================
+// SHEKEL-ONLY (₪) PRICING ENGINE
+// Safely strips any $, commas, or text from Google Sheet cells and converts to ₪
+// ============================================================================
+function getIlsPriceNumber(rawPrice) {
+    const cleaned = String(rawPrice ?? '').replace(/[^0-9.-]/g, '');
+    const num = parseFloat(cleaned);
+    if (isNaN(num) || num <= 0) return null;
+
+    const config = window.LUMIERE_CONFIG || {};
+
+    if (config.pricesAlreadyInILS === true) {
+        return Math.round(num);
+    }
+
+    const rate = Number(
+        config.ilsRate ||
+        (typeof ILS_FIXED_RATE !== 'undefined' ? ILS_FIXED_RATE : 3.35)
+    );
+    const vat = Number(config.vatMultiplier || 1.18);
+
+    return Math.round(num * rate * vat);
+}
+
+function formatPriceILS(rawPrice) {
+    const ils = getIlsPriceNumber(rawPrice);
+    if (ils === null) return 'Inquire';
+    return `₪${ils.toLocaleString('en-IL')}`;
+}
+
+// ============================================================================
+// SHARE LINK BUILDER & ONE-CLICK CLIPBOARD COPY
+// ============================================================================
+function buildProductShareUrl(modelNumber, itemId) {
+    const url = new URL(window.location.href.split('#')[0]);
+    url.search = '';
+    url.searchParams.set('model', String(modelNumber).trim());
+    if (itemId) {
+        url.searchParams.set('id', String(itemId).trim());
+    }
+    return url.toString();
+}
+
+window.copyProductShareLink = async function(modelNumber, btnEl, itemId) {
+    const shareUrl = buildProductShareUrl(modelNumber, itemId);
+
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(shareUrl);
+        } else {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = shareUrl;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.focus();
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        if (btnEl) {
+            const originalHtml = btnEl.dataset.origHtml || btnEl.innerHTML;
+            btnEl.dataset.origHtml = originalHtml;
+            btnEl.innerHTML = `<i class="fas fa-check text-emerald-700"></i><span>Copied</span>`;
+            setTimeout(() => {
+                btnEl.innerHTML = originalHtml;
+            }, 2200);
+        }
+    } catch (err) {
+        console.error('Copy failed:', err);
+        window.prompt('Copy this direct link:', shareUrl);
+    }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     const config = window.LUMIERE_CONFIG || {};
     const waNumber = config.whatsappNumber || "972537926529";
     const defaultMsg = encodeURIComponent("Hello, I am interested in exploring the Lumière fine lab-grown diamond collection.");
     
-    document.querySelectorAll('#nav-whatsapp-btn, #hero-whatsapp-btn, #footer-whatsapp-btn, #contact-whatsapp-btn').forEach(btn => {
+    document.querySelectorAll('#nav-whatsapp-btn, #hero-whatsapp-btn, #footer-whatsapp-btn, #footer-whatsapp-text, #contact-whatsapp-btn').forEach(btn => {
         if (btn) btn.href = `https://wa.me/${waNumber}?text=${defaultMsg}`;
     });
 
     fetchInventory();
 
-    document.getElementById('search-input').addEventListener('input', applyFiltersAndSorting);
-    document.getElementById('category-filter').addEventListener('change', applyFiltersAndSorting);
-    document.getElementById('metal-filter').addEventListener('change', applyFiltersAndSorting);
-    document.getElementById('sort-select').addEventListener('change', applyFiltersAndSorting);
+    document.getElementById('search-input')?.addEventListener('input', applyFiltersAndSorting);
+    document.getElementById('category-filter')?.addEventListener('change', applyFiltersAndSorting);
+    document.getElementById('metal-filter')?.addEventListener('change', applyFiltersAndSorting);
+    document.getElementById('sort-select')?.addEventListener('change', applyFiltersAndSorting);
+
+    // Universal Escape key handler to close whichever pop-up is open
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const productModal = document.getElementById('product-modal');
+        const favDrawer = document.getElementById('favorites-drawer');
+        const authModal = document.getElementById('catalog-auth-modal');
+
+        if (productModal && !productModal.classList.contains('hidden')) closeProductModal();
+        if (favDrawer && !favDrawer.classList.contains('hidden')) closeFavoritesModal();
+        if (authModal && !authModal.classList.contains('hidden') && typeof window.dismissCatalogAuthModal === 'function') {
+            window.dismissCatalogAuthModal();
+        }
+    });
 
     updateFavoritesBadge();
 });
 
-// Automatically converts any Google Drive link into a reliable direct image URL
 function normalizeImageUrl(rawUrl) {
-    const fallbackImg = window.LUMIERE_CONFIG.fallbackImage;
+    const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
     if (!rawUrl) return fallbackImg;
     
     const url = String(rawUrl).trim();
     if (!url.startsWith('http')) return fallbackImg;
 
-    // Extract Google Drive File ID from /file/d/ID, ?id=ID, or /d/ID
     const driveMatch = url.match(/(?:\/d\/|id=)([a-zA-Z0-9_-]{25,})/);
     if (driveMatch && url.includes('drive.google.com')) {
         return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1000`;
@@ -40,7 +140,7 @@ function normalizeImageUrl(rawUrl) {
 }
 
 async function fetchInventory() {
-    const config = window.LUMIERE_CONFIG;
+    const config = window.LUMIERE_CONFIG || {};
     const loadingState = document.getElementById('loading-state');
     
     try {
@@ -48,13 +148,12 @@ async function fetchInventory() {
         const data = await response.json();
         
         if (data.status === 'success' && Array.isArray(data.products)) {
-            // Normalize every item's image URL upfront
             allProducts = data.products.map(p => ({
                 ...p,
                 image: normalizeImageUrl(p.image)
             }));
             
-            const fallbackImg = config.fallbackImage;
+            const fallbackImg = config.fallbackImage || 'lumiere-logo.png';
             const modelMap = {};
 
             allProducts.forEach(p => {
@@ -70,7 +169,6 @@ async function fetchInventory() {
                 } else {
                     modelMap[modelKey].stockCount += 1;
                     modelMap[modelKey].allIds.push(p.id);
-                    // If the first item of this model had no real photo, inherit a valid one from a sibling item
                     if (modelMap[modelKey].image === fallbackImg && p.image !== fallbackImg) {
                         modelMap[modelKey].image = p.image;
                     }
@@ -78,11 +176,14 @@ async function fetchInventory() {
             });
 
             uniqueProducts = Object.values(modelMap);
+            window.uniqueProducts = uniqueProducts;
             filteredProducts = [...uniqueProducts];
             
             populateFilterDropdowns();
             renderCatalog(filteredProducts);
             if (loadingState) loadingState.classList.add('hidden');
+
+            handleUrlDeepLinks();
         } else {
             throw new Error(data.message || "Invalid API response structure.");
         }
@@ -90,12 +191,37 @@ async function fetchInventory() {
         console.error("Failed to load live catalog:", error);
         if (loadingState) {
             loadingState.innerHTML = `
-                <div class="text-center space-y-3">
-                    <i class="fas fa-exclamation-circle text-2xl text-amber-600"></i>
-                    <p class="text-sm text-muted">Unable to connect to live inventory sheet at this moment.</p>
-                    <button onclick="fetchInventory()" class="bg-charcoal text-ivory px-4 py-2 text-xs uppercase tracking-wider">Retry Connection</button>
+                <div class="text-center space-y-4 bg-white border border-cream p-10 max-w-md mx-auto">
+                    <i class="fas fa-exclamation-circle text-2xl text-champagne-dark"></i>
+                    <p class="text-sm text-muted font-light">Unable to connect to live inventory at this moment.</p>
+                    <button onclick="fetchInventory()" class="bg-charcoal text-ivory px-6 py-3 text-[11px] uppercase tracking-[0.2em] hover:bg-champagne transition">
+                        Retry Connection
+                    </button>
                 </div>
             `;
+        }
+    }
+}
+
+function handleUrlDeepLinks() {
+    const params = new URLSearchParams(window.location.search);
+    const urlCategory = params.get('category');
+    const urlModel = params.get('model');
+    const urlItemId = params.get('id');
+
+    if (urlCategory && typeof window.goToCategory === 'function') {
+        window.goToCategory(urlCategory);
+    }
+
+    if (urlModel) {
+        const match = uniqueProducts.find(p => String(p.modelNumber).toLowerCase() === urlModel.toLowerCase().trim());
+        if (match) {
+            if (urlItemId) {
+                openModelVariantsPage(match.modelNumber);
+            } else {
+                if (typeof window.switchPage === 'function') window.switchPage('catalog');
+                openProductModal(match.modelNumber);
+            }
         }
     }
 }
@@ -105,35 +231,42 @@ function populateFilterDropdowns() {
     const metals = [...new Set(uniqueProducts.map(p => p.metal))].filter(Boolean).sort();
 
     const catSelect = document.getElementById('category-filter');
-    categories.forEach(cat => {
-        const opt = document.createElement('option');
-        opt.value = cat;
-        opt.textContent = cat;
-        catSelect.appendChild(opt);
-    });
+    if (catSelect) {
+        catSelect.innerHTML = '<option value="all">All Categories</option>';
+        categories.forEach(cat => {
+            const opt = document.createElement('option');
+            opt.value = cat;
+            opt.textContent = cat;
+            catSelect.appendChild(opt);
+        });
+    }
 
     const metalSelect = document.getElementById('metal-filter');
-    metals.forEach(metal => {
-        const opt = document.createElement('option');
-        opt.value = metal;
-        opt.textContent = metal;
-        metalSelect.appendChild(opt);
-    });
+    if (metalSelect) {
+        metalSelect.innerHTML = '<option value="all">All Materials</option>';
+        metals.forEach(metal => {
+            const opt = document.createElement('option');
+            opt.value = metal;
+            opt.textContent = metal;
+            metalSelect.appendChild(opt);
+        });
+    }
 }
 
 function applyFiltersAndSorting() {
-    const searchTerm = document.getElementById('search-input').value.toLowerCase();
-    const selectedCategory = document.getElementById('category-filter').value;
-    const selectedMetal = document.getElementById('metal-filter').value;
-    const sortBy = document.getElementById('sort-select').value;
+    const searchTerm = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+    const selectedCategory = document.getElementById('category-filter')?.value || 'all';
+    const selectedMetal = document.getElementById('metal-filter')?.value || 'all';
+    const sortBy = document.getElementById('sort-select')?.value || 'default';
 
     filteredProducts = uniqueProducts.filter(p => {
         const matchSearch = !searchTerm || 
             (p.details && p.details.toLowerCase().includes(searchTerm)) ||
-            (p.modelNumber && p.modelNumber.toLowerCase().includes(searchTerm)) ||
+            (p.modelNumber && String(p.modelNumber).toLowerCase().includes(searchTerm)) ||
             (p.category && p.category.toLowerCase().includes(searchTerm)) ||
             (p.metal && p.metal.toLowerCase().includes(searchTerm)) ||
-            (p.goldColor && p.goldColor.toLowerCase().includes(searchTerm));
+            (p.goldColor && p.goldColor.toLowerCase().includes(searchTerm)) ||
+            (p.clarity && String(p.clarity).toLowerCase().includes(searchTerm));
 
         const matchCategory = selectedCategory === 'all' || p.category === selectedCategory;
         const matchMetal = selectedMetal === 'all' || p.metal === selectedMetal;
@@ -142,9 +275,9 @@ function applyFiltersAndSorting() {
     });
 
     if (sortBy === 'price-asc') {
-        filteredProducts.sort((a, b) => a.price - b.price);
+        filteredProducts.sort((a, b) => (getIlsPriceNumber(a.price) || 0) - (getIlsPriceNumber(b.price) || 0));
     } else if (sortBy === 'price-desc') {
-        filteredProducts.sort((a, b) => b.price - a.price);
+        filteredProducts.sort((a, b) => (getIlsPriceNumber(b.price) || 0) - (getIlsPriceNumber(a.price) || 0));
     } else if (sortBy === 'carat-desc') {
         filteredProducts.sort((a, b) => parseFloat(b.caratWeight || 0) - parseFloat(a.caratWeight || 0));
     }
@@ -153,12 +286,34 @@ function applyFiltersAndSorting() {
 }
 
 function resetFilters() {
-    document.getElementById('search-input').value = '';
-    document.getElementById('category-filter').value = 'all';
-    document.getElementById('metal-filter').value = 'all';
-    document.getElementById('sort-select').value = 'default';
+    const searchEl = document.getElementById('search-input');
+    const catEl = document.getElementById('category-filter');
+    const metalEl = document.getElementById('metal-filter');
+    const sortEl = document.getElementById('sort-select');
+
+    if (searchEl) searchEl.value = '';
+    if (catEl) catEl.value = 'all';
+    if (metalEl) metalEl.value = 'all';
+    if (sortEl) sortEl.value = 'default';
+
     filteredProducts = [...uniqueProducts];
     renderCatalog(filteredProducts);
+}
+
+function buildQuickSpecPills(p) {
+    const pills = [];
+    if (p.caratWeight) pills.push(`${escapeHtml(p.caratWeight)} CT`);
+    if (p.metal) pills.push(escapeHtml(p.metal));
+    if (p.goldColor) pills.push(escapeHtml(p.goldColor));
+    if (p.stoneColor && p.clarity) pills.push(`${escapeHtml(p.stoneColor)} / ${escapeHtml(p.clarity)}`);
+    else if (p.clarity) pills.push(escapeHtml(p.clarity));
+
+    if (pills.length === 0) return '';
+    return `
+        <div class="flex flex-wrap gap-1.5 pt-2">
+            ${pills.slice(0, 3).map(tag => `<span class="text-[10px] tracking-wider uppercase px-2 py-0.5 bg-ivory border border-cream text-muted">${tag}</span>`).join('')}
+        </div>
+    `;
 }
 
 function renderCatalog(products) {
@@ -168,116 +323,195 @@ function renderCatalog(products) {
 
     if (!grid) return;
 
-    resultsCount.textContent = `Showing ${products.length} unique fine jewelry model${products.length === 1 ? '' : 's'}`;
+    if (resultsCount) {
+        resultsCount.textContent = `Showing ${products.length} unique fine jewelry design${products.length === 1 ? '' : 's'}`;
+    }
 
     if (products.length === 0) {
         grid.innerHTML = '';
-        emptyState.classList.remove('hidden');
+        if (emptyState) emptyState.classList.remove('hidden');
         return;
     }
 
-    emptyState.classList.add('hidden');
-    const fallbackImg = window.LUMIERE_CONFIG.fallbackImage;
+    if (emptyState) emptyState.classList.add('hidden');
+    const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
 
     grid.innerHTML = products.map(p => {
-        const isFav = favorites.some(fav => fav.modelNumber === p.modelNumber);
+        const isFav = favorites.some(fav => String(fav.modelNumber) === String(p.modelNumber));
         const imgSrc = p.image && p.image.startsWith('http') ? p.image : fallbackImg;
-        const displayName = p.details || `Model ${p.modelNumber} Fine Jewelry`;
-        
+        const displayName = escapeHtml(p.details || `Model ${p.modelNumber} Fine Jewelry`);
+        const safeModelJs = escapeJsArg(p.modelNumber);
+        const formattedIls = formatPriceILS(p.price);
+        const hasNumericPrice = getIlsPriceNumber(p.price) !== null;
+
         return `
-            <div class="bg-white border border-cream group flex flex-col justify-between transition hover:shadow-lg">
-                <div class="relative bg-cream h-[320px] overflow-hidden cursor-pointer" onclick="openProductModal('${p.modelNumber}')">
-<img src="${imgSrc}" alt="${displayName}" loading="lazy" class="w-full h-full object-contain p-3 group-hover:scale-105 transition duration-500" onerror="this.src='${fallbackImg}'">
-<span class="absolute top-4 left-4 bg-white/90 px-3 py-1 text-[10px] tracking-widest uppercase text-charcoal font-medium">In Stock: ${p.stockCount}</span>
-                    <button onclick="event.stopPropagation(); toggleFavorite('${p.modelNumber}')" class="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm flex items-center justify-center text-charcoal hover:text-champagne transition">
-                        <i class="${isFav ? 'fas text-champagne' : 'far'} fa-heart text-lg"></i>
-                    </button>
+            <article class="bg-white border border-cream group flex flex-col justify-between transition duration-500 hover:border-champagne/60 hover:shadow-xl">
+                <!-- Product Media -->
+                <div class="relative bg-[#F6F3EC] aspect-square overflow-hidden cursor-pointer flex items-center justify-center" onclick="openProductModal('${safeModelJs}')">
+                    <img src="${escapeHtml(imgSrc)}" alt="${displayName}" loading="lazy"
+                         class="w-full h-full object-contain p-5 sm:p-6 group-hover:scale-105 transition duration-700 ease-out"
+                         onerror="this.src='${escapeHtml(fallbackImg)}'">
+                    
+                    <span class="absolute top-3.5 left-3.5 bg-white/95 backdrop-blur-sm border border-cream px-3 py-1 text-[10px] tracking-[0.18em] uppercase text-charcoal font-medium">
+                        ${p.stockCount} In Stock
+                    </span>
+
+                    <!-- Top-Right Action Stack: Wishlist + Quick Share (Always accessible on mobile & desktop) -->
+                    <div class="absolute top-3.5 right-3.5 flex flex-col gap-2">
+                        <button type="button" onclick="event.stopPropagation(); toggleFavorite('${safeModelJs}')"
+                                title="Save to Wishlist" aria-label="Toggle Wishlist"
+                                class="w-10 h-10 bg-white/95 backdrop-blur-sm border border-cream flex items-center justify-center text-charcoal hover:border-champagne hover:text-champagne transition">
+                            <i class="${isFav ? 'fas text-champagne' : 'far'} fa-heart text-sm"></i>
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); copyProductShareLink('${safeModelJs}', this)"
+                                title="Copy Direct Link" aria-label="Copy Share Link"
+                                class="w-10 h-10 bg-white/95 backdrop-blur-sm border border-cream flex items-center justify-center text-charcoal hover:border-champagne hover:text-champagne-dark transition sm:opacity-0 sm:group-hover:opacity-100">
+                            <i class="fas fa-link text-xs"></i>
+                        </button>
+                    </div>
+
+                    <div class="hidden sm:block absolute inset-x-0 bottom-0 bg-charcoal/90 text-ivory py-2.5 text-center text-[10px] uppercase tracking-[0.22em] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                        Inspect Specifications
+                    </div>
                 </div>
-                <div class="p-6 space-y-3 flex-1 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between text-xs text-muted tracking-wider uppercase mb-1">
-                            <span>${p.category}</span>
-                            <span>Model: ${p.modelNumber}</span>
+
+                <!-- Card Body -->
+                <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] text-muted tracking-[0.2em] uppercase">
+                            <span class="text-champagne-dark font-medium">${escapeHtml(p.category || 'Fine Jewelry')}</span>
+                            <span>Model ${escapeHtml(p.modelNumber)}</span>
                         </div>
-                        <h3 class="font-serif text-lg font-medium cursor-pointer hover:text-champagne transition line-clamp-2" onclick="openProductModal('${p.modelNumber}')">
+                        <h3 class="font-serif text-xl font-normal text-charcoal cursor-pointer group-hover:text-champagne-dark transition line-clamp-2 leading-snug"
+                            onclick="openProductModal('${safeModelJs}')">
                             ${displayName}
                         </h3>
+                        ${buildQuickSpecPills(p)}
                     </div>
-                    <div class="flex items-center justify-between pt-4 border-t border-cream">
-                        <span class="font-serif text-lg font-semibold">$${Number(p.price).toLocaleString()}</span>
-                        <button onclick="openProductModal('${p.modelNumber}')" class="text-xs uppercase tracking-widest text-charcoal font-medium hover:text-champagne transition flex items-center gap-1">
-                            View Details <i class="fas fa-chevron-right text-[10px]"></i>
+
+                    <!-- Shekel Price & Details CTA -->
+                    <div class="flex items-end justify-between pt-4 border-t border-cream gap-3">
+                        <div>
+                            <span class="font-serif text-2xl font-medium text-charcoal leading-none block">${formattedIls}</span>
+                            ${hasNumericPrice ? `<span class="text-[10px] text-muted font-light tracking-wider uppercase mt-1 block">Incl. VAT</span>` : ''}
+                        </div>
+                        <button type="button" onclick="openProductModal('${safeModelJs}')"
+                                class="text-[10px] uppercase tracking-[0.2em] text-charcoal font-medium hover:text-champagne-dark transition flex items-center gap-1.5 py-1 shrink-0">
+                            <span>Details</span>
+                            <i class="fas fa-arrow-right text-[9px]"></i>
                         </button>
                     </div>
                 </div>
-            </div>
+            </article>
         `;
     }).join('');
 }
 
 function openProductModal(modelNumber) {
-    const p = uniqueProducts.find(item => item.modelNumber === modelNumber);
+    const p = uniqueProducts.find(item => String(item.modelNumber) === String(modelNumber));
     if (!p) return;
 
-    const fallbackImg = window.LUMIERE_CONFIG.fallbackImage;
+    const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
     const imgSrc = p.image && p.image.startsWith('http') ? p.image : fallbackImg;
-    const isFav = favorites.some(fav => fav.modelNumber === p.modelNumber);
-    const displayName = p.details || `Model ${p.modelNumber} Fine Jewelry`;
+    const isFav = favorites.some(fav => String(fav.modelNumber) === String(p.modelNumber));
+    const displayName = escapeHtml(p.details || `Model ${p.modelNumber} Fine Jewelry`);
+    const safeModelJs = escapeJsArg(p.modelNumber);
+    const formattedIls = formatPriceILS(p.price);
+    const hasNumericPrice = getIlsPriceNumber(p.price) !== null;
 
-    document.getElementById('modal-image').src = imgSrc;
+    const modalImg = document.getElementById('modal-image');
+    if (modalImg) {
+        modalImg.src = imgSrc;
+        modalImg.onerror = function() { this.src = fallbackImg; };
+    }
     
-    let specsHtml = '';
-    specsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Model Number</span><span class="font-medium">${p.modelNumber}</span></div>`;
-    if (p.metal) specsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Metal</span><span class="font-medium">${p.metal}</span></div>`;
-    if (p.goldColor) specsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Gold Color</span><span class="font-medium">${p.goldColor}</span></div>`;
-    if (p.caratWeight) specsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Carat Weight</span><span class="font-medium">${p.caratWeight} CT</span></div>`;
-    if (p.stoneColor) specsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Diamond Color</span><span class="font-medium">${p.stoneColor}</span></div>`;
-    if (p.clarity) specsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Clarity</span><span class="font-medium">${p.clarity}</span></div>`;
-    if (p.stoneAmount) specsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Stone Amount</span><span class="font-medium">${p.stoneAmount}</span></div>`;
-    if (p.itemWeight) specsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Item Weight</span><span class="font-medium">${p.itemWeight} GR</span></div>`;
-    
-    // Clickable Availability link -> opens all individual IDs for this Model Number
+    const specRows = [
+        ['Model Number', p.modelNumber],
+        ['Gold / Metal', p.metal],
+        ['Gold Tone', p.goldColor],
+        ['Total Carat Weight', p.caratWeight ? `${p.caratWeight} CT` : null],
+        ['Diamond Color', p.stoneColor],
+        ['Diamond Clarity', p.clarity],
+        ['Stone Count', p.stoneAmount],
+        ['Gold Weight', p.itemWeight ? `${p.itemWeight} GR` : null]
+    ].filter(([, val]) => Boolean(val));
+
+    let specsHtml = specRows.map(([label, val]) => `
+        <div class="flex justify-between py-2 border-b border-cream/80 text-xs">
+            <span class="text-muted font-light">${escapeHtml(label)}</span>
+            <span class="font-medium text-charcoal">${escapeHtml(val)}</span>
+        </div>
+    `).join('');
+
     specsHtml += `
-        <div class="flex justify-between items-center py-1 border-b border-cream">
-            <span class="text-muted">Availability</span>
-            <button onclick="openModelVariantsPage('${p.modelNumber}')" 
-                    class="font-medium text-champagne-dark underline hover:text-charcoal transition cursor-pointer flex items-center gap-1"
-                    title="Click to view each individual piece ID and its exact specifications">
-                In Stock (${p.stockCount} available) <i class="fas fa-arrow-right text-[10px]"></i>
+        <div class="flex justify-between items-center py-2.5 border-b border-cream text-xs">
+            <span class="text-muted font-light">Live Stock</span>
+            <button type="button" onclick="openModelVariantsPage('${safeModelJs}')" 
+                    class="font-medium text-champagne-dark underline hover:text-charcoal transition cursor-pointer flex items-center gap-1.5 py-0.5"
+                    title="Inspect each individual certified piece ID in stock">
+                <span>View ${p.stockCount} Piece${p.stockCount === 1 ? '' : 's'} in Stock</span>
+                <i class="fas fa-arrow-right text-[9px]"></i>
             </button>
         </div>
     `;
 
     const detailsContainer = document.getElementById('modal-details-container');
-    detailsContainer.innerHTML = `
-        <div class="space-y-4">
-            <div class="flex items-center justify-between">
-                <span class="text-xs uppercase tracking-widest text-champagne-dark">${p.category}</span>
-                <span class="text-xs text-muted">Model: ${p.modelNumber}</span>
-            </div>
-            <h2 class="font-serif text-2xl font-normal">${displayName}</h2>
-            <div class="font-serif text-2xl font-semibold text-charcoal">$${Number(p.price).toLocaleString()}</div>
-            
-            <div class="space-y-2 pt-2 text-xs">
-                ${specsHtml}
-            </div>
-        </div>
+    if (detailsContainer) {
+        detailsContainer.innerHTML = `
+            <div class="space-y-4 sm:space-y-5">
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between sm:pr-10">
+                        <span class="text-[10px] uppercase tracking-[0.24em] text-champagne-dark font-semibold">${escapeHtml(p.category || 'Fine Jewelry')}</span>
+                        <span class="text-[11px] uppercase tracking-widest text-muted">Model ${escapeHtml(p.modelNumber)}</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-normal text-charcoal leading-tight">${displayName}</h2>
+                </div>
 
-        <div class="space-y-3 pt-6">
-            <button onclick="inquireProductWhatsApp('${p.modelNumber}', '${p.price}')" class="w-full bg-charcoal text-ivory py-4 text-xs tracking-[0.2em] uppercase hover:bg-champagne transition flex items-center justify-center gap-2">
-                <i class="fab fa-whatsapp text-base"></i> Inquire Via WhatsApp
-            </button>
-            <button onclick="toggleFavorite('${p.modelNumber}'); openProductModal('${p.modelNumber}');" class="w-full border border-charcoal/30 py-3 text-xs tracking-[0.2em] uppercase hover:border-champagne hover:text-champagne transition flex items-center justify-center gap-2">
-                <i class="${isFav ? 'fas text-champagne' : 'far'} fa-heart"></i> ${isFav ? 'Remove from Wishlist' : 'Add to Wishlist'}
-            </button>
-        </div>
-    `;
+                <div class="pb-3 border-b border-cream flex flex-wrap items-baseline gap-2.5">
+                    <span class="font-serif text-3xl font-medium text-charcoal">${formattedIls}</span>
+                    ${hasNumericPrice ? `<span class="text-[11px] text-muted font-light uppercase tracking-widest">Incl. VAT (כולל מע״מ)</span>` : ''}
+                </div>
+                
+                <div class="space-y-0.5">
+                    ${specsHtml}
+                </div>
+            </div>
 
-    document.getElementById('product-modal').classList.remove('hidden');
+            <div class="space-y-3 pt-6">
+                <button type="button" onclick="inquireProductWhatsApp('${safeModelJs}', '${escapeJsArg(p.price)}')"
+                        class="w-full bg-charcoal text-ivory py-4 text-[11px] tracking-[0.22em] uppercase hover:bg-champagne transition flex items-center justify-center gap-2.5">
+                    <i class="fab fa-whatsapp text-base"></i>
+                    <span>Inquire With Concierge</span>
+                </button>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="openModelVariantsPage('${safeModelJs}')"
+                            class="border border-cream bg-ivory py-3 px-2 text-[10px] tracking-[0.12em] uppercase text-charcoal hover:border-champagne transition flex items-center justify-center gap-1.5">
+                        <i class="far fa-gem text-champagne-dark"></i>
+                        <span>All ${p.stockCount} IDs</span>
+                    </button>
+                    <button type="button" onclick="toggleFavorite('${safeModelJs}'); openProductModal('${safeModelJs}');"
+                            class="border border-cream bg-white py-3 px-2 text-[10px] tracking-[0.12em] uppercase text-charcoal hover:border-champagne hover:text-champagne-dark transition flex items-center justify-center gap-1.5">
+                        <i class="${isFav ? 'fas text-champagne' : 'far'} fa-heart"></i>
+                        <span>${isFav ? 'Saved' : 'Wishlist'}</span>
+                    </button>
+                    <button type="button" onclick="copyProductShareLink('${safeModelJs}', this)"
+                            class="border border-cream bg-white py-3 px-2 text-[10px] tracking-[0.12em] uppercase text-charcoal hover:border-champagne hover:text-champagne-dark transition flex items-center justify-center gap-1.5">
+                        <i class="fas fa-link text-[10px]"></i>
+                        <span>Share</span>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    document.getElementById('product-modal')?.classList.remove('hidden');
+    if (typeof window.syncBodyScrollLock === 'function') window.syncBodyScrollLock();
 }
 
 function closeProductModal() {
-    document.getElementById('product-modal').classList.add('hidden');
+    document.getElementById('product-modal')?.classList.add('hidden');
+    if (typeof window.syncBodyScrollLock === 'function') window.syncBodyScrollLock();
 }
 
 function openModelVariantsPage(modelNumber) {
@@ -293,73 +527,111 @@ function openModelVariantsPage(modelNumber) {
     const titleEl = document.getElementById('variants-model-title');
     const grid = document.getElementById('variants-grid');
 
-    if (badgeEl) badgeEl.textContent = `Model: ${modelNumber} • ${matchingPieces.length} Piece${matchingPieces.length === 1 ? '' : 's'} Available`;
-    if (titleEl) titleEl.textContent = first.details || `Available Pieces for ${modelNumber}`;
+    if (badgeEl) badgeEl.textContent = `Model ${modelNumber} • ${matchingPieces.length} Certified Piece${matchingPieces.length === 1 ? '' : 's'} Ready`;
+    if (titleEl) titleEl.textContent = first.details || `Available Pieces for Model ${modelNumber}`;
 
     if (!grid) return;
 
     if (matchingPieces.length === 0) {
         grid.innerHTML = `<div class="col-span-full text-center py-12 text-muted text-sm">No individual pieces found in stock for this model.</div>`;
     } else {
-        const fallbackImg = window.LUMIERE_CONFIG.fallbackImage;
-        const waNumber = window.LUMIERE_CONFIG.whatsappNumber || "972537926529";
+        const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
+        const waNumber = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.whatsappNumber) || "972537926529";
 
         grid.innerHTML = matchingPieces.map(piece => {
             const imgSrc = piece.image && piece.image.startsWith('http') ? piece.image : fallbackImg;
-            const formattedPrice = piece.price ? `$${Number(piece.price).toLocaleString()}` : 'Inquire';
+            const formattedIls = formatPriceILS(piece.price);
+            const hasNumericPrice = getIlsPriceNumber(piece.price) !== null;
+            const safeModelJs = escapeJsArg(piece.modelNumber);
+            const safeIdJs = escapeJsArg(piece.id);
+            const shareUrl = buildProductShareUrl(piece.modelNumber, piece.id);
 
-            let rowsHtml = '';
-            rowsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Item ID</span><span class="font-semibold text-charcoal">#${piece.id}</span></div>`;
-            rowsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Model Number</span><span class="font-medium text-charcoal">${piece.modelNumber}</span></div>`;
-            if (piece.metal) rowsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Metal</span><span class="font-medium text-charcoal">${piece.metal}</span></div>`;
-            if (piece.goldColor) rowsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Gold Color</span><span class="font-medium text-charcoal">${piece.goldColor}</span></div>`;
-            if (piece.caratWeight) rowsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Carat Weight</span><span class="font-medium text-charcoal">${piece.caratWeight} CT</span></div>`;
-            if (piece.stoneColor) rowsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Diamond Color</span><span class="font-medium text-charcoal">${piece.stoneColor}</span></div>`;
-            if (piece.clarity) rowsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Clarity</span><span class="font-medium text-charcoal">${piece.clarity}</span></div>`;
-            if (piece.stoneAmount) rowsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Stone Amount</span><span class="font-medium text-charcoal">${piece.stoneAmount}</span></div>`;
-            if (piece.itemWeight) rowsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Item Weight</span><span class="font-medium text-charcoal">${piece.itemWeight} GR</span></div>`;
-            if (piece.certificate) rowsHtml += `<div class="flex justify-between py-1 border-b border-cream"><span class="text-muted">Certificate</span><span class="font-medium text-charcoal">${piece.certificate}</span></div>`;
+            const certDisplay = piece.certificate
+                ? (String(piece.certificate).startsWith('http')
+                    ? `<a href="${escapeHtml(piece.certificate)}" target="_blank" rel="noopener" class="text-champagne-dark underline hover:text-charcoal">View Certificate &rarr;</a>`
+                    : `<span class="font-medium text-charcoal">${escapeHtml(piece.certificate)}</span>`)
+                : null;
 
+            const specList = [
+                ['Item ID', `#${piece.id}`, true],
+                ['Model Number', piece.modelNumber, false],
+                ['Metal', piece.metal, false],
+                ['Gold Color', piece.goldColor, false],
+                ['Carat Weight', piece.caratWeight ? `${piece.caratWeight} CT` : null, false],
+                ['Diamond Color', piece.stoneColor, false],
+                ['Clarity', piece.clarity, false],
+                ['Stone Amount', piece.stoneAmount, false],
+                ['Item Weight', piece.itemWeight ? `${piece.itemWeight} GR` : null, false]
+            ].filter(([, val]) => Boolean(val));
+
+            let rowsHtml = specList.map(([label, val, bold]) => `
+                <div class="flex justify-between py-1.5 border-b border-cream/80">
+                    <span class="text-muted font-light">${escapeHtml(label)}</span>
+                    <span class="${bold ? 'font-semibold' : 'font-medium'} text-charcoal">${escapeHtml(val)}</span>
+                </div>
+            `).join('');
+
+            if (certDisplay) {
+                rowsHtml += `
+                    <div class="flex justify-between py-1.5 border-b border-cream/80">
+                        <span class="text-muted font-light">Certificate</span>
+                        ${certDisplay}
+                    </div>
+                `;
+            }
+
+            const clientLine = getLoggedInCustomerLine();
             const waMsg = encodeURIComponent(
-                `Hello Lumière, I am interested in this specific in-stock piece:\n• Item ID: #${piece.id}\n• Model: ${piece.modelNumber}\n• Description: ${piece.details || ''}\n• Carat: ${piece.caratWeight || '-'} CT | Color: ${piece.stoneColor || '-'} | Clarity: ${piece.clarity || '-'}\n• Price: ${formattedPrice}`
+                `Hello Lumière, I am interested in this specific in-stock piece:${clientLine}\n• Item ID: #${piece.id}\n• Model: ${piece.modelNumber}\n• Description: ${piece.details || ''}\n• Carat: ${piece.caratWeight || '-'} CT | Color: ${piece.stoneColor || '-'} | Clarity: ${piece.clarity || '-'}\n• Price: ${formattedIls} (Incl. VAT)\n• Link: ${shareUrl}`
             );
 
             return `
-                <div class="bg-white border border-cream shadow-sm flex flex-col justify-between overflow-hidden transition hover:shadow-lg">
+                <article class="bg-white border border-cream flex flex-col justify-between overflow-hidden transition duration-500 hover:border-champagne/60 hover:shadow-xl">
                     <div>
-                        <div class="relative h-64 bg-cream overflow-hidden">
-<img src="${imgSrc}" alt="Item #${piece.id}" loading="lazy" class="w-full h-full object-contain p-3" onerror="this.src='${fallbackImg}'">
-<span class="absolute top-3 left-3 bg-charcoal text-ivory px-3 py-1 text-[11px] font-semibold tracking-widest uppercase">
-                                ID #${piece.id}
+                        <div class="relative h-64 bg-[#F6F3EC] overflow-hidden flex items-center justify-center">
+                            <img src="${escapeHtml(imgSrc)}" alt="Item #${escapeHtml(piece.id)}" loading="lazy"
+                                 class="w-full h-full object-contain p-5"
+                                 onerror="this.src='${escapeHtml(fallbackImg)}'">
+                            <span class="absolute top-3.5 left-3.5 bg-charcoal text-ivory px-3 py-1 text-[10px] font-medium tracking-[0.2em] uppercase">
+                                ID #${escapeHtml(piece.id)}
                             </span>
-                            <span class="absolute top-3 right-3 bg-white/95 text-emerald-700 px-2.5 py-1 text-[10px] font-semibold tracking-widest uppercase border border-cream">
-                                In Stock
+                            <span class="absolute top-3.5 right-3.5 bg-white/95 text-emerald-800 px-2.5 py-1 text-[10px] font-medium tracking-[0.16em] uppercase border border-cream">
+                                Ready Stock
                             </span>
                         </div>
 
-                        <div class="p-6 space-y-4">
+                        <div class="p-5 sm:p-6 space-y-4">
                             <div class="border-b border-cream pb-3">
-                                <span class="text-[10px] uppercase tracking-widest text-champagne-dark block">Individual Certified Piece</span>
-                                <div class="flex items-baseline justify-between mt-1">
-                                    <h3 class="font-serif text-2xl font-semibold text-charcoal">${formattedPrice}</h3>
-                                    <span class="text-xs text-muted">ID #${piece.id}</span>
+                                <span class="text-[10px] uppercase tracking-[0.22em] text-champagne-dark font-medium block">Individual Certified Piece</span>
+                                <div class="flex items-baseline justify-between mt-1.5">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="font-serif text-2xl font-medium text-charcoal">${formattedIls}</span>
+                                        ${hasNumericPrice ? `<span class="text-[10px] text-muted uppercase tracking-wider">Incl. VAT</span>` : ''}
+                                    </div>
+                                    <span class="text-xs text-muted">ID #${escapeHtml(piece.id)}</span>
                                 </div>
-                                ${piece.details ? `<p class="text-xs text-muted mt-1 line-clamp-2">${piece.details}</p>` : ''}
+                                ${piece.details ? `<p class="text-xs text-muted font-light mt-2 line-clamp-2">${escapeHtml(piece.details)}</p>` : ''}
                             </div>
 
-                            <div class="space-y-1.5 text-xs">
+                            <div class="space-y-0.5 text-xs">
                                 ${rowsHtml}
                             </div>
                         </div>
                     </div>
 
-                    <div class="p-6 pt-0">
-                        <a href="https://wa.me/${waNumber}?text=${waMsg}" target="_blank"
-                           class="w-full bg-charcoal text-ivory py-3.5 text-xs tracking-[0.2em] uppercase hover:bg-champagne transition flex items-center justify-center gap-2">
-                            <i class="fab fa-whatsapp text-base"></i> Inquire About ID #${piece.id}
+                    <div class="p-5 sm:p-6 pt-0 space-y-2.5">
+                        <a href="https://wa.me/${waNumber}?text=${waMsg}" target="_blank" rel="noopener"
+                           class="w-full bg-charcoal text-ivory py-3.5 text-[11px] tracking-[0.2em] uppercase hover:bg-champagne transition flex items-center justify-center gap-2">
+                            <i class="fab fa-whatsapp text-sm"></i>
+                            <span>Inquire ID #${escapeHtml(piece.id)}</span>
                         </a>
+                        <button type="button" onclick="copyProductShareLink('${safeModelJs}', this, '${safeIdJs}')"
+                                class="w-full border border-cream bg-ivory py-2.5 text-[10px] tracking-[0.18em] uppercase text-charcoal hover:border-champagne transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-link text-[10px]"></i>
+                            <span>Copy Link to ID #${escapeHtml(piece.id)}</span>
+                        </button>
                     </div>
-                </div>
+                </article>
             `;
         }).join('');
     }
@@ -370,10 +642,10 @@ function openModelVariantsPage(modelNumber) {
 }
 
 function toggleFavorite(modelNumber) {
-    const p = uniqueProducts.find(item => item.modelNumber === modelNumber);
+    const p = uniqueProducts.find(item => String(item.modelNumber) === String(modelNumber));
     if (!p) return;
 
-    const index = favorites.findIndex(fav => fav.modelNumber === modelNumber);
+    const index = favorites.findIndex(fav => String(fav.modelNumber) === String(modelNumber));
     if (index > -1) {
         favorites.splice(index, 1);
     } else {
@@ -398,51 +670,95 @@ function updateFavoritesBadge() {
 
 function openFavoritesModal() {
     const container = document.getElementById('favorites-list-container');
-    const fallbackImg = window.LUMIERE_CONFIG.fallbackImage;
+    const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
+    if (!container) return;
 
     if (favorites.length === 0) {
         container.innerHTML = `
-            <div class="text-center py-16 space-y-3">
-                <i class="far fa-heart text-3xl text-muted"></i>
-                <p class="text-sm text-muted">Your wishlist is currently empty.</p>
+            <div class="text-center py-20 space-y-3">
+                <i class="far fa-heart text-3xl text-champagne"></i>
+                <p class="font-serif text-xl text-charcoal">Your wishlist is empty</p>
+                <p class="text-xs text-muted font-light max-w-xs mx-auto">Tap the heart icon on any jewelry piece to curate your personal shortlist.</p>
             </div>
         `;
     } else {
         container.innerHTML = favorites.map(f => {
-            const displayName = f.details || `Model ${f.modelNumber}`;
+            const liveItem = uniqueProducts.find(item => String(item.modelNumber) === String(f.modelNumber)) || f;
+            const displayName = escapeHtml(liveItem.details || `Model ${liveItem.modelNumber}`);
+            const safeModelJs = escapeJsArg(liveItem.modelNumber);
+            const formattedIls = formatPriceILS(liveItem.price);
             return `
-                <div class="flex items-center space-x-4 p-3 bg-ivory border border-cream">
-<img src="${f.image || fallbackImg}" class="w-16 h-16 object-contain p-1 bg-cream" onerror="this.src='${fallbackImg}'">
-<div class="flex-1">
-                        <h4 class="font-serif text-sm font-medium line-clamp-1">${displayName}</h4>
-                        <p class="text-xs text-muted">Model: ${f.modelNumber} | $${Number(f.price).toLocaleString()} (Stock: ${f.stockCount})</p>
+                <div class="flex items-center gap-3.5 p-3.5 bg-ivory border border-cream hover:border-champagne/60 transition">
+                    <img src="${escapeHtml(liveItem.image || fallbackImg)}" alt="${displayName}"
+                         onclick="closeFavoritesModal(); openProductModal('${safeModelJs}');"
+                         class="w-16 h-16 object-contain p-1.5 bg-white border border-cream cursor-pointer shrink-0"
+                         onerror="this.src='${escapeHtml(fallbackImg)}'">
+                    <div class="flex-1 min-w-0 cursor-pointer" onclick="closeFavoritesModal(); openProductModal('${safeModelJs}');">
+                        <span class="text-[10px] uppercase tracking-widest text-champagne-dark block">Model ${escapeHtml(liveItem.modelNumber)}</span>
+                        <h4 class="font-serif text-base text-charcoal truncate">${displayName}</h4>
+                        <p class="text-xs text-muted">${formattedIls} &bull; ${liveItem.stockCount || 1} in stock</p>
                     </div>
-                    <button onclick="toggleFavorite('${f.modelNumber}'); openFavoritesModal();" class="text-muted hover:text-red-500 p-2">
-                        <i class="fas fa-trash-alt text-xs"></i>
+                    <button type="button" onclick="copyProductShareLink('${safeModelJs}', this)"
+                            title="Copy Direct Link"
+                            class="text-muted hover:text-champagne-dark p-2 transition">
+                        <i class="fas fa-link text-xs"></i>
+                    </button>
+                    <button type="button" onclick="toggleFavorite('${safeModelJs}'); openFavoritesModal();"
+                            aria-label="Remove item"
+                            class="text-muted hover:text-red-600 p-2 transition">
+                        <i class="fas fa-times text-xs"></i>
                     </button>
                 </div>
             `;
         }).join('');
     }
 
-    document.getElementById('favorites-drawer').classList.remove('hidden');
+    document.getElementById('favorites-drawer')?.classList.remove('hidden');
+    if (typeof window.syncBodyScrollLock === 'function') window.syncBodyScrollLock();
 }
 
 function closeFavoritesModal() {
-    document.getElementById('favorites-drawer').classList.add('hidden');
+    document.getElementById('favorites-drawer')?.classList.add('hidden');
+    if (typeof window.syncBodyScrollLock === 'function') window.syncBodyScrollLock();
+}
+
+function getLoggedInCustomerLine() {
+    try {
+        const raw = localStorage.getItem('lumiere_catalog_customer_v1');
+        const user = raw ? JSON.parse(raw) : null;
+        if (user && (user.fullName || user.pointOfContact)) {
+            return `\nClient: ${user.fullName || ''}${user.pointOfContact ? ' (' + user.pointOfContact + ')' : ''}`;
+        }
+    } catch (_) {}
+    return '';
 }
 
 function inquireProductWhatsApp(model, price) {
-    const config = window.LUMIERE_CONFIG;
-    const message = encodeURIComponent(`Hello, I am interested in the following Lumière piece:\nModel: ${model}\nPrice: $${Number(price).toLocaleString()}\nCould you please share more details and availability?`);
-    window.open(`https://wa.me/${config.whatsappNumber}?text=${message}`, '_blank');
+    const config = window.LUMIERE_CONFIG || {};
+    const waNumber = config.whatsappNumber || "972537926529";
+    const clientLine = getLoggedInCustomerLine();
+    const formattedIls = formatPriceILS(price);
+    const shareUrl = buildProductShareUrl(model);
+
+    const message = encodeURIComponent(
+        `Hello Lumière, I am interested in the following piece:${clientLine}\n• Model: ${model}\n• Listed Price: ${formattedIls} (Incl. VAT)\n• Link: ${shareUrl}\nCould you please share live availability and details?`
+    );
+    window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank', 'noopener');
 }
 
 function inquireWishlistWhatsApp() {
     if (favorites.length === 0) return;
-    const config = window.LUMIERE_CONFIG;
+    const config = window.LUMIERE_CONFIG || {};
+    const waNumber = config.whatsappNumber || "972537926529";
+    const clientLine = getLoggedInCustomerLine();
     
-    let itemsText = favorites.map(f => `- ${f.details || 'Model ' + f.modelNumber} (Model: ${f.modelNumber}): $${Number(f.price).toLocaleString()} (In Stock: ${f.stockCount})`).join('\n');
-    const message = encodeURIComponent(`Hello, I am interested in the following Lumière wishlist pieces:\n\n${itemsText}\n\nCould you please share more details and availability?`);
-    window.open(`https://wa.me/${config.whatsappNumber}?text=${message}`, '_blank');
+    const itemsText = favorites.map(f => {
+        const liveItem = uniqueProducts.find(item => String(item.modelNumber) === String(f.modelNumber)) || f;
+        return `• ${liveItem.details || 'Model ' + liveItem.modelNumber} (Model: ${liveItem.modelNumber}) — ${formatPriceILS(liveItem.price)} (${liveItem.stockCount || 1} in stock)\n  ${buildProductShareUrl(liveItem.modelNumber)}`;
+    }).join('\n');
+
+    const message = encodeURIComponent(
+        `Hello Lumière, I would like to inquire about my saved wishlist pieces:${clientLine}\n\n${itemsText}\n\nCould you please share more details and availability?`
+    );
+    window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank', 'noopener');
 }
