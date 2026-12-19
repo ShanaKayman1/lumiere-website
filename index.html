@@ -61,38 +61,73 @@
     </div>
 
     <!-- Header / Navigation -->
-    <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-cream">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <a href="#" onclick="switchPage('home')" class="font-serif text-2xl md:text-3xl tracking-widest text-charcoal font-bold">LUMIÈRE</a>
-            
-            <nav class="hidden md:flex items-center space-x-8 text-sm tracking-widest uppercase font-medium">
-                <button onclick="switchPage('catalog')" class="hover:text-champagne transition">Catalog</button>
-                <button onclick="switchPage('mission')" class="hover:text-champagne transition">About Us</button>
-                <button onclick="switchPage('contact')" class="hover:text-champagne transition">Contact</button>
-            </nav>
+<header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-cream">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <a href="#" onclick="switchPage('home')" class="font-serif text-2xl md:text-3xl tracking-widest text-charcoal font-bold">LUMIÈRE</a>
 
-            <div class="flex items-center space-x-4">
-                <button id="catalog-account-btn" onclick="handleHeaderAccountClick()" class="text-xs tracking-wider font-medium border border-cream bg-white px-3.5 py-2 hover:border-champagne transition">
-                    כניסה / הרשמה
+        <!-- Desktop Hover Navigation with Direct Category Selection -->
+        <nav class="hidden md:flex items-center space-x-8 text-xs tracking-[0.18em] uppercase font-medium h-full">
+            <!-- Catalog Dropdown (all real categories) -->
+            <div class="relative group h-full flex items-center">
+                <button onclick="switchPage('catalog')" class="hover:text-champagne transition flex items-center gap-1.5 h-full">
+                    <span>Catalog</span>
+                    <i class="fas fa-chevron-down text-[9px] opacity-70 transition-transform duration-200 group-hover:rotate-180"></i>
                 </button>
-                <button onclick="openFavoritesModal()" class="relative p-2 hover:text-champagne transition" title="Wishlist">
-                    <i class="far fa-heart text-xl"></i>
-                    <span id="favorites-badge" class="absolute top-0 right-0 bg-champagne text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold hidden">0</span>
-                </button>
-                <a id="nav-whatsapp-btn" href="#" target="_blank" class="hidden sm:inline-flex items-center gap-2 border border-champagne text-champagne-dark px-4 py-2 text-xs tracking-widest uppercase hover:bg-champagne hover:text-white transition">
-                    <i class="fab fa-whatsapp"></i><span>Inquire</span>
-                </a>
+
+                <!-- Hover Dropdown Panel -->
+                <div class="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-0 top-full w-64 bg-ivory border border-cream shadow-lg py-3 z-50">
+                    <button onclick="goToCategory('all')" class="w-full text-left px-5 py-2.5 text-[11px] tracking-[0.15em] uppercase text-charcoal hover:bg-cream hover:text-champagne-dark transition flex items-center justify-between">
+                        <span>All Collections</span>
+                        <i class="fas fa-arrow-right text-[9px] opacity-50"></i>
+                    </button>
+                    <div class="my-1.5 border-t border-cream"></div>
+                    <!-- Auto-populated from your live #category-filter options -->
+                    <div id="header-category-dropdown" class="space-y-0.5">
+                        <button onclick="goToCategory('rings')" class="w-full text-left px-5 py-2 text-[11px] tracking-[0.15em] uppercase text-muted hover:bg-cream hover:text-charcoal transition">Rings</button>
+                        <button onclick="goToCategory('bracelets')" class="w-full text-left px-5 py-2 text-[11px] tracking-[0.15em] uppercase text-muted hover:bg-cream hover:text-charcoal transition">Bracelets</button>
+                        <button onclick="goToCategory('necklaces')" class="w-full text-left px-5 py-2 text-[11px] tracking-[0.15em] uppercase text-muted hover:bg-cream hover:text-charcoal transition">Necklaces</button>
+                        <button onclick="goToCategory('earrings')" class="w-full text-left px-5 py-2 text-[11px] tracking-[0.15em] uppercase text-muted hover:bg-cream hover:text-charcoal transition">Earrings</button>
+                    </div>
+                </div>
             </div>
-        </div>
 
-        <!-- Mobile Sub-Navigation -->
-        <nav class="flex md:hidden items-center justify-center space-x-6 py-2.5 border-t border-cream bg-ivory text-xs tracking-widest uppercase font-medium">
-            <button onclick="switchPage('home')" class="hover:text-champagne transition">Home</button>
-            <button onclick="switchPage('catalog')" class="hover:text-champagne transition">Catalog</button>
+            <!-- Direct Top-Level Category Quick Links -->
+            <button onclick="goToCategory('rings')" class="hover:text-champagne transition">Rings</button>
+            <button onclick="goToCategory('bracelets')" class="hover:text-champagne transition">Bracelets</button>
+            <button onclick="goToCategory('necklaces')" class="hover:text-champagne transition">Necklaces</button>
+            <button onclick="goToCategory('earrings')" class="hover:text-champagne transition">Earrings</button>
+
             <button onclick="switchPage('mission')" class="hover:text-champagne transition">About Us</button>
             <button onclick="switchPage('contact')" class="hover:text-champagne transition">Contact</button>
         </nav>
-    </header>
+
+        <div class="flex items-center space-x-4">
+            <button id="catalog-account-btn" onclick="handleHeaderAccountClick()" class="text-xs tracking-wider font-medium border border-cream bg-white px-3.5 py-2 hover:border-champagne transition">
+                כניסה / הרשמה
+            </button>
+            <button onclick="openFavoritesModal()" class="relative p-2 hover:text-champagne transition" title="Wishlist">
+                <i class="far fa-heart text-xl"></i>
+                <span id="favorites-badge" class="absolute top-0 right-0 bg-champagne text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold hidden">0</span>
+            </button>
+            <a id="nav-whatsapp-btn" href="#" target="_blank" class="hidden sm:inline-flex items-center gap-2 border border-champagne text-champagne-dark px-4 py-2 text-xs tracking-widest uppercase hover:bg-champagne hover:text-white transition">
+                <i class="fab fa-whatsapp"></i><span>Inquire</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Sub-Navigation -->
+    <nav class="flex md:hidden items-center justify-center space-x-5 py-2.5 border-t border-cream bg-ivory text-[11px] tracking-widest uppercase font-medium overflow-x-auto px-4">
+        <button onclick="switchPage('home')" class="hover:text-champagne transition shrink-0">Home</button>
+        <button onclick="goToCategory('all')" class="hover:text-champagne transition shrink-0">Catalog</button>
+        <button onclick="goToCategory('rings')" class="hover:text-champagne transition shrink-0">Rings</button>
+        <button onclick="goToCategory('bracelets')" class="hover:text-champagne transition shrink-0">Bracelets</button>
+        <button onclick="goToCategory('necklaces')" class="hover:text-champagne transition shrink-0">Necklaces</button>
+        <button onclick="goToCategory('earrings')" class="hover:text-champagne transition shrink-0">Earrings</button>
+        <button onclick="switchPage('mission')" class="hover:text-champagne transition shrink-0">About</button>
+        <button onclick="switchPage('contact')" class="hover:text-champagne transition shrink-0">Contact</button>
+    </nav>
+</header>
+
 
     <!-- VIEWS CONTAINER -->
     
@@ -1174,5 +1209,63 @@
             syncCatalogAuthUi();
         })();
     </script>
+    <script>
+    // Switch to catalog and immediately apply the selected category filter
+    window.goToCategory = function (categoryValue) {
+        if (typeof switchPage === 'function') switchPage('catalog');
+
+        const select = document.getElementById('category-filter');
+        if (!select) return;
+
+        // Match case-insensitively against your real loaded <option> values
+        const target = String(categoryValue || 'all').toLowerCase().trim();
+        let matchedValue = null;
+
+        for (const opt of select.options) {
+            const val = String(opt.value || '').toLowerCase().trim();
+            const txt = String(opt.textContent || '').toLowerCase().trim();
+            if (target === 'all' && val === 'all') {
+                matchedValue = opt.value;
+                break;
+            }
+            if (val === target || txt === target || val.includes(target) || txt.includes(target)) {
+                matchedValue = opt.value;
+                break;
+            }
+        }
+
+        if (matchedValue !== null) {
+            select.value = matchedValue;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    };
+
+    // Keep the hovering dropdown synced with the real categories from #category-filter
+    (function syncHeaderCategories() {
+        const select = document.getElementById('category-filter');
+        const dropdown = document.getElementById('header-category-dropdown');
+        if (!select || !dropdown) return;
+
+        function rebuildDropdown() {
+            const realOptions = Array.from(select.options).filter(o => o.value && o.value !== 'all');
+            if (realOptions.length === 0) return;
+
+            dropdown.innerHTML = realOptions.map(opt => {
+                const safeVal = opt.value.replace(/'/g, "\\'");
+                const label = opt.textContent.trim();
+                return `
+                    <button onclick="goToCategory('${safeVal}')"
+                        class="w-full text-left px-5 py-2 text-[11px] tracking-[0.15em] uppercase text-muted hover:bg-cream hover:text-charcoal transition capitalize">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        rebuildDropdown();
+        new MutationObserver(rebuildDropdown).observe(select, { childList: true });
+    })();
+</script>
+
 </body>
 </html>
