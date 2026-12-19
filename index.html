@@ -2,10 +2,14 @@
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Lumière | Fine Lab-Grown Diamond Jewelry</title>
     <meta name="description" content="Discover exquisite, certified lab-grown diamond jewelry crafted in solid gold by Lumière, founded by Shimon Elbaz.">
     <meta name="theme-color" content="#1A1A1A">
+
+    <!-- Browser Tab Icon (Favicon) & Mobile Home Screen Icon -->
+    <link rel="icon" type="image/png" href="lumiere-logo.png">
+    <link rel="apple-touch-icon" href="lumiere-logo.png">
 
     <!-- Open Graph / Social Sharing Preview -->
     <meta property="og:title" content="Lumière | Fine Lab-Grown Diamond Jewelry">
@@ -97,26 +101,33 @@
         .hero-kenburns {
             animation: heroSlowZoom 22s ease-in-out infinite alternate;
         }
+
+        /* Prevent iOS Safari auto-zoom on inputs while keeping desktop text crisp */
+        @media (max-width: 640px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
     </style>
 </head>
-<body class="bg-ivory text-charcoal font-sans antialiased selection:bg-champagne selection:text-white">
+<body class="bg-ivory text-charcoal font-sans antialiased selection:bg-champagne selection:text-white overflow-x-hidden">
 
     <!-- Top Announcement Bar -->
-    <div class="bg-charcoal text-ivory text-[10px] sm:text-[11px] py-2.5 px-4 text-center tracking-[0.24em] uppercase font-light border-b border-white/10">
-        IGI &amp; GIA Certified Lab-Grown Diamonds &nbsp;&bull;&nbsp; Solid 14K &amp; 18K Gold &nbsp;&bull;&nbsp; Private Concierge Service
+    <div class="bg-charcoal text-ivory text-[9px] sm:text-[11px] py-2.5 px-3 text-center tracking-[0.18em] sm:tracking-[0.24em] uppercase font-light border-b border-white/10">
+        IGI &amp; GIA Certified Lab-Grown Diamonds &nbsp;&bull;&nbsp; Solid 14K &amp; 18K Gold
     </div>
 
     <!-- Header / Navigation -->
     <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-cream transition-all">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
             <!-- Brand Logo -->
-            <a href="#" onclick="event.preventDefault(); switchPage('home')" class="font-serif text-3xl md:text-[34px] tracking-[0.22em] text-charcoal font-medium shrink-0">
+            <a href="#" onclick="event.preventDefault(); switchPage('home')" class="font-serif text-2xl sm:text-3xl md:text-[34px] tracking-[0.2em] text-charcoal font-medium shrink-0">
                 LUMIÈRE
             </a>
 
             <!-- Desktop Hover Navigation with Direct Category Selection -->
             <nav class="hidden lg:flex items-center space-x-8 text-[11px] tracking-[0.2em] uppercase font-medium h-full">
-                <!-- Catalog Dropdown (auto-synced with live #category-filter) -->
+                <!-- Catalog Dropdown -->
                 <div class="relative group h-full flex items-center">
                     <button type="button" onclick="goToCategory('all')" class="nav-link-luxury hover:text-champagne-dark transition flex items-center gap-1.5 py-2">
                         <span>Collections</span>
@@ -152,13 +163,13 @@
             </nav>
 
             <!-- Right Actions -->
-            <div class="flex items-center space-x-3 sm:space-x-4">
-                <button id="catalog-account-btn" onclick="handleHeaderAccountClick()" class="text-[11px] tracking-wider font-medium border border-cream bg-white px-3.5 py-2 hover:border-champagne transition">
+            <div class="flex items-center space-x-2 sm:space-x-3.5">
+                <button id="catalog-account-btn" onclick="handleHeaderAccountClick()" class="text-[10px] sm:text-[11px] tracking-wider font-medium border border-cream bg-white px-2.5 sm:px-3.5 py-2 hover:border-champagne transition whitespace-nowrap">
                     כניסה / הרשמה
                 </button>
-                <button onclick="openFavoritesModal()" class="relative p-2 hover:text-champagne-dark transition" title="Wishlist" aria-label="Open Wishlist">
+                <button type="button" onclick="openFavoritesModal()" class="relative w-10 h-10 flex items-center justify-center hover:text-champagne-dark transition" title="Wishlist" aria-label="Open Wishlist">
                     <i class="far fa-heart text-lg"></i>
-                    <span id="favorites-badge" class="absolute top-0.5 right-0.5 bg-champagne text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-semibold hidden">0</span>
+                    <span id="favorites-badge" class="absolute top-1 right-1 bg-champagne text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-semibold hidden">0</span>
                 </button>
                 <a id="nav-whatsapp-btn" href="https://wa.me/972537926529?text=Hello%2C%20I%20am%20interested%20in%20exploring%20the%20Lumi%C3%A8re%20fine%20lab-grown%20diamond%20collection." target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-2 bg-charcoal text-ivory px-4 py-2.5 text-[10px] tracking-[0.2em] uppercase hover:bg-champagne transition">
                     <i class="fab fa-whatsapp text-xs"></i><span>Concierge</span>
@@ -167,15 +178,15 @@
         </div>
 
         <!-- Mobile & Tablet Sub-Navigation -->
-        <nav class="flex lg:hidden items-center justify-start sm:justify-center space-x-6 py-2.5 border-t border-cream bg-white/80 text-[10px] tracking-[0.18em] uppercase font-medium overflow-x-auto no-scrollbar px-5">
-            <button type="button" onclick="switchPage('home')" class="hover:text-champagne-dark transition shrink-0">Home</button>
-            <button type="button" onclick="goToCategory('all')" class="hover:text-champagne-dark transition shrink-0">All Jewelry</button>
-            <button type="button" onclick="goToCategory('rings')" class="hover:text-champagne-dark transition shrink-0">Rings</button>
-            <button type="button" onclick="goToCategory('bracelets')" class="hover:text-champagne-dark transition shrink-0">Bracelets</button>
-            <button type="button" onclick="goToCategory('necklaces')" class="hover:text-champagne-dark transition shrink-0">Necklaces</button>
-            <button type="button" onclick="goToCategory('earrings')" class="hover:text-champagne-dark transition shrink-0">Earrings</button>
-            <button type="button" onclick="switchPage('mission')" class="hover:text-champagne-dark transition shrink-0">About</button>
-            <button type="button" onclick="switchPage('contact')" class="hover:text-champagne-dark transition shrink-0">Contact</button>
+        <nav class="flex lg:hidden items-center justify-start sm:justify-center space-x-5 py-2.5 border-t border-cream bg-white/90 text-[10px] tracking-[0.18em] uppercase font-medium overflow-x-auto no-scrollbar px-4">
+            <button type="button" onclick="switchPage('home')" class="hover:text-champagne-dark transition shrink-0 py-0.5">Home</button>
+            <button type="button" onclick="goToCategory('all')" class="hover:text-champagne-dark transition shrink-0 py-0.5">All Jewelry</button>
+            <button type="button" onclick="goToCategory('rings')" class="hover:text-champagne-dark transition shrink-0 py-0.5">Rings</button>
+            <button type="button" onclick="goToCategory('bracelets')" class="hover:text-champagne-dark transition shrink-0 py-0.5">Bracelets</button>
+            <button type="button" onclick="goToCategory('necklaces')" class="hover:text-champagne-dark transition shrink-0 py-0.5">Necklaces</button>
+            <button type="button" onclick="goToCategory('earrings')" class="hover:text-champagne-dark transition shrink-0 py-0.5">Earrings</button>
+            <button type="button" onclick="switchPage('mission')" class="hover:text-champagne-dark transition shrink-0 py-0.5">About</button>
+            <button type="button" onclick="switchPage('contact')" class="hover:text-champagne-dark transition shrink-0 py-0.5">Contact</button>
         </nav>
     </header>
 
@@ -186,40 +197,29 @@
     <div id="page-home" class="page-view">
 
         <!-- 1. Full-Width Hero Section (Your Original Main Image + Cinematic Motion) -->
-        <section class="relative w-full min-h-[85vh] flex items-center overflow-hidden bg-charcoal">
-            <!-- Original Hero Image Restored -->
+        <section class="relative w-full min-h-[75vh] sm:min-h-[85vh] flex items-center overflow-hidden bg-charcoal">
             <img src="https://images.unsplash.com/photo-1762505464512-576261d11034?w=1800&auto=format&fit=crop&q=85"
                  alt="Lumière Fine Lab-Grown Diamond Jewelry"
                  class="hero-kenburns absolute inset-0 w-full h-full object-cover object-center z-0">
 
-            <!-- Optional background video slot if you ever upload YOUR_DIAMOND_VIDEO.mp4 -->
-            <video autoplay loop muted playsinline
-                   poster="https://images.unsplash.com/photo-1762505464512-576261d11034?w=1800&auto=format&fit=crop&q=85"
-                   class="absolute inset-0 w-full h-full object-cover object-center z-0 opacity-0 pointer-events-none"
-                   onloadeddata="this.classList.remove('opacity-0')">
-                <source src="YOUR_DIAMOND_VIDEO.mp4" type="video/mp4">
-            </video>
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/20 z-10"></div>
 
-            <!-- Refined Editorial Dark Gradient Overlay -->
-            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/15 z-10"></div>
-
-            <!-- Text Content Overlay -->
-            <div class="relative z-20 max-w-7xl mx-auto w-full px-6 py-24 md:py-32">
-                <div class="max-w-2xl space-y-6">
-                    <span class="inline-block text-[11px] uppercase tracking-[0.32em] text-champagne font-medium border-b border-champagne/40 pb-1.5">
+            <div class="relative z-20 max-w-7xl mx-auto w-full px-5 sm:px-6 py-20 md:py-32">
+                <div class="max-w-2xl space-y-5 sm:space-y-6">
+                    <span class="inline-block text-[10px] sm:text-[11px] uppercase tracking-[0.28em] sm:tracking-[0.32em] text-champagne font-medium border-b border-champagne/40 pb-1.5">
                         Fine Lab-Grown Diamond Jewelry
                     </span>
-                    <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl leading-[1.05] font-normal text-ivory">
+                    <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl leading-[1.06] font-normal text-ivory">
                         Timeless Elegance, <br><span class="italic font-light text-cream">Brilliantly</span> Crafted.
                     </h1>
-                    <p class="text-ivory/85 text-base md:text-lg font-light leading-relaxed max-w-lg">
+                    <p class="text-ivory/85 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-lg">
                         Lumière crafts sustainable, modern, and certified lab-grown diamond jewelry in solid gold with uncompromising brilliance.
                     </p>
-                    <div class="pt-4 flex flex-wrap items-center gap-4">
-                        <button type="button" onclick="goToCategory('all')" class="bg-ivory text-charcoal px-9 py-4 text-[11px] tracking-[0.22em] uppercase font-medium hover:bg-champagne hover:text-white transition duration-300 shadow-lg">
+                    <div class="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 max-w-xs sm:max-w-none">
+                        <button type="button" onclick="goToCategory('all')" class="bg-ivory text-charcoal px-8 py-4 text-[11px] tracking-[0.22em] uppercase font-medium hover:bg-champagne hover:text-white transition duration-300 shadow-lg text-center">
                             Explore Collection
                         </button>
-                        <button type="button" onclick="switchPage('mission')" class="border border-ivory/60 text-ivory px-9 py-4 text-[11px] tracking-[0.22em] uppercase hover:border-champagne hover:bg-champagne/15 hover:text-champagne transition duration-300">
+                        <button type="button" onclick="switchPage('mission')" class="border border-ivory/60 text-ivory px-8 py-4 text-[11px] tracking-[0.22em] uppercase hover:border-champagne hover:bg-champagne/15 hover:text-champagne transition duration-300 text-center">
                             About Lumière
                         </button>
                     </div>
@@ -229,46 +229,46 @@
 
         <!-- 2. Maison Guarantees Strip -->
         <section class="bg-white border-b border-cream">
-            <div class="max-w-7xl mx-auto px-6 py-7 grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-cream/70">
-                <div class="space-y-1 pt-2 md:pt-0">
-                    <p class="text-[11px] uppercase tracking-[0.22em] text-charcoal font-medium">IGI &amp; GIA Certified</p>
-                    <p class="text-xs text-muted font-light">Authentic Lab-Grown Diamonds</p>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-7 grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-6 text-center">
+                <div class="space-y-1">
+                    <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-charcoal font-medium">IGI &amp; GIA Certified</p>
+                    <p class="text-[11px] sm:text-xs text-muted font-light">Authentic Lab Diamonds</p>
                 </div>
-                <div class="space-y-1 pt-2 md:pt-0">
-                    <p class="text-[11px] uppercase tracking-[0.22em] text-charcoal font-medium">Solid 14K &amp; 18K Gold</p>
-                    <p class="text-xs text-muted font-light">Fine Heirloom Settings</p>
+                <div class="space-y-1">
+                    <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-charcoal font-medium">Solid 14K &amp; 18K Gold</p>
+                    <p class="text-[11px] sm:text-xs text-muted font-light">Fine Heirloom Settings</p>
                 </div>
-                <div class="space-y-1 pt-4 md:pt-0">
-                    <p class="text-[11px] uppercase tracking-[0.22em] text-charcoal font-medium">Live Ready Inventory</p>
-                    <p class="text-xs text-muted font-light">Transparent Shekel Pricing</p>
+                <div class="space-y-1">
+                    <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-charcoal font-medium">Live Ready Inventory</p>
+                    <p class="text-[11px] sm:text-xs text-muted font-light">Transparent ₪ Pricing</p>
                 </div>
-                <div class="space-y-1 pt-4 md:pt-0">
-                    <p class="text-[11px] uppercase tracking-[0.22em] text-charcoal font-medium">Private Atelier</p>
-                    <p class="text-xs text-muted font-light">Bespoke Custom Creations</p>
+                <div class="space-y-1">
+                    <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-charcoal font-medium">Private Atelier</p>
+                    <p class="text-[11px] sm:text-xs text-muted font-light">Bespoke Custom Creations</p>
                 </div>
             </div>
         </section>
 
         <!-- 3. Continuously Gliding Luxury Category Carousel -->
-        <section class="bg-ivory border-b border-cream py-20 overflow-hidden">
-            <div class="max-w-7xl mx-auto px-6 mb-10">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div class="space-y-2">
-                        <span class="text-[11px] uppercase tracking-[0.28em] text-champagne-dark font-medium block">
+        <section class="bg-ivory border-b border-cream py-16 sm:py-20 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-5 sm:px-6 mb-8 sm:mb-10">
+                <div class="flex items-end justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-champagne-dark font-medium block">
                             Signature Edit
                         </span>
-                        <h2 class="font-serif text-3xl md:text-5xl text-charcoal font-normal">
+                        <h2 class="font-serif text-3xl sm:text-4xl md:text-5xl text-charcoal font-normal">
                             Shop by Category
                         </h2>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2.5 shrink-0">
                         <span class="hidden md:inline-block text-[10px] uppercase tracking-[0.2em] text-muted mr-2">Hover to Pause</span>
                         <button type="button" onclick="nudgeLuxuryCarousel(-1)" aria-label="Previous category"
-                                class="w-11 h-11 border border-cream bg-white text-charcoal hover:border-champagne hover:text-champagne-dark transition flex items-center justify-center">
+                                class="w-10 h-10 sm:w-11 sm:h-11 border border-cream bg-white text-charcoal hover:border-champagne hover:text-champagne-dark transition flex items-center justify-center">
                             <i class="fas fa-chevron-left text-xs"></i>
                         </button>
                         <button type="button" onclick="nudgeLuxuryCarousel(1)" aria-label="Next category"
-                                class="w-11 h-11 border border-cream bg-white text-charcoal hover:border-champagne hover:text-champagne-dark transition flex items-center justify-center">
+                                class="w-10 h-10 sm:w-11 sm:h-11 border border-cream bg-white text-charcoal hover:border-champagne hover:text-champagne-dark transition flex items-center justify-center">
                             <i class="fas fa-chevron-right text-xs"></i>
                         </button>
                     </div>
@@ -276,123 +276,121 @@
             </div>
 
             <!-- Infinite Smooth-Glide Carousel Viewport -->
-            <div id="home-carousel-viewport" class="w-full overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing px-6">
-                <div id="home-carousel-track" class="flex gap-7 w-max pb-2">
-                    <!-- Set 1 of Real Fine Diamond Jewelry Category Cards (Cloned automatically by JS for seamless infinite glide) -->
-                    
+            <div id="home-carousel-viewport" class="w-full overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing px-5 sm:px-6">
+                <div id="home-carousel-track" class="flex gap-5 sm:gap-7 w-max pb-2">
                     <!-- 1. Solitaire & Engagement Rings -->
-                    <button type="button" onclick="goToCategory('rings')" class="luxury-carousel-card w-[270px] sm:w-[305px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-4 relative shadow-sm">
+                    <button type="button" onclick="goToCategory('rings')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
                             <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=900&auto=format&fit=crop&q=85"
                                  alt="Diamond Solitaire Rings"
                                  class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3.5 left-3.5 right-3.5 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.22em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
                                 Explore Rings &rarr;
                             </span>
                         </div>
-                        <h3 class="font-serif text-2xl text-charcoal group-hover:text-champagne-dark transition">Solitaire Rings</h3>
+                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Solitaire Rings</h3>
                         <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Shop Ready Stock</p>
                     </button>
 
                     <!-- 2. Diamond Tennis Bracelets -->
-                    <button type="button" onclick="goToCategory('bracelets')" class="luxury-carousel-card w-[270px] sm:w-[305px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-4 relative shadow-sm">
+                    <button type="button" onclick="goToCategory('bracelets')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
                             <img src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=900&auto=format&fit=crop&q=85"
                                  alt="Diamond Tennis Bracelets"
                                  class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3.5 left-3.5 right-3.5 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.22em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
                                 Explore Bracelets &rarr;
                             </span>
                         </div>
-                        <h3 class="font-serif text-2xl text-charcoal group-hover:text-champagne-dark transition">Tennis Bracelets</h3>
+                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Tennis Bracelets</h3>
                         <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Fluid Brilliance</p>
                     </button>
 
                     <!-- 3. Diamond Earrings & Studs -->
-                    <button type="button" onclick="goToCategory('earrings')" class="luxury-carousel-card w-[270px] sm:w-[305px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-4 relative shadow-sm">
+                    <button type="button" onclick="goToCategory('earrings')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
                             <img src="https://images.unsplash.com/photo-1635767798638-3e25273a8236?w=900&auto=format&fit=crop&q=85"
                                  alt="Diamond Studs & Drop Earrings"
                                  class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3.5 left-3.5 right-3.5 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.22em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
                                 Explore Earrings &rarr;
                             </span>
                         </div>
-                        <h3 class="font-serif text-2xl text-charcoal group-hover:text-champagne-dark transition">Earrings &amp; Studs</h3>
+                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Earrings &amp; Studs</h3>
                         <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Light-Catching Cuts</p>
                     </button>
 
                     <!-- 4. Necklaces & Diamond Pendants -->
-                    <button type="button" onclick="goToCategory('necklaces')" class="luxury-carousel-card w-[270px] sm:w-[305px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-4 relative shadow-sm">
+                    <button type="button" onclick="goToCategory('necklaces')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
                             <img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=900&auto=format&fit=crop&q=85"
                                  alt="Fine Gold Diamond Necklaces"
                                  class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3.5 left-3.5 right-3.5 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.22em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
                                 Explore Necklaces &rarr;
                             </span>
                         </div>
-                        <h3 class="font-serif text-2xl text-charcoal group-hover:text-champagne-dark transition">Necklaces &amp; Pendants</h3>
+                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Necklaces &amp; Pendants</h3>
                         <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Solid 14K &amp; 18K Gold</p>
                     </button>
 
                     <!-- 5. Eternity & Stacking Bands -->
-                    <button type="button" onclick="goToCategory('rings')" class="luxury-carousel-card w-[270px] sm:w-[305px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-4 relative shadow-sm">
+                    <button type="button" onclick="goToCategory('rings')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
                             <img src="https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=900&auto=format&fit=crop&q=85"
                                  alt="Diamond Eternity Bands"
                                  class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3.5 left-3.5 right-3.5 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.22em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
                                 Explore Bands &rarr;
                             </span>
                         </div>
-                        <h3 class="font-serif text-2xl text-charcoal group-hover:text-champagne-dark transition">Eternity Bands</h3>
+                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Eternity Bands</h3>
                         <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Pavé &amp; Emerald Cuts</p>
                     </button>
 
                     <!-- 6. Fine Gold Bangles -->
-                    <button type="button" onclick="goToCategory('bracelets')" class="luxury-carousel-card w-[270px] sm:w-[305px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-4 relative shadow-sm">
+                    <button type="button" onclick="goToCategory('bracelets')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
                             <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=900&auto=format&fit=crop&q=85"
                                  alt="Fine Gold Diamond Bangles"
                                  class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3.5 left-3.5 right-3.5 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.22em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
                                 Explore Bangles &rarr;
                             </span>
                         </div>
-                        <h3 class="font-serif text-2xl text-charcoal group-hover:text-champagne-dark transition">Fine Bangles</h3>
+                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Fine Bangles</h3>
                         <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Everyday Luxury</p>
                     </button>
 
                     <!-- 7. Bespoke Custom Atelier -->
-                    <button type="button" onclick="switchPage('contact')" class="luxury-carousel-card w-[270px] sm:w-[305px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-4 relative shadow-sm">
+                    <button type="button" onclick="switchPage('contact')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
                             <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&auto=format&fit=crop&q=85"
                                  alt="Bespoke Bridal & Statement Diamond Pieces"
                                  class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3.5 left-3.5 right-3.5 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.22em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
                                 Custom Concierge &rarr;
                             </span>
                         </div>
-                        <h3 class="font-serif text-2xl text-charcoal group-hover:text-champagne-dark transition">Bridal &amp; Bespoke</h3>
+                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Bridal &amp; Bespoke</h3>
                         <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Custom Inquiries</p>
                     </button>
                 </div>
             </div>
         </section>
 
-        <!-- 4. Editorial Lookbook Collage (All Tiles Linked to Matching Live Categories) -->
-        <section class="max-w-7xl mx-auto px-6 py-24 space-y-14">
+        <!-- 4. Editorial Lookbook Collage -->
+        <section class="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24 space-y-12 sm:space-y-14">
             <div class="reveal-on-scroll text-center max-w-2xl mx-auto space-y-3">
                 <span class="text-[11px] uppercase tracking-[0.28em] text-champagne-dark font-medium">The Lumière Gallery</span>
-                <h2 class="font-serif text-4xl md:text-5xl text-charcoal font-normal">Designed to Capture Every Ray of Light</h2>
+                <h2 class="font-serif text-3xl sm:text-4xl md:text-5xl text-charcoal font-normal">Designed to Capture Every Ray of Light</h2>
                 <p class="text-muted text-sm font-light leading-relaxed">
                     Explore our curated universe of <strong class="font-medium text-charcoal">iconic solitaires</strong>, <strong class="font-medium text-charcoal">eternity bands</strong>, and <strong class="font-medium text-charcoal">everyday diamond essentials</strong>.
                 </p>
@@ -400,39 +398,36 @@
             </div>
 
             <!-- Row 1: Asymmetric Editorial Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-                <!-- Tall Feature Left: Rings -->
-                <div onclick="goToCategory('rings')" class="reveal-on-scroll md:col-span-5 md:row-span-2 relative group overflow-hidden bg-cream h-[420px] md:h-[620px] cursor-pointer shadow-sm">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6">
+                <div onclick="goToCategory('rings')" class="reveal-on-scroll md:col-span-5 md:row-span-2 relative group overflow-hidden bg-cream h-[360px] sm:h-[440px] md:h-[620px] cursor-pointer shadow-sm">
                     <img src="https://images.unsplash.com/photo-1763029513623-37d488cb97b1?w=1200&auto=format&fit=crop&q=85"
                          alt="Signature Diamond Solitaire Ring"
                          class="w-full h-full object-cover object-center transition duration-700 ease-out group-hover:scale-105">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
-                    <div class="absolute bottom-7 left-7 right-7 text-ivory space-y-1">
+                    <div class="absolute bottom-6 left-6 right-6 text-ivory space-y-1">
                         <span class="text-[10px] uppercase tracking-[0.22em] text-champagne">Signature Silhouettes</span>
                         <div class="flex items-end justify-between">
-                            <h3 class="font-serif text-3xl font-normal">Iconic Solitaires</h3>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-normal">Iconic Solitaires</h3>
                             <span class="text-xs uppercase tracking-widest opacity-80 group-hover:translate-x-1 transition">&rarr;</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Wide Top Right: Tennis Bracelets -->
-                <div onclick="goToCategory('bracelets')" class="reveal-on-scroll md:col-span-7 relative group overflow-hidden bg-cream h-[298px] cursor-pointer shadow-sm">
+                <div onclick="goToCategory('bracelets')" class="reveal-on-scroll md:col-span-7 relative group overflow-hidden bg-cream h-[260px] sm:h-[298px] cursor-pointer shadow-sm">
                     <img src="https://images.unsplash.com/photo-1745542284155-52a2d488547b?w=1200&auto=format&fit=crop&q=85"
                          alt="Bridal & Statement Diamond Bracelets"
                          class="w-full h-full object-cover object-center transition duration-700 ease-out group-hover:scale-105">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
-                    <div class="absolute bottom-7 left-7 right-7 text-ivory space-y-1">
+                    <div class="absolute bottom-6 left-6 right-6 text-ivory space-y-1">
                         <span class="text-[10px] uppercase tracking-[0.22em] text-champagne">Modern Elegance</span>
                         <div class="flex items-end justify-between">
-                            <h3 class="font-serif text-3xl font-normal">Tennis Bracelets &amp; Bangles</h3>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-normal">Tennis Bracelets &amp; Bangles</h3>
                             <span class="text-xs uppercase tracking-widest opacity-80 group-hover:translate-x-1 transition">&rarr;</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Bottom Middle Right: Fine Bands -->
-                <div onclick="goToCategory('rings')" class="reveal-on-scroll md:col-span-4 relative group overflow-hidden bg-cream h-[298px] cursor-pointer shadow-sm">
+                <div onclick="goToCategory('rings')" class="reveal-on-scroll md:col-span-4 relative group overflow-hidden bg-cream h-[260px] sm:h-[298px] cursor-pointer shadow-sm">
                     <img src="https://images.unsplash.com/photo-1744369024182-28186b4644a2?w=1000&auto=format&fit=crop&q=85"
                          alt="Fine Diamond Bands"
                          class="w-full h-full object-cover object-center transition duration-700 ease-out group-hover:scale-105">
@@ -443,8 +438,7 @@
                     </div>
                 </div>
 
-                <!-- Bottom Far Right: Precision Cut Loose & Set Stones -->
-                <div onclick="goToCategory('all')" class="reveal-on-scroll md:col-span-3 relative group overflow-hidden bg-cream h-[298px] cursor-pointer shadow-sm">
+                <div onclick="goToCategory('all')" class="reveal-on-scroll md:col-span-3 relative group overflow-hidden bg-cream h-[260px] sm:h-[298px] cursor-pointer shadow-sm">
                     <img src="https://images.unsplash.com/photo-1615655406736-b37c4fabf923?w=1000&auto=format&fit=crop&q=85"
                          alt="Precision Cut Certified Diamonds"
                          class="w-full h-full object-cover object-center transition duration-700 ease-out group-hover:scale-105">
@@ -457,8 +451,8 @@
             </div>
 
             <!-- Row 2: Balanced 3-Column Editorial Strip -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div onclick="goToCategory('earrings')" class="reveal-on-scroll relative group overflow-hidden bg-cream h-[320px] cursor-pointer shadow-sm">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+                <div onclick="goToCategory('earrings')" class="reveal-on-scroll relative group overflow-hidden bg-cream h-[280px] sm:h-[320px] cursor-pointer shadow-sm">
                     <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=1000&auto=format&fit=crop&q=85"
                          alt="Diamond Earrings and Studs"
                          class="w-full h-full object-cover object-center transition duration-700 ease-out group-hover:scale-105">
@@ -469,7 +463,7 @@
                     </div>
                 </div>
 
-                <div onclick="goToCategory('necklaces')" class="reveal-on-scroll relative group overflow-hidden bg-cream h-[320px] cursor-pointer shadow-sm">
+                <div onclick="goToCategory('necklaces')" class="reveal-on-scroll relative group overflow-hidden bg-cream h-[280px] sm:h-[320px] cursor-pointer shadow-sm">
                     <img src="https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?w=1000&auto=format&fit=crop&q=85"
                          alt="14K Gold Diamond Necklaces"
                          class="w-full h-full object-cover object-center transition duration-700 ease-out group-hover:scale-105">
@@ -480,7 +474,7 @@
                     </div>
                 </div>
 
-                <div onclick="switchPage('mission')" class="reveal-on-scroll relative group overflow-hidden bg-cream h-[320px] cursor-pointer shadow-sm">
+                <div onclick="switchPage('mission')" class="reveal-on-scroll relative group overflow-hidden bg-cream h-[280px] sm:h-[320px] cursor-pointer shadow-sm">
                     <img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=1000&auto=format&fit=crop&q=85"
                          alt="GIA and IGI Certified Craftsmanship"
                          class="w-full h-full object-cover object-center transition duration-700 ease-out group-hover:scale-105">
@@ -493,10 +487,10 @@
             </div>
         </section>
 
-        <!-- 5. Editorial Atelier Split Feature (Elevates Brand Credibility) -->
-        <section class="bg-white border-y border-cream py-24 px-6">
-            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <div class="reveal-on-scroll lg:col-span-6 h-[420px] md:h-[520px] bg-cream overflow-hidden relative group">
+        <!-- 5. Editorial Atelier Split Feature -->
+        <section class="bg-white border-y border-cream py-16 sm:py-24 px-5 sm:px-6">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-center">
+                <div class="reveal-on-scroll lg:col-span-6 h-[340px] sm:h-[420px] md:h-[520px] bg-cream overflow-hidden relative group">
                     <img src="https://images.unsplash.com/photo-1589845641474-bc54b83380f5?w=1100&auto=format&fit=crop&q=85"
                          alt="Lumière Private Diamond Concierge"
                          class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
@@ -506,7 +500,7 @@
                     <span class="text-[11px] uppercase tracking-[0.28em] text-champagne-dark font-medium block">
                         Direct From Our Atelier
                     </span>
-                    <h2 class="font-serif text-4xl md:text-5xl text-charcoal font-normal leading-tight">
+                    <h2 class="font-serif text-3xl sm:text-4xl md:text-5xl text-charcoal font-normal leading-tight">
                         Ready-to-Wear Brilliance or Bespoke to Your Vision.
                     </h2>
                     <p class="text-muted text-sm md:text-base font-light leading-relaxed">
@@ -522,11 +516,11 @@
                             <span class="text-[11px] uppercase tracking-[0.16em] text-charcoal font-medium">Solid Gold Craft</span>
                         </div>
                     </div>
-                    <div class="pt-4 flex flex-wrap items-center gap-4">
-                        <button type="button" onclick="goToCategory('all')" class="bg-charcoal text-ivory px-9 py-4 text-[11px] tracking-[0.22em] uppercase hover:bg-champagne transition duration-300">
+                    <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4">
+                        <button type="button" onclick="goToCategory('all')" class="bg-charcoal text-ivory px-9 py-4 text-[11px] tracking-[0.22em] uppercase hover:bg-champagne transition duration-300 text-center">
                             View Full Live Catalog
                         </button>
-                        <button type="button" onclick="switchPage('contact')" class="border border-charcoal text-charcoal px-8 py-4 text-[11px] tracking-[0.22em] uppercase hover:border-champagne hover:text-champagne-dark transition duration-300">
+                        <button type="button" onclick="switchPage('contact')" class="border border-charcoal text-charcoal px-8 py-4 text-[11px] tracking-[0.22em] uppercase hover:border-champagne hover:text-champagne-dark transition duration-300 text-center">
                             Custom Inquiry
                         </button>
                     </div>
@@ -540,21 +534,21 @@
     <!-- VIEW 2: CATALOG PAGE                       -->
     <!-- ========================================== -->
     <div id="page-catalog" class="page-view hidden">
-        <main class="max-w-7xl mx-auto px-6 py-14">
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
             <div class="flex items-center justify-between mb-6">
-                <button type="button" onclick="switchPage('home')" class="text-[11px] uppercase tracking-[0.2em] text-muted hover:text-charcoal flex items-center gap-2 transition">
+                <button type="button" onclick="switchPage('home')" class="text-[11px] uppercase tracking-[0.2em] text-muted hover:text-charcoal flex items-center gap-2 transition py-1">
                     <i class="fas fa-arrow-left text-[10px]"></i> Back to Home
                 </button>
             </div>
             
-            <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+            <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-3">
                 <span class="text-[11px] uppercase tracking-[0.28em] text-champagne-dark font-medium">Curated Collection</span>
-                <h2 id="catalog-heading-title" class="font-serif text-4xl md:text-5xl font-normal">The Lumière Catalog</h2>
-                <p class="text-xs text-muted font-light">Showing certified model designs with live stock availability and transparent Shekel pricing.</p>
+                <h2 id="catalog-heading-title" class="font-serif text-3xl sm:text-4xl md:text-5xl font-normal">The Lumière Catalog</h2>
+                <p class="text-xs text-muted font-light">Showing certified model designs with live stock availability and Shekel (₪) pricing.</p>
                 <div class="w-12 h-[1px] bg-champagne mx-auto mt-4"></div>
             </div>
 
-            <!-- Quick Category Pill Bar (Auto-synced with #category-filter) -->
+            <!-- Quick Category Pill Bar -->
             <div id="catalog-category-pills" class="flex items-center justify-start sm:justify-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-6">
                 <button type="button" data-pill-cat="all" onclick="goToCategory('all')" class="px-5 py-2.5 text-[11px] uppercase tracking-[0.18em] border border-charcoal bg-charcoal text-ivory transition shrink-0">
                     All Collections
@@ -574,7 +568,7 @@
             </div>
 
             <!-- Catalog Controls -->
-            <div class="bg-white p-6 md:p-8 border border-cream shadow-sm mb-12 space-y-6">
+            <div class="bg-white p-5 sm:p-6 md:p-8 border border-cream shadow-sm mb-10 sm:mb-12 space-y-5 sm:space-y-6">
                 <div class="relative">
                     <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
                     <input type="text" id="search-input" placeholder="Search by model number, gold color, diamond shape, or carat..." 
@@ -609,14 +603,14 @@
 
                 <div class="flex items-center justify-between pt-3 border-t border-cream text-xs text-muted">
                     <span id="results-count">Loading live inventory...</span>
-                    <button type="button" onclick="handleResetCatalogFilters()" class="hover:text-champagne-dark underline tracking-wider uppercase text-[10px]">
+                    <button type="button" onclick="handleResetCatalogFilters()" class="hover:text-champagne-dark underline tracking-wider uppercase text-[10px] py-1">
                         Reset All Filters
                     </button>
                 </div>
             </div>
 
             <!-- Product Grid -->
-            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
 
             <!-- Loading State -->
             <div id="loading-state" class="py-24 text-center">
@@ -625,7 +619,7 @@
             </div>
 
             <!-- Empty State -->
-            <div id="empty-state" class="hidden py-24 text-center space-y-4 bg-white border border-cream p-12">
+            <div id="empty-state" class="hidden py-20 text-center space-y-4 bg-white border border-cream p-8 sm:p-12">
                 <i class="far fa-gem text-3xl text-champagne"></i>
                 <h3 class="font-serif text-2xl">No matching pieces found</h3>
                 <p class="text-muted text-sm font-light">Try clearing your active filter or contact our concierge for custom availability.</p>
@@ -643,9 +637,9 @@
     <!-- VIEW 2B: INDIVIDUAL PIECES BY MODEL NUMBER -->
     <!-- ========================================== -->
     <div id="page-model-variants" class="page-view hidden">
-        <main class="max-w-7xl mx-auto px-6 py-16 space-y-10">
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10">
             <div class="flex items-center justify-between">
-                <button type="button" onclick="switchPage('catalog')" class="text-[11px] uppercase tracking-[0.2em] text-muted hover:text-charcoal flex items-center gap-2 transition">
+                <button type="button" onclick="switchPage('catalog')" class="text-[11px] uppercase tracking-[0.2em] text-muted hover:text-charcoal flex items-center gap-2 transition py-1">
                     <i class="fas fa-arrow-left text-[10px]"></i> Back to Catalog
                 </button>
             </div>
@@ -657,8 +651,7 @@
                 <div class="w-12 h-[1px] bg-champagne mx-auto mt-4"></div>
             </div>
 
-            <!-- Grid of Individual Item IDs for this Model -->
-            <div id="variants-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            <div id="variants-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
         </main>
     </div>
 
@@ -667,103 +660,93 @@
     <!-- VIEW 3: ABOUT US & LAB-GROWN SCIENCE PAGE  -->
     <!-- ========================================== -->
     <div id="page-mission" class="page-view hidden">
-        <div class="max-w-7xl mx-auto px-6 pt-8 pb-4">
-            <button type="button" onclick="switchPage('home')" class="text-[11px] uppercase tracking-[0.2em] text-muted hover:text-charcoal flex items-center gap-2 transition">
+        <div class="max-w-7xl mx-auto px-5 sm:px-6 pt-8 pb-4">
+            <button type="button" onclick="switchPage('home')" class="text-[11px] uppercase tracking-[0.2em] text-muted hover:text-charcoal flex items-center gap-2 transition py-1">
                 <i class="fas fa-arrow-left text-[10px]"></i> Back to Home
             </button>
         </div>
 
-        <!-- 1. Editorial Hero -->
-        <section class="relative w-full h-[440px] md:h-[540px] bg-charcoal overflow-hidden flex items-center justify-center text-center px-6">
+        <section class="relative w-full h-[380px] sm:h-[440px] md:h-[540px] bg-charcoal overflow-hidden flex items-center justify-center text-center px-5 sm:px-6">
             <img src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=1600&auto=format&fit=crop&q=85"
                  alt="Lumière Craftsmanship"
                  class="absolute inset-0 w-full h-full object-cover opacity-45">
             <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-black/70"></div>
 
-            <div class="relative z-10 max-w-3xl mx-auto space-y-5 text-ivory">
-                <span class="text-[11px] uppercase tracking-[0.32em] text-champagne font-medium block">Est. 2023 &bull; Founded by Shimon Elbaz</span>
-                <h1 class="font-serif text-4xl md:text-6xl font-normal leading-tight">
+            <div class="relative z-10 max-w-3xl mx-auto space-y-4 sm:space-y-5 text-ivory">
+                <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.3em] text-champagne font-medium block">Est. 2023 &bull; Founded by Shimon Elbaz</span>
+                <h1 class="font-serif text-3xl sm:text-5xl md:text-6xl font-normal leading-tight">
                     Modern Brilliance, <br><span class="italic font-light">Crafted Without Compromise.</span>
                 </h1>
-                <p class="text-sm md:text-base text-gray-200 font-light max-w-xl mx-auto leading-relaxed">
+                <p class="text-xs sm:text-base text-gray-200 font-light max-w-xl mx-auto leading-relaxed">
                     Fine lab-grown diamond jewelry created for today—combining master craftsmanship, certified stones, and direct personal service.
                 </p>
             </div>
         </section>
 
-        <!-- 2. Pull-Quote Intro -->
-        <section class="reveal-on-scroll max-w-4xl mx-auto px-6 py-20 text-center space-y-6">
+        <section class="reveal-on-scroll max-w-4xl mx-auto px-5 sm:px-6 py-16 sm:py-20 text-center space-y-6">
             <span class="text-[11px] uppercase tracking-[0.28em] text-champagne-dark font-medium">Our Philosophy</span>
-            <h2 class="font-serif text-3xl md:text-4xl text-charcoal font-normal leading-snug">
+            <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl text-charcoal font-normal leading-snug">
                 “Fine diamond jewelry should celebrate life’s greatest moments with <span class="italic">unmatched beauty, honest value, and zero compromise</span>.”
             </h2>
             <div class="w-14 h-[1px] bg-champagne mx-auto"></div>
         </section>
 
-        <!-- 3. Alternating Story Block 1: The Lumière Story -->
-        <section class="max-w-7xl mx-auto px-6 pb-24">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <div class="reveal-on-scroll lg:col-span-6 h-[420px] md:h-[500px] bg-cream overflow-hidden group">
+        <section class="max-w-7xl mx-auto px-5 sm:px-6 pb-20 sm:pb-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-center">
+                <div class="reveal-on-scroll lg:col-span-6 h-[340px] sm:h-[420px] md:h-[500px] bg-cream overflow-hidden group">
                     <img src="https://images.unsplash.com/photo-1729720667628-acdf13e1aae3?w=1000&auto=format&fit=crop&q=85"
                          alt="Lumière Fine Diamond Jewelry Craftsmanship"
                          class="w-full h-full object-cover transition duration-700 ease-out group-hover:scale-105">
                 </div>
 
-                <div class="reveal-on-scroll lg:col-span-6 space-y-6 lg:pl-6">
+                <div class="reveal-on-scroll lg:col-span-6 space-y-5 sm:space-y-6 lg:pl-6">
                     <span class="text-[11px] uppercase tracking-[0.28em] text-champagne-dark font-medium block">Our Story</span>
                     <h3 class="font-serif text-3xl md:text-5xl text-charcoal font-normal leading-tight">
                         Founded by Shimon Elbaz in 2023
                     </h3>
-                    <p class="text-muted font-light text-base leading-relaxed">
+                    <p class="text-muted font-light text-sm sm:text-base leading-relaxed">
                         Lumière was created with a clear mission: to bring <strong class="font-medium text-charcoal">trending, heirloom-quality diamond jewelry</strong> directly to you—without the inflated markups of traditional luxury retail.
                     </p>
-                    <p class="text-muted font-light text-base leading-relaxed">
-                        Every setting is crafted in <strong class="font-medium text-charcoal">solid 14K gold</strong> and set with hand-selected lab-grown diamonds chosen for superior cut, fire, and clarity. Whether you are marking an engagement, an anniversary, or an everyday milestone, every piece is made to shine for generations.
+                    <p class="text-muted font-light text-sm sm:text-base leading-relaxed">
+                        Every setting is crafted in <strong class="font-medium text-charcoal">solid 14K gold</strong> and set with hand-selected lab-grown diamonds chosen for superior cut, fire, and clarity.
                     </p>
                 </div>
             </div>
         </section>
 
-        <!-- 4. Alternating Story Block 2: Live Catalog + Bespoke -->
-        <section class="bg-white py-24 px-6 border-y border-cream">
-            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <section class="bg-white py-16 sm:py-24 px-5 sm:px-6 border-y border-cream">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-center">
                 <div class="reveal-on-scroll lg:col-span-6 space-y-6 order-2 lg:order-1 lg:pr-6">
                     <span class="text-[11px] uppercase tracking-[0.28em] text-champagne-dark font-medium block">Two Ways to Experience Lumière</span>
                     <h3 class="font-serif text-3xl md:text-5xl text-charcoal font-normal leading-tight">
                         Curated Ready-to-Wear &amp; Bespoke Creations
                     </h3>
-                    <p class="text-muted font-light text-base leading-relaxed">
-                        Acquiring fine jewelry should be personal, transparent, and effortless:
-                    </p>
-
                     <div class="space-y-4 pt-2">
-                        <div class="bg-ivory p-6 border border-cream space-y-1.5">
+                        <div class="bg-ivory p-5 sm:p-6 border border-cream space-y-1.5">
                             <h4 class="font-serif text-xl text-charcoal">1. Shop Our Live Catalog</h4>
                             <p class="text-xs text-muted font-light leading-relaxed">
-                                Browse our curated collection of signature rings, tennis bracelets, earrings, and necklaces—updated in real time with available pieces and transparent pricing.
+                                Browse our curated collection of signature rings, tennis bracelets, earrings, and necklaces—updated in real time with available pieces and Shekel pricing.
                             </p>
                         </div>
-
-                        <div class="bg-ivory p-6 border border-cream space-y-1.5">
+                        <div class="bg-ivory p-5 sm:p-6 border border-cream space-y-1.5">
                             <h4 class="font-serif text-xl text-charcoal">2. Design a Custom Piece</h4>
                             <p class="text-xs text-muted font-light leading-relaxed">
-                                Have a specific diamond shape, carat weight, or dream setting in mind? Message us directly on <strong class="font-medium text-charcoal">WhatsApp</strong> and we will craft a bespoke piece tailored exclusively to your vision.
+                                Have a specific diamond shape, carat weight, or dream setting in mind? Message us directly on <strong class="font-medium text-charcoal">WhatsApp</strong> and we will craft a bespoke piece tailored to your vision.
                             </p>
                         </div>
                     </div>
-
-                    <div class="pt-4 flex flex-wrap items-center gap-4">
-                        <button type="button" onclick="goToCategory('all')" class="bg-charcoal text-ivory px-8 py-4 text-[11px] tracking-[0.2em] uppercase hover:bg-champagne transition">
+                    <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4">
+                        <button type="button" onclick="goToCategory('all')" class="bg-charcoal text-ivory px-8 py-4 text-[11px] tracking-[0.2em] uppercase hover:bg-champagne transition text-center">
                             Browse Catalog
                         </button>
                         <a href="https://wa.me/972537926529?text=Hi%20Lumi%C3%A8re!%20I%27d%20love%20to%20inquire%20about%20a%20custom%20jewelry%20design." target="_blank" rel="noopener"
-                           class="inline-flex items-center gap-2 border border-champagne text-champagne-dark px-8 py-4 text-[11px] tracking-[0.2em] uppercase hover:bg-champagne hover:text-white transition">
+                           class="inline-flex items-center justify-center gap-2 border border-champagne text-champagne-dark px-8 py-4 text-[11px] tracking-[0.2em] uppercase hover:bg-champagne hover:text-white transition">
                             <i class="fab fa-whatsapp text-sm"></i> Design on WhatsApp
                         </a>
                     </div>
                 </div>
 
-                <div class="reveal-on-scroll lg:col-span-6 h-[440px] md:h-[520px] bg-cream overflow-hidden order-1 lg:order-2 group">
+                <div class="reveal-on-scroll lg:col-span-6 h-[340px] sm:h-[440px] md:h-[520px] bg-cream overflow-hidden order-1 lg:order-2 group">
                     <img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=1000&auto=format&fit=crop&q=85"
                          alt="Bespoke Diamond Jewelry Design"
                          class="w-full h-full object-cover transition duration-700 ease-out group-hover:scale-105">
@@ -771,61 +754,48 @@
             </div>
         </section>
 
-        <!-- 5. The Science Behind Lab-Grown Diamonds -->
-        <section class="max-w-7xl mx-auto px-6 py-24">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <div class="reveal-on-scroll lg:col-span-6 h-[420px] md:h-[500px] bg-cream overflow-hidden group">
+        <section class="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-center">
+                <div class="reveal-on-scroll lg:col-span-6 h-[340px] sm:h-[420px] md:h-[500px] bg-cream overflow-hidden group">
                     <img src="https://images.unsplash.com/photo-1615655406736-b37c4fabf923?w=1000&auto=format&fit=crop&q=85"
                          alt="Lab-Grown Diamond Precision"
                          class="w-full h-full object-cover transition duration-700 ease-out group-hover:scale-105">
                 </div>
 
-                <div class="reveal-on-scroll lg:col-span-6 space-y-6 lg:pl-6">
+                <div class="reveal-on-scroll lg:col-span-6 space-y-5 sm:space-y-6 lg:pl-6">
                     <span class="text-[11px] uppercase tracking-[0.28em] text-champagne-dark font-medium block">Real Diamonds &bull; Atom for Atom</span>
                     <h3 class="font-serif text-3xl md:text-5xl text-charcoal font-normal leading-tight">
                         The Science Behind Lab-Grown Diamonds
                     </h3>
-                    <p class="text-muted font-light text-base leading-relaxed">
+                    <p class="text-muted font-light text-sm sm:text-base leading-relaxed">
                         Lab-grown diamonds share the <strong class="font-medium text-charcoal">same carbon crystal lattice, chemical composition, and optical fire</strong> as earth-mined diamonds.
                     </p>
-                    <p class="text-muted font-light text-base leading-relaxed">
-                        Using advanced <strong class="font-medium text-charcoal">HPHT</strong> and <strong class="font-medium text-charcoal">CVD</strong> growth chambers, pure carbon crystallizes at over <strong class="font-medium text-charcoal">1,500°C</strong>—achieving Type IIa purity while remaining conflict-free and environmentally conscious.
+                    <p class="text-muted font-light text-sm sm:text-base leading-relaxed">
+                        Using advanced <strong class="font-medium text-charcoal">HPHT</strong> and <strong class="font-medium text-charcoal">CVD</strong> growth chambers, pure carbon crystallizes at over <strong class="font-medium text-charcoal">1,500°C</strong>—achieving Type IIa purity while remaining conflict-free.
                     </p>
                 </div>
             </div>
 
-            <!-- 4 Scientific Fact Cards -->
-            <div class="reveal-on-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-16">
-                <div class="bg-white p-8 border border-cream space-y-3">
+            <div class="reveal-on-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 pt-14 sm:pt-16">
+                <div class="bg-white p-7 sm:p-8 border border-cream space-y-3">
                     <span class="font-serif text-4xl text-champagne-dark block">10 / 10</span>
                     <h4 class="text-[11px] uppercase tracking-[0.18em] font-semibold text-charcoal">Mohs Hardness</h4>
-                    <p class="text-xs text-muted font-light leading-relaxed">
-                        Pure crystallized carbon built for lifelong everyday wear and enduring facet sharpness.
-                    </p>
+                    <p class="text-xs text-muted font-light leading-relaxed">Pure crystallized carbon built for lifelong everyday wear and enduring facet sharpness.</p>
                 </div>
-
-                <div class="bg-white p-8 border border-cream space-y-3">
+                <div class="bg-white p-7 sm:p-8 border border-cream space-y-3">
                     <span class="font-serif text-4xl text-champagne-dark block">2.417</span>
                     <h4 class="text-[11px] uppercase tracking-[0.18em] font-semibold text-charcoal">Refractive Index</h4>
-                    <p class="text-xs text-muted font-light leading-relaxed">
-                        Matches the light dispersion, scintillation, and brilliance of earth-mined diamonds.
-                    </p>
+                    <p class="text-xs text-muted font-light leading-relaxed">Matches the light dispersion, scintillation, and brilliance of earth-mined diamonds.</p>
                 </div>
-
-                <div class="bg-white p-8 border border-cream space-y-3">
+                <div class="bg-white p-7 sm:p-8 border border-cream space-y-3">
                     <span class="font-serif text-4xl text-champagne-dark block">Type IIa</span>
                     <h4 class="text-[11px] uppercase tracking-[0.18em] font-semibold text-charcoal">Rare Purity Grade</h4>
-                    <p class="text-xs text-muted font-light leading-relaxed">
-                        Virtually free from nitrogen impurities—a clarity classification rare among mined stones.
-                    </p>
+                    <p class="text-xs text-muted font-light leading-relaxed">Virtually free from nitrogen impurities—a clarity classification rare among mined stones.</p>
                 </div>
-
-                <div class="bg-white p-8 border border-cream space-y-3">
+                <div class="bg-white p-7 sm:p-8 border border-cream space-y-3">
                     <span class="font-serif text-4xl text-champagne-dark block">GIA &amp; IGI</span>
                     <h4 class="text-[11px] uppercase tracking-[0.18em] font-semibold text-charcoal">Certified Authentic</h4>
-                    <p class="text-xs text-muted font-light leading-relaxed">
-                        Independently graded on the universal 4Cs standard by leading gemological laboratories.
-                    </p>
+                    <p class="text-xs text-muted font-light leading-relaxed">Independently graded on the universal 4Cs standard by leading gemological laboratories.</p>
                 </div>
             </div>
         </section>
@@ -833,12 +803,12 @@
 
 
     <!-- ========================================================== -->
-    <!-- VIEW 4: CONTACT PAGE (Inspired by lumierediamonds.eu)      -->
+    <!-- VIEW 4: CONTACT PAGE                                       -->
     <!-- ========================================================== -->
     <div id="page-contact" class="page-view hidden">
-        <section class="bg-white border-b border-cream py-16 md:py-24 px-6">
+        <section class="bg-white border-b border-cream py-14 md:py-24 px-5 sm:px-6">
             <div class="max-w-6xl mx-auto">
-                <button type="button" onclick="switchPage('home')" class="text-[11px] uppercase tracking-[0.2em] text-muted hover:text-charcoal flex items-center gap-2 transition mb-10">
+                <button type="button" onclick="switchPage('home')" class="text-[11px] uppercase tracking-[0.2em] text-muted hover:text-charcoal flex items-center gap-2 transition mb-8 sm:mb-10 py-1">
                     <i class="fas fa-arrow-left text-[10px]"></i> Back to Home
                 </button>
 
@@ -854,24 +824,18 @@
             </div>
         </section>
 
-        <!-- Split Editorial Layout: Direct Channels Left + Inquiry Form Right -->
-        <main class="max-w-6xl mx-auto px-6 py-16 md:py-20 space-y-20">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-                
-                <!-- Left Column: Direct Concierge Channels -->
-                <div class="lg:col-span-5 space-y-8">
+        <main class="max-w-6xl mx-auto px-5 sm:px-6 py-14 md:py-20 space-y-16 sm:space-y-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-start">
+                <div class="lg:col-span-5 space-y-6 sm:space-y-8">
                     <div class="space-y-2">
                         <span class="text-[10px] uppercase tracking-[0.25em] text-champagne-dark font-semibold">Direct Channels</span>
                         <h2 class="font-serif text-3xl text-charcoal font-normal">Speak With a Specialist</h2>
-                        <p class="text-xs text-muted font-light leading-relaxed">
-                            Reach out through your preferred channel for immediate assistance.
-                        </p>
+                        <p class="text-xs text-muted font-light leading-relaxed">Reach out through your preferred channel for immediate assistance.</p>
                     </div>
 
                     <div class="divide-y divide-cream border-y border-cream bg-white">
-                        <!-- WhatsApp Concierge -->
                         <a id="contact-whatsapp-btn" href="https://wa.me/972537926529?text=Hi%20Lumi%C3%A8re%2C%20I%27d%20like%20to%20speak%20with%20a%20concierge." target="_blank" rel="noopener"
-                           class="p-6 flex items-start gap-4 hover:bg-ivory/60 transition group">
+                           class="p-5 sm:p-6 flex items-start gap-4 hover:bg-ivory/60 transition group">
                             <div class="w-10 h-10 border border-cream bg-ivory flex items-center justify-center text-champagne-dark shrink-0 mt-0.5">
                                 <i class="fab fa-whatsapp text-base"></i>
                             </div>
@@ -880,16 +844,13 @@
                                     <h3 class="font-serif text-xl text-charcoal">WhatsApp Concierge</h3>
                                     <span class="text-xs text-muted group-hover:translate-x-1 group-hover:text-champagne-dark transition">&rarr;</span>
                                 </div>
-                                <p class="text-xs text-muted font-light leading-relaxed">
-                                    Fastest response for live videos of stones, sizing help, and custom quotes.
-                                </p>
+                                <p class="text-xs text-muted font-light leading-relaxed">Fastest response for live videos of stones, sizing help, and custom quotes.</p>
                                 <p class="text-[11px] tracking-[0.15em] uppercase text-charcoal font-medium pt-1">+972 53-792-6529</p>
                             </div>
                         </a>
 
-                        <!-- Email -->
                         <a href="mailto:lumiere.jwlry@gmail.com?subject=Lumiere%20Concierge%20Inquiry"
-                           class="p-6 flex items-start gap-4 hover:bg-ivory/60 transition group">
+                           class="p-5 sm:p-6 flex items-start gap-4 hover:bg-ivory/60 transition group">
                             <div class="w-10 h-10 border border-cream bg-ivory flex items-center justify-center text-champagne-dark shrink-0 mt-0.5">
                                 <i class="far fa-envelope text-sm"></i>
                             </div>
@@ -898,16 +859,13 @@
                                     <h3 class="font-serif text-xl text-charcoal">Email Client Care</h3>
                                     <span class="text-xs text-muted group-hover:translate-x-1 group-hover:text-champagne-dark transition">&rarr;</span>
                                 </div>
-                                <p class="text-xs text-muted font-light leading-relaxed">
-                                    For formal quotes, certificate requests, B2B inquiries, and order support.
-                                </p>
-                                <p class="text-[11px] tracking-[0.1em] text-charcoal font-medium pt-1">lumiere.jwlry@gmail.com</p>
+                                <p class="text-xs text-muted font-light leading-relaxed">For formal quotes, certificate requests, B2B inquiries, and order support.</p>
+                                <p class="text-[11px] tracking-[0.1em] text-charcoal font-medium pt-1 break-all">lumiere.jwlry@gmail.com</p>
                             </div>
                         </a>
 
-                        <!-- Instagram -->
                         <a href="https://www.instagram.com/lumiere_finejewelry" target="_blank" rel="noopener"
-                           class="p-6 flex items-start gap-4 hover:bg-ivory/60 transition group">
+                           class="p-5 sm:p-6 flex items-start gap-4 hover:bg-ivory/60 transition group">
                             <div class="w-10 h-10 border border-cream bg-ivory flex items-center justify-center text-champagne-dark shrink-0 mt-0.5">
                                 <i class="fab fa-instagram text-base"></i>
                             </div>
@@ -916,23 +874,18 @@
                                     <h3 class="font-serif text-xl text-charcoal">Instagram Atelier</h3>
                                     <span class="text-xs text-muted group-hover:translate-x-1 group-hover:text-champagne-dark transition">&rarr;</span>
                                 </div>
-                                <p class="text-xs text-muted font-light leading-relaxed">
-                                    Explore recent bespoke creations, behind-the-scenes reels, and DM us directly.
-                                </p>
+                                <p class="text-xs text-muted font-light leading-relaxed">Explore recent bespoke creations, behind-the-scenes reels, and DM us directly.</p>
                                 <p class="text-[11px] tracking-[0.1em] text-charcoal font-medium pt-1">@lumiere_finejewelry</p>
                             </div>
                         </a>
                     </div>
                 </div>
 
-                <!-- Right Column: Structured Concierge Form -->
-                <section class="lg:col-span-7 bg-white border border-cream p-8 md:p-12 shadow-sm">
-                    <div class="space-y-2 mb-8">
+                <section class="lg:col-span-7 bg-white border border-cream p-6 sm:p-8 md:p-12 shadow-sm">
+                    <div class="space-y-2 mb-7 sm:mb-8">
                         <span class="text-[10px] uppercase tracking-[0.25em] text-champagne-dark font-semibold">Send an Inquiry</span>
                         <h2 class="font-serif text-3xl text-charcoal font-normal">Write to Our Maison</h2>
-                        <p class="text-xs text-muted font-light">
-                            Complete the form below to send a structured inquiry directly via WhatsApp or Email.
-                        </p>
+                        <p class="text-xs text-muted font-light">Complete the form below to send a structured inquiry directly via WhatsApp or Email.</p>
                     </div>
 
                     <form id="lumiere-contact-form" onsubmit="submitLumiereContact(event, 'whatsapp')" class="space-y-5">
@@ -980,13 +933,13 @@
                                       class="w-full px-4 py-3.5 bg-ivory border border-cream text-sm focus:outline-none focus:border-champagne transition"></textarea>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 pt-2">
                             <button type="submit"
-                                    class="inline-flex items-center gap-2.5 bg-charcoal text-ivory px-8 py-4 text-[11px] uppercase tracking-[0.22em] hover:bg-champagne transition">
+                                    class="inline-flex items-center justify-center gap-2.5 bg-charcoal text-ivory px-8 py-4 text-[11px] uppercase tracking-[0.22em] hover:bg-champagne transition">
                                 <i class="fab fa-whatsapp text-sm"></i> Send via WhatsApp
                             </button>
                             <button type="button" onclick="submitLumiereContact(event, 'email')"
-                                    class="inline-flex items-center gap-2.5 border border-charcoal text-charcoal px-8 py-4 text-[11px] uppercase tracking-[0.22em] hover:border-champagne hover:text-champagne-dark transition">
+                                    class="inline-flex items-center justify-center gap-2.5 border border-charcoal text-charcoal px-8 py-4 text-[11px] uppercase tracking-[0.22em] hover:border-champagne hover:text-champagne-dark transition">
                                 <i class="far fa-envelope text-sm"></i> Send via Email
                             </button>
                         </div>
@@ -1002,30 +955,30 @@
                 </div>
 
                 <div class="divide-y divide-cream border-y border-cream bg-white">
-                    <details class="group p-6 cursor-pointer">
-                        <summary class="flex items-center justify-between font-serif text-xl text-charcoal list-none">
+                    <details class="group p-5 sm:p-6 cursor-pointer">
+                        <summary class="flex items-center justify-between font-serif text-lg sm:text-xl text-charcoal list-none gap-4">
                             <span>Are Lumière lab-grown diamonds certified?</span>
-                            <i class="fas fa-plus text-xs text-muted group-open:rotate-45 transition-transform"></i>
+                            <i class="fas fa-plus text-xs text-muted group-open:rotate-45 transition-transform shrink-0"></i>
                         </summary>
                         <p class="text-xs sm:text-sm text-muted font-light leading-relaxed pt-3">
                             Yes. Our diamonds are genuine lab-grown diamonds graded on the universal 4Cs scale, with certification from leading gemological laboratories (IGI &amp; GIA) depending on the piece and carat specification.
                         </p>
                     </details>
 
-                    <details class="group p-6 cursor-pointer">
-                        <summary class="flex items-center justify-between font-serif text-xl text-charcoal list-none">
+                    <details class="group p-5 sm:p-6 cursor-pointer">
+                        <summary class="flex items-center justify-between font-serif text-lg sm:text-xl text-charcoal list-none gap-4">
                             <span>Can I customize a catalog design in a different gold color or carat size?</span>
-                            <i class="fas fa-plus text-xs text-muted group-open:rotate-45 transition-transform"></i>
+                            <i class="fas fa-plus text-xs text-muted group-open:rotate-45 transition-transform shrink-0"></i>
                         </summary>
                         <p class="text-xs sm:text-sm text-muted font-light leading-relaxed pt-3">
                             Yes. In addition to our ready-to-ship live inventory in 14K Yellow, White, and Rose Gold, our atelier crafts bespoke variations tailored to your exact carat, shape, and ring size preferences.
                         </p>
                     </details>
 
-                    <details class="group p-6 cursor-pointer">
-                        <summary class="flex items-center justify-between font-serif text-xl text-charcoal list-none">
+                    <details class="group p-5 sm:p-6 cursor-pointer">
+                        <summary class="flex items-center justify-between font-serif text-lg sm:text-xl text-charcoal list-none gap-4">
                             <span>How do I reserve or share a live catalog item?</span>
-                            <i class="fas fa-plus text-xs text-muted group-open:rotate-45 transition-transform"></i>
+                            <i class="fas fa-plus text-xs text-muted group-open:rotate-45 transition-transform shrink-0"></i>
                         </summary>
                         <p class="text-xs sm:text-sm text-muted font-light leading-relaxed pt-3">
                             Click on any design in the catalog to inspect individual available pieces, copy a direct shareable link, or tap the heart icon to build a Wishlist and send your favorite pieces directly to our WhatsApp concierge.
@@ -1038,11 +991,10 @@
 
 
     <!-- ========================================== -->
-    <!-- FOOTER (100% REAL CLICKABLE CONTACTS)      -->
+    <!-- FOOTER (CLICKABLE CONTACTS)                -->
     <!-- ========================================== -->
-    <footer class="bg-charcoal text-ivory py-16 px-6 mt-20 border-t border-white/10">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-12">
-            <!-- Brand -->
+    <footer class="bg-charcoal text-ivory py-16 px-5 sm:px-6 mt-20 border-t border-white/10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 sm:gap-12">
             <div class="space-y-4">
                 <a href="#" onclick="event.preventDefault(); switchPage('home')" class="font-serif text-3xl tracking-[0.22em] block text-ivory hover:text-champagne transition">
                     LUMIÈRE
@@ -1052,47 +1004,44 @@
                 </p>
             </div>
 
-            <!-- Collections -->
             <div class="space-y-3 text-xs tracking-[0.16em] uppercase text-gray-300">
                 <h4 class="font-semibold text-white mb-4 text-[11px] tracking-[0.22em]">Collections</h4>
-                <button type="button" onclick="goToCategory('all')" class="block hover:text-champagne transition text-left">All Jewelry</button>
-                <button type="button" onclick="goToCategory('rings')" class="block hover:text-champagne transition text-left">Rings</button>
-                <button type="button" onclick="goToCategory('bracelets')" class="block hover:text-champagne transition text-left">Bracelets</button>
-                <button type="button" onclick="goToCategory('necklaces')" class="block hover:text-champagne transition text-left">Necklaces</button>
-                <button type="button" onclick="goToCategory('earrings')" class="block hover:text-champagne transition text-left">Earrings</button>
+                <button type="button" onclick="goToCategory('all')" class="block hover:text-champagne transition text-left py-0.5">All Jewelry</button>
+                <button type="button" onclick="goToCategory('rings')" class="block hover:text-champagne transition text-left py-0.5">Rings</button>
+                <button type="button" onclick="goToCategory('bracelets')" class="block hover:text-champagne transition text-left py-0.5">Bracelets</button>
+                <button type="button" onclick="goToCategory('necklaces')" class="block hover:text-champagne transition text-left py-0.5">Necklaces</button>
+                <button type="button" onclick="goToCategory('earrings')" class="block hover:text-champagne transition text-left py-0.5">Earrings</button>
             </div>
 
-            <!-- Direct Clickable Contact Links -->
             <div class="space-y-3 text-xs tracking-wider text-gray-300">
                 <h4 class="font-semibold uppercase tracking-[0.22em] text-white mb-4 text-[11px]">Client Concierge</h4>
                 <a id="footer-whatsapp-text" href="https://wa.me/972537926529?text=Hello%2C%20I%20am%20interested%20in%20exploring%20the%20Lumi%C3%A8re%20fine%20lab-grown%20diamond%20collection."
                    target="_blank" rel="noopener"
-                   class="flex items-center gap-2.5 hover:text-champagne transition">
+                   class="flex items-center gap-2.5 hover:text-champagne transition py-0.5">
                     <i class="fab fa-whatsapp text-champagne text-sm w-4 text-center"></i>
                     <span>+972 53-792-6529 (WhatsApp)</span>
                 </a>
                 <a href="tel:+972537926529"
-                   class="flex items-center gap-2.5 hover:text-champagne transition">
+                   class="flex items-center gap-2.5 hover:text-champagne transition py-0.5">
                     <i class="fas fa-phone-alt text-champagne text-xs w-4 text-center"></i>
                     <span>Call Direct: 053-792-6529</span>
                 </a>
                 <a href="mailto:lumiere.jwlry@gmail.com?subject=Lumiere%20Concierge%20Inquiry"
-                   class="flex items-center gap-2.5 hover:text-champagne transition">
+                   class="flex items-center gap-2.5 hover:text-champagne transition py-0.5">
                     <i class="far fa-envelope text-champagne text-xs w-4 text-center"></i>
-                    <span>lumiere.jwlry@gmail.com</span>
+                    <span class="break-all">lumiere.jwlry@gmail.com</span>
                 </a>
                 <a href="https://www.instagram.com/lumiere_finejewelry" target="_blank" rel="noopener"
-                   class="flex items-center gap-2.5 hover:text-champagne transition">
+                   class="flex items-center gap-2.5 hover:text-champagne transition py-0.5">
                     <i class="fab fa-instagram text-champagne text-sm w-4 text-center"></i>
                     <span>@lumiere_finejewelry</span>
                 </a>
             </div>
 
-            <!-- Maison Navigation & Social Icons -->
             <div class="space-y-4 text-xs tracking-wider text-gray-300">
                 <h4 class="font-semibold uppercase tracking-[0.22em] text-white mb-4 text-[11px]">The Maison</h4>
-                <button type="button" onclick="switchPage('mission')" class="block uppercase text-xs tracking-[0.16em] hover:text-champagne transition text-left">Our Story &amp; Science</button>
-                <button type="button" onclick="switchPage('contact')" class="block uppercase text-xs tracking-[0.16em] hover:text-champagne transition text-left">Send an Inquiry</button>
+                <button type="button" onclick="switchPage('mission')" class="block uppercase text-xs tracking-[0.16em] hover:text-champagne transition text-left py-0.5">Our Story &amp; Science</button>
+                <button type="button" onclick="switchPage('contact')" class="block uppercase text-xs tracking-[0.16em] hover:text-champagne transition text-left py-0.5">Send an Inquiry</button>
                 <div class="flex space-x-3 pt-2">
                     <a id="footer-whatsapp-btn" href="https://wa.me/972537926529" target="_blank" rel="noopener" aria-label="WhatsApp"
                        class="w-10 h-10 border border-gray-700 flex items-center justify-center hover:border-champagne hover:text-champagne transition">
@@ -1120,32 +1069,48 @@
        href="https://wa.me/972537926529?text=Hello%20Lumi%C3%A8re%2C%20I%27d%20love%20personal%20assistance%20with%20your%20collection."
        target="_blank" rel="noopener"
        aria-label="Chat on WhatsApp"
-       class="fixed bottom-6 right-6 z-40 w-13 h-13 p-3.5 bg-charcoal text-ivory border border-champagne/50 shadow-xl hover:bg-champagne hover:border-champagne transition duration-300 flex items-center justify-center group">
+       class="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 w-12 h-12 sm:w-13 sm:h-13 bg-charcoal text-ivory border border-champagne/50 shadow-xl hover:bg-champagne hover:border-champagne transition duration-300 flex items-center justify-center">
         <i class="fab fa-whatsapp text-xl"></i>
     </a>
 
-    <!-- Product Detail Modal -->
-    <div id="product-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto relative shadow-2xl flex flex-col md:flex-row">
-            <button type="button" onclick="closeProductModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-ivory flex items-center justify-center text-charcoal hover:bg-champagne hover:text-white transition">
+
+    <!-- ========================================================== -->
+    <!-- POP-UP 1: PRODUCT DETAIL MODAL (Click gray area to close)  -->
+    <!-- ========================================================== -->
+    <div id="product-modal"
+         onclick="if (!event.target.closest('#product-modal-panel')) closeProductModal()"
+         class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4 cursor-pointer">
+        <div id="product-modal-panel"
+             class="bg-white w-full sm:max-w-4xl max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto relative shadow-2xl flex flex-col md:flex-row cursor-default">
+            <button type="button" onclick="closeProductModal()" aria-label="Close modal"
+                    class="sticky sm:absolute top-3 right-3 sm:top-4 sm:right-4 ml-auto mr-3 mt-3 sm:m-0 z-20 w-10 h-10 bg-ivory border border-cream flex items-center justify-center text-charcoal hover:bg-champagne hover:text-white transition shrink-0">
                 <i class="fas fa-times"></i>
             </button>
-            <div class="w-full md:w-1/2 bg-[#F6F3EC] h-[320px] md:h-[520px] flex items-center justify-center">
-                <img id="modal-image" src="" alt="Jewelry Piece" class="w-full h-full object-contain p-6">
+            <div class="w-full md:w-1/2 bg-[#F6F3EC] h-[270px] sm:h-[340px] md:h-auto md:min-h-[500px] flex items-center justify-center shrink-0 -mt-12 sm:mt-0">
+                <img id="modal-image" src="" alt="Jewelry Piece" class="w-full h-full object-contain p-5 sm:p-6">
             </div>
-            <div id="modal-details-container" class="w-full md:w-1/2 p-8 space-y-6 flex flex-col justify-between"></div>
+            <div id="modal-details-container" class="w-full md:w-1/2 p-6 sm:p-8 space-y-6 flex flex-col justify-between"></div>
         </div>
     </div>
 
-    <!-- Favorites / Wishlist Slide-Over Drawer -->
-    <div id="favorites-drawer" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex justify-end">
-        <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col">
-            <div class="p-6 border-b border-cream flex items-center justify-between">
+
+    <!-- ========================================================== -->
+    <!-- POP-UP 2: WISHLIST DRAWER (Click gray area to close)       -->
+    <!-- ========================================================== -->
+    <div id="favorites-drawer"
+         onclick="if (!event.target.closest('#favorites-drawer-panel')) closeFavoritesModal()"
+         class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden flex justify-end cursor-pointer">
+        <div id="favorites-drawer-panel"
+             class="bg-white w-full max-w-md h-[100dvh] shadow-2xl flex flex-col cursor-default">
+            <div class="p-5 sm:p-6 border-b border-cream flex items-center justify-between">
                 <h3 class="font-serif text-2xl">Your Wishlist</h3>
-                <button type="button" onclick="closeFavoritesModal()" class="w-8 h-8 flex items-center justify-center text-muted hover:text-charcoal"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="closeFavoritesModal()" aria-label="Close wishlist"
+                        class="w-10 h-10 bg-ivory border border-cream flex items-center justify-center text-muted hover:text-charcoal transition">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
-            <div id="favorites-list-container" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
-            <div class="p-6 border-t border-cream space-y-4 bg-ivory">
+            <div id="favorites-list-container" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4"></div>
+            <div class="p-5 sm:p-6 border-t border-cream space-y-4 bg-ivory">
                 <button type="button" onclick="inquireWishlistWhatsApp()" class="w-full bg-charcoal text-white py-4 text-xs tracking-[0.2em] uppercase hover:bg-champagne transition flex items-center justify-center gap-2">
                     <i class="fab fa-whatsapp text-base"></i> Inquire About All Favorites
                 </button>
@@ -1153,12 +1118,17 @@
         </div>
     </div>
 
-    <!-- OPTIONAL HEBREW VIP / B2B CATALOG SIGNUP & LOGIN MODAL -->
-    <div id="catalog-auth-modal" dir="rtl" onclick="if (event.target === this) dismissCatalogAuthModal()"
-         class="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white w-full max-w-md my-auto border border-cream shadow-2xl p-7 sm:p-9 space-y-5 relative text-right">
+
+    <!-- ========================================================== -->
+    <!-- POP-UP 3: HEBREW VIP / B2B MODAL (Click gray area to close)-->
+    <!-- ========================================================== -->
+    <div id="catalog-auth-modal" dir="rtl"
+         onclick="if (!event.target.closest('#catalog-auth-panel')) dismissCatalogAuthModal()"
+         class="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto cursor-pointer">
+        <div id="catalog-auth-panel"
+             class="bg-white w-full max-w-md my-auto border border-cream shadow-2xl p-6 sm:p-9 space-y-5 relative text-right cursor-default">
             <button type="button" onclick="dismissCatalogAuthModal()" title="סגור והמשך לקטלוג"
-                    class="absolute top-4 left-4 w-9 h-9 bg-ivory flex items-center justify-center text-muted hover:text-charcoal transition">
+                    class="absolute top-4 left-4 w-9 h-9 bg-ivory border border-cream flex items-center justify-center text-muted hover:text-charcoal transition">
                 <i class="fas fa-times"></i>
             </button>
 
@@ -1168,7 +1138,6 @@
                 <p class="text-xs text-muted">הירשמו לקבלת עדכונים על דגמים חדשים ושירות אישי מהיר (אופציונלי)</p>
             </div>
 
-            <!-- Tabs: Login vs Signup -->
             <div id="catalog-auth-tabs" class="grid grid-cols-2 border border-cream bg-ivory p-1 text-xs font-semibold">
                 <button type="button" id="auth-tab-signup" onclick="switchCatalogAuthTab('signup')"
                         class="py-2.5 bg-charcoal text-ivory transition">
@@ -1183,7 +1152,7 @@
             <div id="catalog-auth-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 p-3 text-center"></div>
             <div id="catalog-auth-success" class="hidden text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 p-3 text-center"></div>
 
-            <!-- SIGNUP FORM (HEBREW) -->
+            <!-- SIGNUP FORM -->
             <form id="catalog-signup-form" onsubmit="submitCatalogSignup(event)" class="space-y-3.5 text-xs">
                 <div>
                     <label class="block text-charcoal font-semibold mb-1">ח.פ / עוסק מורשה *</label>
@@ -1224,7 +1193,7 @@
                 </button>
             </form>
 
-            <!-- LOGIN FORM (HEBREW) -->
+            <!-- LOGIN FORM -->
             <form id="catalog-login-form" onsubmit="submitCatalogLogin(event)" class="hidden space-y-4 text-xs">
                 <div>
                     <label class="block text-charcoal font-semibold mb-1">אימייל *</label>
@@ -1249,7 +1218,7 @@
                 </button>
             </form>
 
-            <!-- FORGOT PASSWORD FORM (HEBREW) -->
+            <!-- FORGOT PASSWORD FORM -->
             <form id="catalog-forgot-form" onsubmit="submitCatalogForgotPassword(event)" class="hidden space-y-4 text-xs">
                 <div class="bg-ivory p-3.5 border border-cream text-muted leading-relaxed">
                     הזינו את כתובת האימייל שאיתה נרשמתם, ונשלח אליכם את הסיסמה למייל מיד.
@@ -1273,7 +1242,6 @@
                 </div>
             </form>
 
-            <!-- Skip / Continue Without Registration Link -->
             <div class="pt-3 border-t border-cream text-center">
                 <button type="button" onclick="dismissCatalogAuthModal()"
                         class="text-xs text-muted hover:text-charcoal underline font-medium py-1">
@@ -1285,10 +1253,19 @@
 
 
     <!-- ========================================== -->
-    <!-- CORE & UI LOGIC SCRIPTS                    -->
+    <!-- CORE & UI LOGIC SCRIPTS (Cache-Busted!)    -->
     <!-- ========================================== -->
-    <script src="config.js"></script>
+    <script src="config.js?v=2026"></script>
     <script>
+        // Lock background page scroll whenever any modal/drawer is open
+        window.syncBodyScrollLock = function() {
+            const anyModalOpen = ['product-modal', 'favorites-drawer', 'catalog-auth-modal'].some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+            document.body.style.overflow = anyModalOpen ? 'hidden' : '';
+        };
+
         // 1. Contact Form Inquiry Builder
         function buildLumiereInquiryPayload() {
             const name = document.getElementById('contact-name')?.value.trim() || '';
@@ -1392,14 +1369,13 @@
             }
         }
 
-        // 3. Always-Moving Seamless Luxury Carousel (60fps Continuous Glide + Manual Arrows + Drag)
+        // 3. Always-Moving Seamless Luxury Carousel
         (function initContinuousLuxuryCarousel() {
             document.addEventListener('DOMContentLoaded', () => {
                 const viewport = document.getElementById('home-carousel-viewport');
                 const track = document.getElementById('home-carousel-track');
                 if (!viewport || !track) return;
 
-                // Clone original cards once to create a seamless infinite loop
                 const originalCards = Array.from(track.children);
                 originalCards.forEach(card => {
                     const clone = card.cloneNode(true);
@@ -1413,7 +1389,7 @@
                 let startX = 0;
                 let startScrollLeft = 0;
                 let subPixelAccumulator = 0;
-                const glideSpeed = 0.65; // Smooth luxury pace (px per frame at 60fps)
+                const glideSpeed = 0.65;
 
                 function getHalfTrackWidth() {
                     return track.scrollWidth / 2;
@@ -1443,10 +1419,9 @@
                     window.requestAnimationFrame(animateGlide);
                 }
 
-                // Arrow button manual nudge while keeping infinite loop intact
                 window.nudgeLuxuryCarousel = function(dir) {
                     const card = track.querySelector('.luxury-carousel-card');
-                    const step = (card ? card.offsetWidth : 300) + 28;
+                    const step = (card ? card.offsetWidth : 280) + 24;
                     isPaused = true;
                     const half = getHalfTrackWidth();
                     if (dir < 0 && viewport.scrollLeft < step && half > 0) {
@@ -1459,7 +1434,6 @@
                     }, 650);
                 };
 
-                // Pause smoothly on hover or touch
                 viewport.addEventListener('mouseenter', () => { isPaused = true; });
                 viewport.addEventListener('mouseleave', () => { isPaused = false; isDragging = false; });
                 viewport.addEventListener('touchstart', () => { isPaused = true; }, { passive: true });
@@ -1468,7 +1442,6 @@
                     setTimeout(() => { isPaused = false; }, 1200);
                 }, { passive: true });
 
-                // Desktop grab-and-drag support
                 viewport.addEventListener('mousedown', (e) => {
                     isDragging = true;
                     draggedDistance = 0;
@@ -1491,7 +1464,6 @@
                     }
                 });
 
-                // Prevent accidental category click after dragging
                 viewport.addEventListener('click', (e) => {
                     if (draggedDistance > 10) {
                         e.preventDefault();
@@ -1504,29 +1476,22 @@
             });
         })();
 
-        // 4. DOM Watchers for Scroll Reveal & Clean Category Formatting (No USD observer needed)
         document.addEventListener('DOMContentLoaded', () => {
             bindRevealElements();
 
             const grid = document.getElementById('product-grid');
-            if (grid) {
-                new MutationObserver(bindRevealElements).observe(grid, { childList: true });
-            }
+            if (grid) new MutationObserver(bindRevealElements).observe(grid, { childList: true });
 
             const catSelect = document.getElementById('category-filter');
-            if (catSelect) {
-                new MutationObserver(formatCategoryLabels).observe(catSelect, { childList: true });
-            }
+            if (catSelect) new MutationObserver(formatCategoryLabels).observe(catSelect, { childList: true });
 
             const modalDetails = document.getElementById('modal-details-container');
-            if (modalDetails) {
-                new MutationObserver(formatCategoryLabels).observe(modalDetails, { childList: true, subtree: true });
-            }
+            if (modalDetails) new MutationObserver(formatCategoryLabels).observe(modalDetails, { childList: true, subtree: true });
         });
     </script>
 
-    <!-- Live Inventory App Logic (Shekel Pricing + Copy Share Link) -->
-    <script src="app.js"></script>
+    <!-- Live Inventory App Logic (Cache-Busted so Shekel pricing loads immediately!) -->
+    <script src="app.js?v=2026"></script>
 
     <!-- VIP / B2B Auth Logic -->
     <script>
@@ -1572,10 +1537,12 @@
                 const tab = defaultTab || (localStorage.getItem(KNOWN_DEVICE_KEY) ? 'login' : 'signup');
                 switchCatalogAuthTab(tab);
                 document.getElementById('catalog-auth-modal').classList.remove('hidden');
+                if (typeof window.syncBodyScrollLock === 'function') window.syncBodyScrollLock();
             };
 
             window.closeCatalogAuthModal = function() {
                 document.getElementById('catalog-auth-modal').classList.add('hidden');
+                if (typeof window.syncBodyScrollLock === 'function') window.syncBodyScrollLock();
             };
 
             window.dismissCatalogAuthModal = function() {
@@ -1754,17 +1721,11 @@
                 }
             };
 
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && !document.getElementById('catalog-auth-modal').classList.contains('hidden')) {
-                    dismissCatalogAuthModal();
-                }
-            });
-
             syncCatalogAuthUi();
         })();
     </script>
 
-    <!-- Smart Live Category Filter Synchronization (Top Nav, Dropdown, Carousel & Pills) -->
+    <!-- Smart Live Category Filter Synchronization -->
     <script>
         (function initSmartCategoryNavigation() {
             let pendingCategoryRequest = null;
