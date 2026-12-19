@@ -644,35 +644,191 @@
         </section>
 
     </div>
+
     <!-- VIEW 4: CONTACT PAGE -->
-    <div id="page-contact" class="page-view hidden">
-        <div class="max-w-3xl mx-auto px-6 py-16 space-y-8">
-            <div class="flex items-center justify-between">
-                <button onclick="switchPage('home')" class="text-xs uppercase tracking-widest text-muted hover:text-charcoal flex items-center gap-2">
-                    <i class="fas fa-arrow-left"></i> Back to Home
-                </button>
-            </div>
-
-            <div class="text-center space-y-3">
-                <span class="text-xs uppercase tracking-[0.2em] text-champagne-dark">Get in Touch</span>
-                <h1 class="font-serif text-3xl md:text-4xl">Client Concierge &amp; Inquiries</h1>
-                <div class="w-12 h-[1px] bg-champagne mx-auto"></div>
-            </div>
-
-            <div class="bg-white p-8 md:p-12 border border-cream shadow-sm space-y-6 text-center">
-                <p class="text-muted text-sm">We provide direct concierge support via WhatsApp for custom fittings, order assistance, and bespoke consultations, as well as showcasing our daily collections on Instagram.</p>
-                
-                <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <a id="contact-whatsapp-btn" href="#" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-charcoal text-ivory px-8 py-4 text-xs tracking-[0.2em] uppercase hover:bg-champagne transition">
-                        <i class="fab fa-whatsapp text-lg"></i> Open WhatsApp Concierge
-                    </a>
-                    <a href="https://www.instagram.com/lumiere_finejewelry" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 border border-charcoal/30 text-charcoal px-8 py-4 text-xs tracking-[0.2em] uppercase hover:border-champagne hover:text-champagne transition">
-                        <i class="fab fa-instagram text-lg"></i> Follow on Instagram
-                    </a>
-                </div>
-            </div>
+<div id="page-contact" class="page-view hidden">
+    <main class="max-w-6xl mx-auto px-6 py-16 space-y-14">
+        <div class="flex items-center justify-between">
+            <button onclick="switchPage('home')" class="text-xs uppercase tracking-widest text-muted hover:text-charcoal flex items-center gap-2 transition">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </button>
         </div>
-    </div>
+
+        <!-- Header -->
+        <div class="text-center max-w-2xl mx-auto space-y-3">
+            <span class="text-xs uppercase tracking-[0.25em] text-champagne-dark font-semibold">Purity Redefined</span>
+            <h1 class="font-serif text-4xl md:text-5xl text-charcoal font-normal">Contact Us</h1>
+            <p class="text-sm md:text-base text-muted font-light leading-relaxed">
+                Need help? We’re here for you. From choosing the perfect piece to bespoke creations and after-sales care, our specialists are here to help.
+            </p>
+            <div class="w-12 h-[1px] bg-champagne mx-auto pt-2"></div>
+        </div>
+
+        <!-- 3 Concierge Cards (WhatsApp, Instagram, Email) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <a href="https://wa.me/972537926529?text=Hi%20Lumi%C3%A8re%2C%20I%27d%20like%20to%20speak%20with%20a%20concierge." target="_blank" rel="noopener"
+               class="bg-white border border-cream p-7 shadow-sm hover:border-champagne transition group flex flex-col justify-between space-y-5">
+                <div class="space-y-2">
+                    <div class="w-10 h-10 border border-cream bg-ivory flex items-center justify-center text-champagne-dark">
+                        <i class="fab fa-whatsapp text-lg"></i>
+                    </div>
+                    <h2 class="font-serif text-xl text-charcoal">Chat with a Lumière Concierge</h2>
+                    <p class="text-xs text-muted font-light leading-relaxed">
+                        Speak with our team for product guidance, sizing help, diamond education, and bespoke advice while you browse.
+                    </p>
+                </div>
+                <span class="text-[11px] uppercase tracking-[0.2em] text-charcoal group-hover:text-champagne-dark transition font-medium">
+                    Open WhatsApp &rarr;
+                </span>
+            </a>
+
+            <a href="https://www.instagram.com/lumiere_finejewelry" target="_blank" rel="noopener"
+               class="bg-white border border-cream p-7 shadow-sm hover:border-champagne transition group flex flex-col justify-between space-y-5">
+                <div class="space-y-2">
+                    <div class="w-10 h-10 border border-cream bg-ivory flex items-center justify-center text-champagne-dark">
+                        <i class="fab fa-instagram text-lg"></i>
+                    </div>
+                    <h2 class="font-serif text-xl text-charcoal">Follow &amp; DM on Instagram</h2>
+                    <p class="text-xs text-muted font-light leading-relaxed">
+                        Browse recent settings, private viewing highlights, and reach us directly at @lumiere_finejewelry.
+                    </p>
+                </div>
+                <span class="text-[11px] uppercase tracking-[0.2em] text-charcoal group-hover:text-champagne-dark transition font-medium">
+                    Visit Instagram &rarr;
+                </span>
+            </a>
+
+            <a href="mailto:lumiere.jwlry@gmail.com?subject=Lumiere%20Concierge%20Inquiry"
+               class="bg-white border border-cream p-7 shadow-sm hover:border-champagne transition group flex flex-col justify-between space-y-5">
+                <div class="space-y-2">
+                    <div class="w-10 h-10 border border-cream bg-ivory flex items-center justify-center text-champagne-dark">
+                        <i class="far fa-envelope text-lg"></i>
+                    </div>
+                    <h2 class="font-serif text-xl text-charcoal">Email Us</h2>
+                    <p class="text-xs text-muted font-light leading-relaxed">
+                        For after-sales care, certificates, bespoke enquiries, or anything that needs a thoughtful reply.
+                    </p>
+                </div>
+                <span class="text-[11px] uppercase tracking-[0.2em] text-charcoal group-hover:text-champagne-dark transition font-medium">
+                    lumiere.jwlry@gmail.com &rarr;
+                </span>
+            </a>
+        </div>
+
+        <!-- Send Us a Message Form (Smart WhatsApp + Optional Email) -->
+        <section class="bg-white border border-cream p-8 md:p-12 shadow-sm max-w-4xl mx-auto w-full">
+            <div class="space-y-2 mb-8">
+                <h2 class="font-serif text-2xl md:text-3xl text-charcoal font-normal">Prefer to write to us? Send us a message.</h2>
+                <p class="text-xs text-muted font-light">
+                    Your answers automatically compose a structured WhatsApp inquiry to our team—or send it straight to email.
+                </p>
+            </div>
+
+            <form id="lumiere-contact-form" onsubmit="submitLumiereContact(event, 'whatsapp')" class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-[0.18em] text-muted mb-2">Name *</label>
+                        <input id="contact-name" type="text" required placeholder="Your full name"
+                               class="w-full px-4 py-3 bg-ivory border border-cream text-sm focus:outline-none focus:border-champagne transition">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-[0.18em] text-muted mb-2">Email *</label>
+                        <input id="contact-email" type="email" required placeholder="you@example.com"
+                               class="w-full px-4 py-3 bg-ivory border border-cream text-sm focus:outline-none focus:border-champagne transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-[0.18em] text-muted mb-2">Order / Model Reference</label>
+                        <input id="contact-ref" type="text" placeholder="e.g. 80124 or Model #..."
+                               class="w-full px-4 py-3 bg-ivory border border-cream text-sm focus:outline-none focus:border-champagne transition">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-[0.18em] text-muted mb-2">Topic *</label>
+                        <select id="contact-topic" required
+                                class="w-full px-4 py-3 bg-ivory border border-cream text-sm focus:outline-none focus:border-champagne transition">
+                            <option value="Question about a product">Question about a product</option>
+                            <option value="Help choosing a diamond">Help choosing a diamond</option>
+                            <option value="Order support">Order support</option>
+                            <option value="Bespoke enquiry">Bespoke enquiry</option>
+                            <option value="Private viewing request">Private viewing request</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] uppercase tracking-[0.18em] text-muted mb-2">Subject *</label>
+                    <input id="contact-subject" type="text" required placeholder="Short summary"
+                           class="w-full px-4 py-3 bg-ivory border border-cream text-sm focus:outline-none focus:border-champagne transition">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] uppercase tracking-[0.18em] text-muted mb-2">Message *</label>
+                    <textarea id="contact-message" rows="5" required placeholder="Share carat preferences, ring size, timeline, or questions..."
+                              class="w-full px-4 py-3 bg-ivory border border-cream text-sm focus:outline-none focus:border-champagne transition"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <button type="submit"
+                            class="inline-flex items-center gap-2 bg-charcoal text-ivory px-7 py-3.5 text-xs uppercase tracking-[0.2em] hover:bg-champagne transition">
+                        <i class="fab fa-whatsapp text-sm"></i> Send via WhatsApp
+                    </button>
+                    <button type="button" onclick="submitLumiereContact(event, 'email')"
+                            class="inline-flex items-center gap-2 border border-champagne text-champagne-dark px-7 py-3.5 text-xs uppercase tracking-[0.2em] hover:bg-champagne hover:text-white transition">
+                        <i class="far fa-envelope text-sm"></i> Send via Email
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-muted font-light pt-1">
+                    Your information is secure and will only be used to assist you.
+                </p>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script>
+    function buildLumiereInquiryPayload() {
+        const name = document.getElementById('contact-name')?.value.trim() || '';
+        const email = document.getElementById('contact-email')?.value.trim() || '';
+        const ref = document.getElementById('contact-ref')?.value.trim() || 'N/A';
+        const topic = document.getElementById('contact-topic')?.value || 'General';
+        const subject = document.getElementById('contact-subject')?.value.trim() || '';
+        const message = document.getElementById('contact-message')?.value.trim() || '';
+
+        const lines = [
+            'New Lumière Concierge Inquiry',
+            `Name: ${name}`,
+            `Email: ${email}`,
+            `Reference / Model: ${ref}`,
+            `Topic: ${topic}`,
+            `Subject: ${subject}`,
+            `Message: ${message}`
+        ];
+
+        return { name, email, ref, topic, subject, message, text: lines.join('\n') };
+    }
+
+    function submitLumiereContact(event, channel) {
+        if (event) event.preventDefault();
+        const form = document.getElementById('lumiere-contact-form');
+        if (form && !form.reportValidity()) return;
+
+        const payload = buildLumiereInquiryPayload();
+
+        if (channel === 'email') {
+            const mailSubject = encodeURIComponent(`[Lumière ${payload.topic}] ${payload.subject}`);
+            const mailBody = encodeURIComponent(payload.text);
+            window.location.href = `mailto:lumiere.jwlry@gmail.com?subject=${mailSubject}&body=${mailBody}`;
+            return;
+        }
+
+        const waUrl = `https://wa.me/972537926529?text=${encodeURIComponent(payload.text)}`;
+        window.open(waUrl, '_blank', 'noopener');
+    }
+</script>
+
 
     <!-- Footer -->
     <footer class="bg-charcoal text-ivory py-16 px-6 mt-20">
