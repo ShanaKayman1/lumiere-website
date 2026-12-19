@@ -278,111 +278,102 @@
             <!-- Infinite Smooth-Glide Carousel Viewport -->
             <div id="home-carousel-viewport" class="w-full overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing px-5 sm:px-6">
                 <div id="home-carousel-track" class="flex gap-5 sm:gap-7 w-max pb-2">
-                    <!-- 1. Solitaire & Engagement Rings -->
-                    <button type="button" onclick="goToCategory('rings')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
-                            <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=900&auto=format&fit=crop&q=85"
-                                 alt="Diamond Solitaire Rings"
-                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
-                                Explore Rings &rarr;
-                            </span>
-                        </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Solitaire Rings</h3>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Shop Ready Stock</p>
-                    </button>
+    <!-- 1. Solitaire Rings -->
+    <button type="button" onclick="openCatalogForCarouselTitle('Solitaire Rings', ['ring', 'rings', 'solitaire'])"
+            class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+        <div class="aspect-[4/5] bg-[#F6F3EC] overflow-hidden mb-3.5 relative shadow-sm">
+            <img src="https://www.pdpaola.com/cdn/shop/files/1791277405501-an06-011-2_1400x.jpg?v=1791277994"
+                 alt="Classic white gold solitaire diamond ring"
+                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
+            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                Shop Solitaire Rings &rarr;
+            </span>
+        </div>
+        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Solitaire Rings</h3>
+        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Classic White Diamonds</p>
+    </button>
 
-                    <!-- 2. Diamond Tennis Bracelets -->
-                    <button type="button" onclick="goToCategory('bracelets')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
-                            <img src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=900&auto=format&fit=crop&q=85"
-                                 alt="Diamond Tennis Bracelets"
-                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
-                                Explore Bracelets &rarr;
-                            </span>
-                        </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Tennis Bracelets</h3>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Fluid Brilliance</p>
-                    </button>
+    <!-- 2. Tennis Bracelets -->
+    <button type="button" onclick="openCatalogForCarouselTitle('Tennis Bracelets', ['tennis bracelet', 'bracelet', 'bracelets'])"
+            class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+        <div class="aspect-[4/5] bg-[#F6F3EC] overflow-hidden mb-3.5 relative shadow-sm">
+            <img src="https://www.thediamondringcompany.co.uk/wp-content/uploads/2022/09/Tennis-Bracelet-4ct-Platinum-Hatton-Garden-Jeweller-e1664360145419.png"
+                 alt="Classic diamond tennis bracelet"
+                 class="w-full h-full object-contain p-5 bg-white group-hover:scale-105 transition duration-700 ease-out">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
+            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                Shop Tennis Bracelets &rarr;
+            </span>
+        </div>
+        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Tennis Bracelets</h3>
+        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Continuous Brilliance</p>
+    </button>
 
-                    <!-- 3. Diamond Earrings & Studs -->
-                    <button type="button" onclick="goToCategory('earrings')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
-                            <img src="https://images.unsplash.com/photo-1635767798638-3e25273a8236?w=900&auto=format&fit=crop&q=85"
-                                 alt="Diamond Studs & Drop Earrings"
-                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
-                                Explore Earrings &rarr;
-                            </span>
-                        </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Earrings &amp; Studs</h3>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Light-Catching Cuts</p>
-                    </button>
+    <!-- 3. Earrings & Studs -->
+    <button type="button" onclick="openCatalogForCarouselTitle('Earrings & Studs', ['earring', 'earrings', 'stud', 'studs'])"
+            class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+        <div class="aspect-[4/5] bg-[#F6F3EC] overflow-hidden mb-3.5 relative shadow-sm">
+            <img src="https://www.baunat.com/en/15613228_CL---E1-GW_722x722/2-00-carat-classic-diamond-earrings-in-white-gold-with-six-prongs.jpg"
+                 alt="Classic white diamond stud earrings"
+                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
+            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                Shop Earrings &amp; Studs &rarr;
+            </span>
+        </div>
+        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Earrings &amp; Studs</h3>
+        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Prong-Set Classics</p>
+    </button>
 
-                    <!-- 4. Necklaces & Diamond Pendants -->
-                    <button type="button" onclick="goToCategory('necklaces')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
-                            <img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=900&auto=format&fit=crop&q=85"
-                                 alt="Fine Gold Diamond Necklaces"
-                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
-                                Explore Necklaces &rarr;
-                            </span>
-                        </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Necklaces &amp; Pendants</h3>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Solid 14K &amp; 18K Gold</p>
-                    </button>
+    <!-- 4. Necklaces & Pendants -->
+    <button type="button" onclick="openCatalogForCarouselTitle('Necklaces & Pendants', ['necklace', 'necklaces', 'pendant', 'pendants'])"
+            class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+        <div class="aspect-[4/5] bg-[#F6F3EC] overflow-hidden mb-3.5 relative shadow-sm">
+            <img src="https://pdpaola-prod-markets.myshopify.com/cdn/shop/files/1791987335059-co05-003-u-alt8_1400x.jpg?v=1791988309"
+                 alt="Classic diamond solitaire pendant necklace"
+                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
+            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                Shop Necklaces &rarr;
+            </span>
+        </div>
+        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Necklaces &amp; Pendants</h3>
+        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Solitaire Drops</p>
+    </button>
 
-                    <!-- 5. Eternity & Stacking Bands -->
-                    <button type="button" onclick="goToCategory('rings')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
-                            <img src="https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=900&auto=format&fit=crop&q=85"
-                                 alt="Diamond Eternity Bands"
-                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
-                                Explore Bands &rarr;
-                            </span>
-                        </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Eternity Bands</h3>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Pavé &amp; Emerald Cuts</p>
-                    </button>
+    <!-- 5. Eternity Bands -->
+    <button type="button" onclick="openCatalogForCarouselTitle('Eternity Bands', ['eternity', 'band', 'bands', 'ring', 'rings'])"
+            class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+        <div class="aspect-[4/5] bg-[#F6F3EC] overflow-hidden mb-3.5 relative shadow-sm">
+            <img src="https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=900&auto=format&fit=crop&q=85"
+                 alt="Classic diamond eternity band"
+                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
+            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                Shop Eternity Bands &rarr;
+            </span>
+        </div>
+        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Eternity Bands</h3>
+        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Rings &amp; Bridal</p>
+    </button>
 
-                    <!-- 6. Fine Gold Bangles -->
-                    <button type="button" onclick="goToCategory('bracelets')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
-                            <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=900&auto=format&fit=crop&q=85"
-                                 alt="Fine Gold Diamond Bangles"
-                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
-                                Explore Bangles &rarr;
-                            </span>
-                        </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Fine Bangles</h3>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Everyday Luxury</p>
-                    </button>
-
-                    <!-- 7. Bespoke Custom Atelier -->
-                    <button type="button" onclick="switchPage('contact')" class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
-                        <div class="aspect-[4/5] bg-cream overflow-hidden mb-3.5 relative shadow-sm">
-                            <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&auto=format&fit=crop&q=85"
-                                 alt="Bespoke Bridal & Statement Diamond Pieces"
-                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
-                            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
-                                Custom Concierge &rarr;
-                            </span>
-                        </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Bridal &amp; Bespoke</h3>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Custom Inquiries</p>
-                    </button>
-                </div>
+    <!-- 6. Gold Bangles -->
+    <button type="button" onclick="openCatalogForCarouselTitle('Gold Bangles', ['bangle', 'bangles', 'bracelet', 'bracelets'])"
+            class="luxury-carousel-card w-[235px] sm:w-[295px] shrink-0 text-left group focus:outline-none">
+        <div class="aspect-[4/5] bg-[#F6F3EC] overflow-hidden mb-3.5 relative shadow-sm">
+            <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=900&auto=format&fit=crop&q=85"
+                 alt="Classic gold diamond bangle"
+                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition"></div>
+            <span class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm py-2 px-3 text-center text-[10px] uppercase tracking-[0.2em] text-charcoal opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                Shop Bangles &rarr;
+            </span>
+        </div>
+        <h3 class="font-serif text-xl sm:text-2xl text-charcoal group-hover:text-champagne-dark transition">Gold Bangles</h3>
+        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">Bracelet Collection</p>
+    </button>
+</div>
             </div>
         </section>
 
