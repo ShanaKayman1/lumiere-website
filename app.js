@@ -422,7 +422,7 @@ function renderLumiereEditCarousel(products) {
 
     for (const p of products) {
         const catKey = String(p.category || '').trim().toLowerCase();
-        if (!catKey || seenCategories.has(catKey)) continue;
+if (!catKey || catKey === 'pendant' || catKey === 'pendants' || seenCategories.has(catKey)) continue;
         seenCategories.add(catKey);
         editItems.push(p);
     }
