@@ -181,6 +181,8 @@ async function fetchInventory() {
             
             populateFilterDropdowns();
             renderCatalog(filteredProducts);
+            renderLumiereEditCarousel(uniqueProducts);
+            
             if (loadingState) loadingState.classList.add('hidden');
 
             handleUrlDeepLinks();
@@ -406,7 +408,54 @@ function renderCatalog(products) {
         `;
     }).join('');
 }
+// Renders "The Lumière Edit" carousel using 1 representative piece from each real category
+function renderLumiereEditCarousel(products) {
+    const track = document.getElementById('home-carousel-track');
+    const viewport = document.getElementById('home-carousel-viewport');
+    if (!track || !Array.isArray(products) || products.length === 0) return;
 
+    const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
+    const seenCategories = new Set();
+    const editItems = [];
+
+    for (const p of products) {
+        const catKey = String(p.category || '').trim().toLowerCase();
+        if (!catKey || seenCategories.has(catKey)) continue;
+        seenCategories.add(catKey);
+        editItems.push(p);
+    }
+
+    if (editItems.length === 0) return;
+
+    const buildCardHtml = (p, isClone = false) => {
+        const safeModelJs = escapeJsArg(p.modelNumber);
+        const displayName = escapeHtml(p.details || `Model ${p.modelNumber}`);
+        const catLabel = escapeHtml(p.category || 'Fine Jewelry');
+        const imgSrc = p.image && p.image.startsWith('http') ? p.image : fallbackImg;
+        const formattedIls = formatPriceILS(p.price);
+
+        return `
+            <button type="button"
+                    ${isClone ? 'aria-hidden="true" tabindex="-1"' : ''}
+                    onclick="openProductModal('${safeModelJs}')"
+                    class="luxury-carousel-card w-[240px] sm:w-[285px] shrink-0 text-left group focus:outline-none">
+                <div class="aspect-square bg-[#F4F3F0] overflow-hidden mb-3.5 relative flex items-center justify-center p-5">
+                    <img src="${escapeHtml(imgSrc)}" alt="${displayName}" loading="lazy"
+                         class="w-full h-full object-contain group-hover:scale-105 transition duration-700 ease-out"
+                         onerror="this.src='${escapeHtml(fallbackImg)}'">
+                </div>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-champagne-dark font-medium">${catLabel}</p>
+                <h3 class="font-serif text-lg sm:text-xl text-charcoal group-hover:text-champagne-dark transition truncate mt-0.5">${displayName}</h3>
+                <p class="text-xs text-muted mt-1">Starting from ${formattedIls}</p>
+            </button>
+        `;
+    };
+
+    const baseHtml = editItems.map(p => buildCardHtml(p, false)).join('');
+    const cloneHtml = editItems.map(p => buildCardHtml(p, true)).join('');
+    track.innerHTML = baseHtml + cloneHtml;
+    if (viewport) viewport.scrollLeft = 0;
+}
 function openProductModal(modelNumber) {
     const p = uniqueProducts.find(item => String(item.modelNumber) === String(modelNumber));
     if (!p) return;
