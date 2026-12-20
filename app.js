@@ -182,7 +182,9 @@ async function fetchInventory() {
             populateFilterDropdowns();
             renderCatalog(filteredProducts);
             renderLumiereEditCarousel(uniqueProducts);
-            
+            if (typeof window.renderDiscoverCollectionsGrid === 'function') {
+    window.renderDiscoverCollectionsGrid();
+}
             if (loadingState) loadingState.classList.add('hidden');
 
             handleUrlDeepLinks();
