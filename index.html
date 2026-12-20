@@ -1852,7 +1852,61 @@
                 }
                 highlightActiveCategoryNav('all');
             };
+window.openCatalogForCarouselTitle = function (title, candidateQueries) {
+    const select = document.getElementById('category-filter');
+    const searchInput = document.getElementById('search-input');
+    if (typeof window.switchPage === 'function') window.switchPage('catalog');
 
+    if (!select) return;
+    const realOptions = Array.from(select.options).filter(o => o.value && o.value !== 'all');
+    const queries = [title, ...(candidateQueries || [])].map(q => String(q || '').toLowerCase().trim());
+
+    // Score each real <option> so the closest matching category wins (e.g., "TENNIS BRACELET" beats "BRACELET" for Tennis Bracelets)
+    let bestOpt = null;
+    let bestScore = 0;
+
+    for (const opt of realOptions) {
+        const hay = `${opt.value} ${opt.textContent}`.toLowerCase();
+        let score = 0;
+        queries.forEach((q, idx) => {
+            if (!q) return;
+            const weight = Math.max(1, 5 - idx);
+            if (hay === q) score += 20 * weight;
+            else if (hay.includes(q)) score += 10 * weight;
+            else if (q.includes(hay) && hay.length > 2) score += 5 * weight;
+        });
+        if (score > bestScore) {
+            bestScore = score;
+            bestOpt = opt;
+        }
+    }
+
+    if (bestOpt) {
+        select.value = bestOpt.value;
+        if (searchInput) searchInput.value = '';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        if (typeof window.highlightActiveCategoryNav === 'function') {
+            window.highlightActiveCategoryNav(bestOpt.value);
+        }
+        const heading = document.getElementById('catalog-heading-title');
+        if (heading) heading.textContent = title;
+
+        // If the user clicked a specific sub-style (e.g. "Solitaire Rings" or "Eternity Bands") that isn't its own dropdown option,
+        // check if any items in that category match the sub-keyword; if none do, keep the full parent category visible.
+        const subKeyword = (candidateQueries || []).find(k => !['ring', 'rings', 'bracelet', 'bracelets', 'necklace', 'necklaces', 'earring', 'earrings'].includes(k));
+        if (subKeyword && searchInput && Array.isArray(window.filteredProducts)) {
+            const hasSubMatches = window.filteredProducts.some(p =>
+                `${p.details || ''} ${p.category || ''}`.toLowerCase().includes(subKeyword)
+            );
+            if (hasSubMatches) {
+                searchInput.value = subKeyword;
+                searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }
+    } else if (typeof window.goToCategory === 'function') {
+        window.goToCategory(candidateQueries?.[0] || 'all');
+    }
+};
             document.addEventListener('DOMContentLoaded', () => {
                 const select = document.getElementById('category-filter');
                 const dropdown = document.getElementById('header-category-dropdown');
