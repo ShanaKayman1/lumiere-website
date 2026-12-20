@@ -3,6 +3,12 @@ let uniqueProducts = [];
 let filteredProducts = [];
 let favorites = JSON.parse(localStorage.getItem('lumiere_favorites')) || [];
 
+// Helper to translate dynamic values (categories, metals, colors) via index.html's tHebrew dictionary
+function tr(val) {
+    if (typeof window.tHebrew === 'function') return window.tHebrew(val);
+    return String(val ?? '').trim();
+}
+
 function escapeHtml(str) {
     return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -42,7 +48,7 @@ function getIlsPriceNumber(rawPrice) {
 
 function formatPriceILS(rawPrice) {
     const ils = getIlsPriceNumber(rawPrice);
-    if (ils === null) return 'Inquire';
+    if (ils === null) return 'לפרטים ומחיר';
     return `₪${ils.toLocaleString('en-IL')}`;
 }
 
@@ -80,21 +86,21 @@ window.copyProductShareLink = async function(modelNumber, btnEl, itemId) {
         if (btnEl) {
             const originalHtml = btnEl.dataset.origHtml || btnEl.innerHTML;
             btnEl.dataset.origHtml = originalHtml;
-            btnEl.innerHTML = `<i class="fas fa-check text-emerald-700"></i><span>Copied</span>`;
+            btnEl.innerHTML = `<i class="fas fa-check text-emerald-700"></i><span>הועתק</span>`;
             setTimeout(() => {
                 btnEl.innerHTML = originalHtml;
             }, 2200);
         }
     } catch (err) {
         console.error('Copy failed:', err);
-        window.prompt('Copy this direct link:', shareUrl);
+        window.prompt('העתיקו את הקישור הישיר:', shareUrl);
     }
 };
 
 document.addEventListener('DOMContentLoaded', () => {
     const config = window.LUMIERE_CONFIG || {};
     const waNumber = config.whatsappNumber || "972537926529";
-    const defaultMsg = encodeURIComponent("Hello, I am interested in exploring the Lumière fine lab-grown diamond collection.");
+    const defaultMsg = encodeURIComponent("שלום, אשמח לקבל פרטים וייעוץ אישי על קולקציית יהלומי המעבדה של Lumière.");
     
     document.querySelectorAll('#nav-whatsapp-btn, #hero-whatsapp-btn, #footer-whatsapp-btn, #footer-whatsapp-text, #contact-whatsapp-btn').forEach(btn => {
         if (btn) btn.href = `https://wa.me/${waNumber}?text=${defaultMsg}`;
@@ -183,8 +189,8 @@ async function fetchInventory() {
             renderCatalog(filteredProducts);
             renderLumiereEditCarousel(uniqueProducts);
             if (typeof window.renderDiscoverCollectionsGrid === 'function') {
-    window.renderDiscoverCollectionsGrid();
-}
+                window.renderDiscoverCollectionsGrid();
+            }
             if (loadingState) loadingState.classList.add('hidden');
 
             handleUrlDeepLinks();
@@ -197,9 +203,9 @@ async function fetchInventory() {
             loadingState.innerHTML = `
                 <div class="text-center space-y-4 bg-white border border-cream p-10 max-w-md mx-auto">
                     <i class="fas fa-exclamation-circle text-2xl text-champagne-dark"></i>
-                    <p class="text-sm text-muted font-light">Unable to connect to live inventory at this moment.</p>
-                    <button onclick="fetchInventory()" class="bg-charcoal text-ivory px-6 py-3 text-[11px] uppercase tracking-[0.2em] hover:bg-champagne transition">
-                        Retry Connection
+                    <p class="text-sm text-muted font-light">לא ניתן להתחבר למלאי החי כרגע.</p>
+                    <button onclick="fetchInventory()" class="bg-charcoal text-ivory px-6 py-3 text-xs hover:bg-champagne transition">
+                        נסו להתחבר שוב
                     </button>
                 </div>
             `;
@@ -236,22 +242,22 @@ function populateFilterDropdowns() {
 
     const catSelect = document.getElementById('category-filter');
     if (catSelect) {
-        catSelect.innerHTML = '<option value="all">All Categories</option>';
+        catSelect.innerHTML = '<option value="all">כל הקטגוריות</option>';
         categories.forEach(cat => {
             const opt = document.createElement('option');
-            opt.value = cat;
-            opt.textContent = cat;
+            opt.value = cat; // Keep English internal value
+            opt.textContent = tr(cat); // Display Hebrew label
             catSelect.appendChild(opt);
         });
     }
 
     const metalSelect = document.getElementById('metal-filter');
     if (metalSelect) {
-        metalSelect.innerHTML = '<option value="all">All Materials</option>';
+        metalSelect.innerHTML = '<option value="all">כל הסוגים</option>';
         metals.forEach(metal => {
             const opt = document.createElement('option');
-            opt.value = metal;
-            opt.textContent = metal;
+            opt.value = metal; // Keep English internal value
+            opt.textContent = tr(metal); // Display Hebrew label
             metalSelect.appendChild(opt);
         });
     }
@@ -267,9 +273,9 @@ function applyFiltersAndSorting() {
         const matchSearch = !searchTerm || 
             (p.details && p.details.toLowerCase().includes(searchTerm)) ||
             (p.modelNumber && String(p.modelNumber).toLowerCase().includes(searchTerm)) ||
-            (p.category && p.category.toLowerCase().includes(searchTerm)) ||
-            (p.metal && p.metal.toLowerCase().includes(searchTerm)) ||
-            (p.goldColor && p.goldColor.toLowerCase().includes(searchTerm)) ||
+            (p.category && (p.category.toLowerCase().includes(searchTerm) || tr(p.category).toLowerCase().includes(searchTerm))) ||
+            (p.metal && (p.metal.toLowerCase().includes(searchTerm) || tr(p.metal).toLowerCase().includes(searchTerm))) ||
+            (p.goldColor && (p.goldColor.toLowerCase().includes(searchTerm) || tr(p.goldColor).toLowerCase().includes(searchTerm))) ||
             (p.clarity && String(p.clarity).toLowerCase().includes(searchTerm));
 
         const matchCategory = selectedCategory === 'all' || p.category === selectedCategory;
@@ -285,7 +291,7 @@ function applyFiltersAndSorting() {
     } else if (sortBy === 'carat-desc') {
         filteredProducts.sort((a, b) => parseFloat(b.caratWeight || 0) - parseFloat(a.caratWeight || 0));
     }
-window.filteredProducts = filteredProducts;
+    window.filteredProducts = filteredProducts;
     renderCatalog(filteredProducts);
 }
 
@@ -307,15 +313,15 @@ function resetFilters() {
 function buildQuickSpecPills(p) {
     const pills = [];
     if (p.caratWeight) pills.push(`${escapeHtml(p.caratWeight)} CT`);
-    if (p.metal) pills.push(escapeHtml(p.metal));
-    if (p.goldColor) pills.push(escapeHtml(p.goldColor));
+    if (p.metal) pills.push(escapeHtml(tr(p.metal)));
+    if (p.goldColor) pills.push(escapeHtml(tr(p.goldColor)));
     if (p.stoneColor && p.clarity) pills.push(`${escapeHtml(p.stoneColor)} / ${escapeHtml(p.clarity)}`);
     else if (p.clarity) pills.push(escapeHtml(p.clarity));
 
     if (pills.length === 0) return '';
     return `
         <div class="flex flex-wrap gap-1.5 pt-2">
-            ${pills.slice(0, 3).map(tag => `<span class="text-[10px] tracking-wider uppercase px-2 py-0.5 bg-ivory border border-cream text-muted">${tag}</span>`).join('')}
+            ${pills.slice(0, 3).map(tag => `<span class="text-[10px] px-2 py-0.5 bg-ivory border border-cream text-muted">${tag}</span>`).join('')}
         </div>
     `;
 }
@@ -328,7 +334,9 @@ function renderCatalog(products) {
     if (!grid) return;
 
     if (resultsCount) {
-        resultsCount.textContent = `Showing ${products.length} unique fine jewelry design${products.length === 1 ? '' : 's'}`;
+        resultsCount.textContent = products.length === 1
+            ? 'מוצג דגם ייחודי אחד'
+            : `מוצגים ${products.length} דגמים ייחודיים`;
     }
 
     if (products.length === 0) {
@@ -343,7 +351,7 @@ function renderCatalog(products) {
     grid.innerHTML = products.map(p => {
         const isFav = favorites.some(fav => String(fav.modelNumber) === String(p.modelNumber));
         const imgSrc = p.image && p.image.startsWith('http') ? p.image : fallbackImg;
-        const displayName = escapeHtml(p.details || `Model ${p.modelNumber} Fine Jewelry`);
+        const displayName = escapeHtml(p.details || `דגם ${p.modelNumber}`);
         const safeModelJs = escapeJsArg(p.modelNumber);
         const formattedIls = formatPriceILS(p.price);
         const hasNumericPrice = getIlsPriceNumber(p.price) !== null;
@@ -356,35 +364,35 @@ function renderCatalog(products) {
                          class="w-full h-full object-contain p-5 sm:p-6 group-hover:scale-105 transition duration-700 ease-out"
                          onerror="this.src='${escapeHtml(fallbackImg)}'">
                     
-                    <span class="absolute top-3.5 left-3.5 bg-white/95 backdrop-blur-sm border border-cream px-3 py-1 text-[10px] tracking-[0.18em] uppercase text-charcoal font-medium">
-                        ${p.stockCount} In Stock
+                    <span class="absolute top-3.5 right-3.5 bg-white/95 backdrop-blur-sm border border-cream px-3 py-1 text-[10px] text-charcoal font-medium">
+                        ${p.stockCount} במלאי
                     </span>
 
-                    <!-- Top-Right Action Stack: Wishlist + Quick Share (Always accessible on mobile & desktop) -->
-                    <div class="absolute top-3.5 right-3.5 flex flex-col gap-2">
+                    <!-- Top-Left Action Stack: Wishlist + Quick Share (RTL) -->
+                    <div class="absolute top-3.5 left-3.5 flex flex-col gap-2">
                         <button type="button" onclick="event.stopPropagation(); toggleFavorite('${safeModelJs}')"
-                                title="Save to Wishlist" aria-label="Toggle Wishlist"
+                                title="שמור לרשימת המשאלות" aria-label="שמור לרשימת המשאלות"
                                 class="w-10 h-10 bg-white/95 backdrop-blur-sm border border-cream flex items-center justify-center text-charcoal hover:border-champagne hover:text-champagne transition">
                             <i class="${isFav ? 'fas text-champagne' : 'far'} fa-heart text-sm"></i>
                         </button>
                         <button type="button" onclick="event.stopPropagation(); copyProductShareLink('${safeModelJs}', this)"
-                                title="Copy Direct Link" aria-label="Copy Share Link"
+                                title="העתק קישור ישיר" aria-label="העתק קישור ישיר"
                                 class="w-10 h-10 bg-white/95 backdrop-blur-sm border border-cream flex items-center justify-center text-charcoal hover:border-champagne hover:text-champagne-dark transition sm:opacity-0 sm:group-hover:opacity-100">
                             <i class="fas fa-link text-xs"></i>
                         </button>
                     </div>
 
-                    <div class="hidden sm:block absolute inset-x-0 bottom-0 bg-charcoal/90 text-ivory py-2.5 text-center text-[10px] uppercase tracking-[0.22em] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
-                        Inspect Specifications
+                    <div class="hidden sm:block absolute inset-x-0 bottom-0 bg-charcoal/90 text-ivory py-2.5 text-center text-xs opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
+                        לצפייה במפרט המלא
                     </div>
                 </div>
 
                 <!-- Card Body -->
                 <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
                     <div class="space-y-1.5">
-                        <div class="flex items-center justify-between text-[10px] text-muted tracking-[0.2em] uppercase">
-                            <span class="text-champagne-dark font-medium">${escapeHtml(p.category || 'Fine Jewelry')}</span>
-                            <span>Model ${escapeHtml(p.modelNumber)}</span>
+                        <div class="flex items-center justify-between text-[11px] text-muted">
+                            <span class="text-champagne-dark font-medium">${escapeHtml(tr(p.category) || 'תכשיטי יוקרה')}</span>
+                            <span>דגם <span dir="ltr">${escapeHtml(p.modelNumber)}</span></span>
                         </div>
                         <h3 class="font-serif text-xl font-normal text-charcoal cursor-pointer group-hover:text-champagne-dark transition line-clamp-2 leading-snug"
                             onclick="openProductModal('${safeModelJs}')">
@@ -396,13 +404,13 @@ function renderCatalog(products) {
                     <!-- Shekel Price & Details CTA -->
                     <div class="flex items-end justify-between pt-4 border-t border-cream gap-3">
                         <div>
-                            <span class="font-serif text-2xl font-medium text-charcoal leading-none block">${formattedIls}</span>
-                            ${hasNumericPrice ? `<span class="text-[10px] text-muted font-light tracking-wider uppercase mt-1 block">Incl. VAT</span>` : ''}
+                            <span class="font-serif text-2xl font-medium text-charcoal leading-none block" dir="ltr">${formattedIls}</span>
+                            ${hasNumericPrice ? `<span class="text-[10px] text-muted font-light mt-1 block">כולל מע״מ</span>` : ''}
                         </div>
                         <button type="button" onclick="openProductModal('${safeModelJs}')"
-                                class="text-[10px] uppercase tracking-[0.2em] text-charcoal font-medium hover:text-champagne-dark transition flex items-center gap-1.5 py-1 shrink-0">
-                            <span>Details</span>
-                            <i class="fas fa-arrow-right text-[9px]"></i>
+                                class="text-xs text-charcoal font-medium hover:text-champagne-dark transition flex items-center gap-1.5 py-1 shrink-0">
+                            <span>פרטים</span>
+                            <i class="fas fa-arrow-left text-[9px]"></i>
                         </button>
                     </div>
                 </div>
@@ -410,6 +418,7 @@ function renderCatalog(products) {
         `;
     }).join('');
 }
+
 // Renders "The Lumière Edit" carousel using 1 representative piece from each real category
 function renderLumiereEditCarousel(products) {
     const track = document.getElementById('home-carousel-track');
@@ -422,7 +431,7 @@ function renderLumiereEditCarousel(products) {
 
     for (const p of products) {
         const catKey = String(p.category || '').trim().toLowerCase();
-if (!catKey || catKey === 'pendant' || catKey === 'pendants' || seenCategories.has(catKey)) continue;
+        if (!catKey || catKey === 'pendant' || catKey === 'pendants' || seenCategories.has(catKey)) continue;
         seenCategories.add(catKey);
         editItems.push(p);
     }
@@ -431,8 +440,8 @@ if (!catKey || catKey === 'pendant' || catKey === 'pendants' || seenCategories.h
 
     const buildCardHtml = (p, isClone = false) => {
         const safeModelJs = escapeJsArg(p.modelNumber);
-        const displayName = escapeHtml(p.details || `Model ${p.modelNumber}`);
-        const catLabel = escapeHtml(p.category || 'Fine Jewelry');
+        const displayName = escapeHtml(p.details || `דגם ${p.modelNumber}`);
+        const catLabel = escapeHtml(tr(p.category) || 'תכשיטי יוקרה');
         const imgSrc = p.image && p.image.startsWith('http') ? p.image : fallbackImg;
         const formattedIls = formatPriceILS(p.price);
 
@@ -440,15 +449,15 @@ if (!catKey || catKey === 'pendant' || catKey === 'pendants' || seenCategories.h
             <button type="button"
                     ${isClone ? 'aria-hidden="true" tabindex="-1"' : ''}
                     onclick="openProductModal('${safeModelJs}')"
-                    class="luxury-carousel-card w-[240px] sm:w-[285px] shrink-0 text-left group focus:outline-none">
+                    class="luxury-carousel-card w-[240px] sm:w-[285px] shrink-0 text-right group focus:outline-none">
                 <div class="aspect-square bg-[#F4F3F0] overflow-hidden mb-3.5 relative flex items-center justify-center p-5">
                     <img src="${escapeHtml(imgSrc)}" alt="${displayName}" loading="lazy"
                          class="w-full h-full object-contain group-hover:scale-105 transition duration-700 ease-out"
                          onerror="this.src='${escapeHtml(fallbackImg)}'">
                 </div>
-                <p class="text-[10px] uppercase tracking-[0.2em] text-champagne-dark font-medium">${catLabel}</p>
+                <p class="text-xs text-champagne-dark font-medium">${catLabel}</p>
                 <h3 class="font-serif text-lg sm:text-xl text-charcoal group-hover:text-champagne-dark transition truncate mt-0.5">${displayName}</h3>
-                <p class="text-xs text-muted mt-1">Starting from ${formattedIls}</p>
+                <p class="text-xs text-muted mt-1">החל מ-<span dir="ltr">${formattedIls}</span></p>
             </button>
         `;
     };
@@ -458,6 +467,7 @@ if (!catKey || catKey === 'pendant' || catKey === 'pendants' || seenCategories.h
     track.innerHTML = baseHtml + cloneHtml;
     if (viewport) viewport.scrollLeft = 0;
 }
+
 function openProductModal(modelNumber) {
     const p = uniqueProducts.find(item => String(item.modelNumber) === String(modelNumber));
     if (!p) return;
@@ -465,7 +475,7 @@ function openProductModal(modelNumber) {
     const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
     const imgSrc = p.image && p.image.startsWith('http') ? p.image : fallbackImg;
     const isFav = favorites.some(fav => String(fav.modelNumber) === String(p.modelNumber));
-    const displayName = escapeHtml(p.details || `Model ${p.modelNumber} Fine Jewelry`);
+    const displayName = escapeHtml(p.details || `דגם ${p.modelNumber}`);
     const safeModelJs = escapeJsArg(p.modelNumber);
     const formattedIls = formatPriceILS(p.price);
     const hasNumericPrice = getIlsPriceNumber(p.price) !== null;
@@ -477,31 +487,31 @@ function openProductModal(modelNumber) {
     }
     
     const specRows = [
-        ['Model Number', p.modelNumber],
-        ['Gold / Metal', p.metal],
-        ['Gold Tone', p.goldColor],
-        ['Total Carat Weight', p.caratWeight ? `${p.caratWeight} CT` : null],
-        ['Diamond Color', p.stoneColor],
-        ['Diamond Clarity', p.clarity],
-        ['Stone Count', p.stoneAmount],
-        ['Gold Weight', p.itemWeight ? `${p.itemWeight} GR` : null]
+        ['מספר דגם', p.modelNumber],
+        ['זהב / חומר', p.metal ? tr(p.metal) : null],
+        ['גוון זהב', p.goldColor ? tr(p.goldColor) : null],
+        ['משקל קראט כולל', p.caratWeight ? `${p.caratWeight} CT` : null],
+        ['צבע יהלום', p.stoneColor],
+        ['ניקיון יהלום', p.clarity],
+        ['מספר אבנים', p.stoneAmount],
+        ['משקל זהב', p.itemWeight ? `${p.itemWeight} GR` : null]
     ].filter(([, val]) => Boolean(val));
 
     let specsHtml = specRows.map(([label, val]) => `
         <div class="flex justify-between py-2 border-b border-cream/80 text-xs">
             <span class="text-muted font-light">${escapeHtml(label)}</span>
-            <span class="font-medium text-charcoal">${escapeHtml(val)}</span>
+            <span class="font-medium text-charcoal" dir="auto">${escapeHtml(val)}</span>
         </div>
     `).join('');
 
     specsHtml += `
         <div class="flex justify-between items-center py-2.5 border-b border-cream text-xs">
-            <span class="text-muted font-light">Live Stock</span>
+            <span class="text-muted font-light">מלאי חי</span>
             <button type="button" onclick="openModelVariantsPage('${safeModelJs}')" 
                     class="font-medium text-champagne-dark underline hover:text-charcoal transition cursor-pointer flex items-center gap-1.5 py-0.5"
-                    title="Inspect each individual certified piece ID in stock">
-                <span>View ${p.stockCount} Piece${p.stockCount === 1 ? '' : 's'} in Stock</span>
-                <i class="fas fa-arrow-right text-[9px]"></i>
+                    title="לצפייה בכל פריט ומזהה ייחודי במלאי">
+                <span>לצפייה ב-${p.stockCount} פריטים במלאי</span>
+                <i class="fas fa-arrow-left text-[9px]"></i>
             </button>
         </div>
     `;
@@ -511,16 +521,16 @@ function openProductModal(modelNumber) {
         detailsContainer.innerHTML = `
             <div class="space-y-4 sm:space-y-5">
                 <div class="space-y-1.5">
-                    <div class="flex items-center justify-between sm:pr-10">
-                        <span class="text-[10px] uppercase tracking-[0.24em] text-champagne-dark font-semibold">${escapeHtml(p.category || 'Fine Jewelry')}</span>
-                        <span class="text-[11px] uppercase tracking-widest text-muted">Model ${escapeHtml(p.modelNumber)}</span>
+                    <div class="flex items-center justify-between sm:pl-10">
+                        <span class="text-xs text-champagne-dark font-semibold">${escapeHtml(tr(p.category) || 'תכשיטי יוקרה')}</span>
+                        <span class="text-xs text-muted">דגם <span dir="ltr">${escapeHtml(p.modelNumber)}</span></span>
                     </div>
                     <h2 class="font-serif text-2xl sm:text-3xl font-normal text-charcoal leading-tight">${displayName}</h2>
                 </div>
 
                 <div class="pb-3 border-b border-cream flex flex-wrap items-baseline gap-2.5">
-                    <span class="font-serif text-3xl font-medium text-charcoal">${formattedIls}</span>
-                    ${hasNumericPrice ? `<span class="text-[11px] text-muted font-light uppercase tracking-widest">Incl. VAT (כולל מע״מ)</span>` : ''}
+                    <span class="font-serif text-3xl font-medium text-charcoal" dir="ltr">${formattedIls}</span>
+                    ${hasNumericPrice ? `<span class="text-xs text-muted font-light">כולל מע״מ</span>` : ''}
                 </div>
                 
                 <div class="space-y-0.5">
@@ -530,26 +540,26 @@ function openProductModal(modelNumber) {
 
             <div class="space-y-3 pt-6">
                 <button type="button" onclick="inquireProductWhatsApp('${safeModelJs}', '${escapeJsArg(p.price)}')"
-                        class="w-full bg-charcoal text-ivory py-4 text-[11px] tracking-[0.22em] uppercase hover:bg-champagne transition flex items-center justify-center gap-2.5">
+                        class="w-full bg-charcoal text-ivory py-4 text-xs font-medium hover:bg-champagne transition flex items-center justify-center gap-2.5">
                     <i class="fab fa-whatsapp text-base"></i>
-                    <span>Inquire With Concierge</span>
+                    <span>בירור וייעוץ אישי בוואטסאפ</span>
                 </button>
 
                 <div class="grid grid-cols-3 gap-2">
                     <button type="button" onclick="openModelVariantsPage('${safeModelJs}')"
-                            class="border border-cream bg-ivory py-3 px-2 text-[10px] tracking-[0.12em] uppercase text-charcoal hover:border-champagne transition flex items-center justify-center gap-1.5">
+                            class="border border-cream bg-ivory py-3 px-2 text-[11px] text-charcoal hover:border-champagne transition flex items-center justify-center gap-1.5">
                         <i class="far fa-gem text-champagne-dark"></i>
-                        <span>All ${p.stockCount} IDs</span>
+                        <span>כל ה-${p.stockCount}</span>
                     </button>
                     <button type="button" onclick="toggleFavorite('${safeModelJs}'); openProductModal('${safeModelJs}');"
-                            class="border border-cream bg-white py-3 px-2 text-[10px] tracking-[0.12em] uppercase text-charcoal hover:border-champagne hover:text-champagne-dark transition flex items-center justify-center gap-1.5">
+                            class="border border-cream bg-white py-3 px-2 text-[11px] text-charcoal hover:border-champagne hover:text-champagne-dark transition flex items-center justify-center gap-1.5">
                         <i class="${isFav ? 'fas text-champagne' : 'far'} fa-heart"></i>
-                        <span>${isFav ? 'Saved' : 'Wishlist'}</span>
+                        <span>${isFav ? 'נשמר' : 'שמירה'}</span>
                     </button>
                     <button type="button" onclick="copyProductShareLink('${safeModelJs}', this)"
-                            class="border border-cream bg-white py-3 px-2 text-[10px] tracking-[0.12em] uppercase text-charcoal hover:border-champagne hover:text-champagne-dark transition flex items-center justify-center gap-1.5">
+                            class="border border-cream bg-white py-3 px-2 text-[11px] text-charcoal hover:border-champagne hover:text-champagne-dark transition flex items-center justify-center gap-1.5">
                         <i class="fas fa-link text-[10px]"></i>
-                        <span>Share</span>
+                        <span>שיתוף</span>
                     </button>
                 </div>
             </div>
@@ -578,13 +588,13 @@ function openModelVariantsPage(modelNumber) {
     const titleEl = document.getElementById('variants-model-title');
     const grid = document.getElementById('variants-grid');
 
-    if (badgeEl) badgeEl.textContent = `Model ${modelNumber} • ${matchingPieces.length} Certified Piece${matchingPieces.length === 1 ? '' : 's'} Ready`;
-    if (titleEl) titleEl.textContent = first.details || `Available Pieces for Model ${modelNumber}`;
+    if (badgeEl) badgeEl.textContent = `דגם ${modelNumber} • ${matchingPieces.length} פריטים זמינים במלאי`;
+    if (titleEl) titleEl.textContent = first.details || `פריטים זמינים עבור דגם ${modelNumber}`;
 
     if (!grid) return;
 
     if (matchingPieces.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-muted text-sm">No individual pieces found in stock for this model.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-muted text-sm">לא נמצאו פריטים בודדים במלאי עבור דגם זה.</div>`;
     } else {
         const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
         const waNumber = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.whatsappNumber) || "972537926529";
@@ -599,33 +609,33 @@ function openModelVariantsPage(modelNumber) {
 
             const certDisplay = piece.certificate
                 ? (String(piece.certificate).startsWith('http')
-                    ? `<a href="${escapeHtml(piece.certificate)}" target="_blank" rel="noopener" class="text-champagne-dark underline hover:text-charcoal">View Certificate &rarr;</a>`
-                    : `<span class="font-medium text-charcoal">${escapeHtml(piece.certificate)}</span>`)
+                    ? `<a href="${escapeHtml(piece.certificate)}" target="_blank" rel="noopener" class="text-champagne-dark underline hover:text-charcoal">צפה בתעודה &larr;</a>`
+                    : `<span class="font-medium text-charcoal" dir="ltr">${escapeHtml(piece.certificate)}</span>`)
                 : null;
 
             const specList = [
-                ['Item ID', `#${piece.id}`, true],
-                ['Model Number', piece.modelNumber, false],
-                ['Metal', piece.metal, false],
-                ['Gold Color', piece.goldColor, false],
-                ['Carat Weight', piece.caratWeight ? `${piece.caratWeight} CT` : null, false],
-                ['Diamond Color', piece.stoneColor, false],
-                ['Clarity', piece.clarity, false],
-                ['Stone Amount', piece.stoneAmount, false],
-                ['Item Weight', piece.itemWeight ? `${piece.itemWeight} GR` : null, false]
+                ['מזהה פריט', `#${piece.id}`, true],
+                ['מספר דגם', piece.modelNumber, false],
+                ['זהב / חומר', piece.metal ? tr(piece.metal) : null, false],
+                ['צבע זהב', piece.goldColor ? tr(piece.goldColor) : null, false],
+                ['משקל קראט', piece.caratWeight ? `${piece.caratWeight} CT` : null, false],
+                ['צבע יהלום', piece.stoneColor, false],
+                ['ניקיון', piece.clarity, false],
+                ['מספר אבנים', piece.stoneAmount, false],
+                ['משקל פריט', piece.itemWeight ? `${piece.itemWeight} GR` : null, false]
             ].filter(([, val]) => Boolean(val));
 
             let rowsHtml = specList.map(([label, val, bold]) => `
                 <div class="flex justify-between py-1.5 border-b border-cream/80">
                     <span class="text-muted font-light">${escapeHtml(label)}</span>
-                    <span class="${bold ? 'font-semibold' : 'font-medium'} text-charcoal">${escapeHtml(val)}</span>
+                    <span class="${bold ? 'font-semibold' : 'font-medium'} text-charcoal" dir="auto">${escapeHtml(val)}</span>
                 </div>
             `).join('');
 
             if (certDisplay) {
                 rowsHtml += `
                     <div class="flex justify-between py-1.5 border-b border-cream/80">
-                        <span class="text-muted font-light">Certificate</span>
+                        <span class="text-muted font-light">תעודה</span>
                         ${certDisplay}
                     </div>
                 `;
@@ -633,33 +643,33 @@ function openModelVariantsPage(modelNumber) {
 
             const clientLine = getLoggedInCustomerLine();
             const waMsg = encodeURIComponent(
-                `Hello Lumière, I am interested in this specific in-stock piece:${clientLine}\n• Item ID: #${piece.id}\n• Model: ${piece.modelNumber}\n• Description: ${piece.details || ''}\n• Carat: ${piece.caratWeight || '-'} CT | Color: ${piece.stoneColor || '-'} | Clarity: ${piece.clarity || '-'}\n• Price: ${formattedIls} (Incl. VAT)\n• Link: ${shareUrl}`
+                `שלום Lumière, אני מתעניין/ת בפריט הספציפי הבא מהמלאי:${clientLine}\n• מזהה פריט: #${piece.id}\n• דגם: ${piece.modelNumber}\n• תיאור: ${piece.details || ''}\n• קראט: ${piece.caratWeight || '-'} CT | צבע: ${piece.stoneColor || '-'} | ניקיון: ${piece.clarity || '-'}\n• מחיר: ${formattedIls} (כולל מע״מ)\n• קישור: ${shareUrl}`
             );
 
             return `
                 <article class="bg-white border border-cream flex flex-col justify-between overflow-hidden transition duration-500 hover:border-champagne/60 hover:shadow-xl">
                     <div>
                         <div class="relative h-64 bg-[#F6F3EC] overflow-hidden flex items-center justify-center">
-                            <img src="${escapeHtml(imgSrc)}" alt="Item #${escapeHtml(piece.id)}" loading="lazy"
+                            <img src="${escapeHtml(imgSrc)}" alt="פריט #${escapeHtml(piece.id)}" loading="lazy"
                                  class="w-full h-full object-contain p-5"
                                  onerror="this.src='${escapeHtml(fallbackImg)}'">
-                            <span class="absolute top-3.5 left-3.5 bg-charcoal text-ivory px-3 py-1 text-[10px] font-medium tracking-[0.2em] uppercase">
+                            <span class="absolute top-3.5 right-3.5 bg-charcoal text-ivory px-3 py-1 text-[10px] font-medium" dir="ltr">
                                 ID #${escapeHtml(piece.id)}
                             </span>
-                            <span class="absolute top-3.5 right-3.5 bg-white/95 text-emerald-800 px-2.5 py-1 text-[10px] font-medium tracking-[0.16em] uppercase border border-cream">
-                                Ready Stock
+                            <span class="absolute top-3.5 left-3.5 bg-white/95 text-emerald-800 px-2.5 py-1 text-[10px] font-medium border border-cream">
+                                זמין במלאי
                             </span>
                         </div>
 
                         <div class="p-5 sm:p-6 space-y-4">
                             <div class="border-b border-cream pb-3">
-                                <span class="text-[10px] uppercase tracking-[0.22em] text-champagne-dark font-medium block">Individual Certified Piece</span>
+                                <span class="text-xs text-champagne-dark font-medium block">פריט יחיד ומוסמך</span>
                                 <div class="flex items-baseline justify-between mt-1.5">
                                     <div class="flex items-baseline gap-2">
-                                        <span class="font-serif text-2xl font-medium text-charcoal">${formattedIls}</span>
-                                        ${hasNumericPrice ? `<span class="text-[10px] text-muted uppercase tracking-wider">Incl. VAT</span>` : ''}
+                                        <span class="font-serif text-2xl font-medium text-charcoal" dir="ltr">${formattedIls}</span>
+                                        ${hasNumericPrice ? `<span class="text-[10px] text-muted">כולל מע״מ</span>` : ''}
                                     </div>
-                                    <span class="text-xs text-muted">ID #${escapeHtml(piece.id)}</span>
+                                    <span class="text-xs text-muted" dir="ltr">ID #${escapeHtml(piece.id)}</span>
                                 </div>
                                 ${piece.details ? `<p class="text-xs text-muted font-light mt-2 line-clamp-2">${escapeHtml(piece.details)}</p>` : ''}
                             </div>
@@ -672,14 +682,14 @@ function openModelVariantsPage(modelNumber) {
 
                     <div class="p-5 sm:p-6 pt-0 space-y-2.5">
                         <a href="https://wa.me/${waNumber}?text=${waMsg}" target="_blank" rel="noopener"
-                           class="w-full bg-charcoal text-ivory py-3.5 text-[11px] tracking-[0.2em] uppercase hover:bg-champagne transition flex items-center justify-center gap-2">
+                           class="w-full bg-charcoal text-ivory py-3.5 text-xs font-medium hover:bg-champagne transition flex items-center justify-center gap-2">
                             <i class="fab fa-whatsapp text-sm"></i>
-                            <span>Inquire ID #${escapeHtml(piece.id)}</span>
+                            <span>בירור לגבי פריט <span dir="ltr">#${escapeHtml(piece.id)}</span></span>
                         </a>
                         <button type="button" onclick="copyProductShareLink('${safeModelJs}', this, '${safeIdJs}')"
-                                class="w-full border border-cream bg-ivory py-2.5 text-[10px] tracking-[0.18em] uppercase text-charcoal hover:border-champagne transition flex items-center justify-center gap-1.5">
+                                class="w-full border border-cream bg-ivory py-2.5 text-[11px] text-charcoal hover:border-champagne transition flex items-center justify-center gap-1.5">
                             <i class="fas fa-link text-[10px]"></i>
-                            <span>Copy Link to ID #${escapeHtml(piece.id)}</span>
+                            <span>העתק קישור לפריט <span dir="ltr">#${escapeHtml(piece.id)}</span></span>
                         </button>
                     </div>
                 </article>
@@ -728,14 +738,14 @@ function openFavoritesModal() {
         container.innerHTML = `
             <div class="text-center py-20 space-y-3">
                 <i class="far fa-heart text-3xl text-champagne"></i>
-                <p class="font-serif text-xl text-charcoal">Your wishlist is empty</p>
-                <p class="text-xs text-muted font-light max-w-xs mx-auto">Tap the heart icon on any jewelry piece to curate your personal shortlist.</p>
+                <p class="font-serif text-xl text-charcoal">רשימת המשאלות שלך ריקה</p>
+                <p class="text-xs text-muted font-light max-w-xs mx-auto">לחצו על סמל הלב בכל תכשיט כדי לשמור את הפריטים שאהבתם.</p>
             </div>
         `;
     } else {
         container.innerHTML = favorites.map(f => {
             const liveItem = uniqueProducts.find(item => String(item.modelNumber) === String(f.modelNumber)) || f;
-            const displayName = escapeHtml(liveItem.details || `Model ${liveItem.modelNumber}`);
+            const displayName = escapeHtml(liveItem.details || `דגם ${liveItem.modelNumber}`);
             const safeModelJs = escapeJsArg(liveItem.modelNumber);
             const formattedIls = formatPriceILS(liveItem.price);
             return `
@@ -745,17 +755,17 @@ function openFavoritesModal() {
                          class="w-16 h-16 object-contain p-1.5 bg-white border border-cream cursor-pointer shrink-0"
                          onerror="this.src='${escapeHtml(fallbackImg)}'">
                     <div class="flex-1 min-w-0 cursor-pointer" onclick="closeFavoritesModal(); openProductModal('${safeModelJs}');">
-                        <span class="text-[10px] uppercase tracking-widest text-champagne-dark block">Model ${escapeHtml(liveItem.modelNumber)}</span>
+                        <span class="text-[11px] text-champagne-dark block">דגם <span dir="ltr">${escapeHtml(liveItem.modelNumber)}</span></span>
                         <h4 class="font-serif text-base text-charcoal truncate">${displayName}</h4>
-                        <p class="text-xs text-muted">${formattedIls} &bull; ${liveItem.stockCount || 1} in stock</p>
+                        <p class="text-xs text-muted"><span dir="ltr">${formattedIls}</span> &bull; ${liveItem.stockCount || 1} במלאי</p>
                     </div>
                     <button type="button" onclick="copyProductShareLink('${safeModelJs}', this)"
-                            title="Copy Direct Link"
+                            title="העתק קישור ישיר"
                             class="text-muted hover:text-champagne-dark p-2 transition">
                         <i class="fas fa-link text-xs"></i>
                     </button>
                     <button type="button" onclick="toggleFavorite('${safeModelJs}'); openFavoritesModal();"
-                            aria-label="Remove item"
+                            aria-label="הסר פריט"
                             class="text-muted hover:text-red-600 p-2 transition">
                         <i class="fas fa-times text-xs"></i>
                     </button>
@@ -778,7 +788,7 @@ function getLoggedInCustomerLine() {
         const raw = localStorage.getItem('lumiere_catalog_customer_v1');
         const user = raw ? JSON.parse(raw) : null;
         if (user && (user.fullName || user.pointOfContact)) {
-            return `\nClient: ${user.fullName || ''}${user.pointOfContact ? ' (' + user.pointOfContact + ')' : ''}`;
+            return `\nלקוח: ${user.fullName || ''}${user.pointOfContact ? ' (' + user.pointOfContact + ')' : ''}`;
         }
     } catch (_) {}
     return '';
@@ -792,7 +802,7 @@ function inquireProductWhatsApp(model, price) {
     const shareUrl = buildProductShareUrl(model);
 
     const message = encodeURIComponent(
-        `Hello Lumière, I am interested in the following piece:${clientLine}\n• Model: ${model}\n• Listed Price: ${formattedIls} (Incl. VAT)\n• Link: ${shareUrl}\nCould you please share live availability and details?`
+        `שלום Lumière, אני מתעניין/ת בפריט הבא:${clientLine}\n• דגם: ${model}\n• מחיר מופיע: ${formattedIls} (כולל מע״מ)\n• קישור: ${shareUrl}\nאשמח לקבל פרטים וזמינות.`
     );
     window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank', 'noopener');
 }
@@ -805,11 +815,11 @@ function inquireWishlistWhatsApp() {
     
     const itemsText = favorites.map(f => {
         const liveItem = uniqueProducts.find(item => String(item.modelNumber) === String(f.modelNumber)) || f;
-        return `• ${liveItem.details || 'Model ' + liveItem.modelNumber} (Model: ${liveItem.modelNumber}) — ${formatPriceILS(liveItem.price)} (${liveItem.stockCount || 1} in stock)\n  ${buildProductShareUrl(liveItem.modelNumber)}`;
+        return `• ${liveItem.details || 'דגם ' + liveItem.modelNumber} (דגם: ${liveItem.modelNumber}) — ${formatPriceILS(liveItem.price)} (${liveItem.stockCount || 1} במלאי)\n  ${buildProductShareUrl(liveItem.modelNumber)}`;
     }).join('\n');
 
     const message = encodeURIComponent(
-        `Hello Lumière, I would like to inquire about my saved wishlist pieces:${clientLine}\n\n${itemsText}\n\nCould you please share more details and availability?`
+        `שלום Lumière, אשמח לקבל פרטים על הפריטים ששמרתי ברשימת המשאלות:${clientLine}\n\n${itemsText}\n\nאשמח לפרטים נוספים וזמינות.`
     );
     window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank', 'noopener');
 }
