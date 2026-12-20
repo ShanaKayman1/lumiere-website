@@ -1760,6 +1760,98 @@
                 }
                 highlightActiveCategoryNav('all');
             };
+            window.DISCOVER_IMAGE_OVERRIDES = {
+                // rings: 'https://...',
+                // bracelets: 'https://...',
+            };
+
+            function pickUniqueCatalogImageForCategory(categoryValue, usedUrls) {
+                const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
+                const liveProducts = Array.isArray(window.uniqueProducts) ? window.uniqueProducts : [];
+                const target = String(categoryValue || '').trim().toLowerCase();
+
+                const matches = liveProducts.filter(p =>
+                    String(p.category || '').trim().toLowerCase() === target &&
+                    p.image &&
+                    p.image !== fallbackImg
+                );
+
+                const unusedMatch = matches.find(p => !usedUrls.has(p.image));
+                if (unusedMatch) {
+                    usedUrls.add(unusedMatch.image);
+                    return unusedMatch.image;
+                }
+                if (matches[0]) return matches[0].image;
+
+                const anyUnused = liveProducts.find(p => p.image && p.image !== fallbackImg && !usedUrls.has(p.image));
+                if (anyUnused) {
+                    usedUrls.add(anyUnused.image);
+                    return anyUnused.image;
+                }
+                return fallbackImg;
+            }
+
+            window.renderDiscoverCollectionsGrid = function () {
+                const select = document.getElementById('category-filter');
+                const discoverGrid = document.getElementById('discover-collections-grid');
+                if (!select || !discoverGrid) return;
+
+                const realOptions = Array.from(select.options).filter(o => o.value && o.value !== 'all');
+                if (realOptions.length === 0) return;
+
+                const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
+                const overrides = window.DISCOVER_IMAGE_OVERRIDES || {};
+                const usedUrls = new Set();
+
+                const categoryTilesHtml = realOptions.map(opt => {
+                    const rawVal = String(opt.value || '').trim();
+                    const safeVal = rawVal.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    const label = toTitleCase(opt.textContent.trim());
+                    const overrideUrl = overrides[rawVal] || overrides[rawVal.toLowerCase()];
+                    const imgSrc = overrideUrl || pickUniqueCatalogImageForCategory(rawVal, usedUrls);
+                    if (overrideUrl) usedUrls.add(overrideUrl);
+
+                    return `
+                        <button type="button" onclick="goToCategory('${safeVal}')"
+                                class="reveal-on-scroll is-visible relative h-[260px] sm:h-[300px] w-full text-left overflow-hidden bg-cream group cursor-pointer">
+                            <img src="${imgSrc}" alt="${label}"
+                                 onerror="this.onerror=null; this.src='${fallbackImg}';"
+                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
+                            <div class="absolute bottom-6 left-6 text-ivory space-y-1.5">
+                                <h3 class="font-serif text-3xl sm:text-4xl font-normal">${label}</h3>
+                                <span class="inline-block text-[10px] uppercase tracking-[0.22em] border-b border-ivory/80 pb-0.5">Explore Collection</span>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+
+                const extraTiles = `
+                    <button type="button" onclick="goToCategory('all')"
+                            class="reveal-on-scroll is-visible relative h-[260px] sm:h-[300px] w-full text-left overflow-hidden bg-cream group cursor-pointer">
+                        <img src="${pickUniqueCatalogImageForCategory('__all__', usedUrls)}" alt="All Designs"
+                             onerror="this.onerror=null; this.src='${fallbackImg}';"
+                             class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-ivory space-y-1.5">
+                            <h3 class="font-serif text-3xl sm:text-4xl font-normal">All Designs</h3>
+                            <span class="inline-block text-[10px] uppercase tracking-[0.22em] border-b border-ivory/80 pb-0.5">Explore Collection</span>
+                        </div>
+                    </button>
+                    <button type="button" onclick="switchPage('contact')"
+                            class="reveal-on-scroll is-visible relative h-[260px] sm:h-[300px] w-full text-left overflow-hidden bg-cream group cursor-pointer">
+                        <img src="${fallbackImg}" alt="Bespoke Atelier"
+                             class="w-full h-full object-contain p-10 bg-white group-hover:scale-105 transition duration-700 ease-out">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-ivory space-y-1.5">
+                            <h3 class="font-serif text-3xl sm:text-4xl font-normal">Bespoke</h3>
+                            <span class="inline-block text-[10px] uppercase tracking-[0.22em] border-b border-ivory/80 pb-0.5">Request Custom</span>
+                        </div>
+                    </button>
+                `;
+
+                discoverGrid.innerHTML = categoryTilesHtml + extraTiles;
+            };
 window.openCatalogForCarouselTitle = function (title, candidateQueries) {
     const select = document.getElementById('category-filter');
     const searchInput = document.getElementById('search-input');
@@ -1895,7 +1987,9 @@ window.openCatalogForCarouselTitle = function (title, candidateQueries) {
         }).join('');
         if (typeof bindRevealElements === 'function') bindRevealElements();
     }
-
+if (typeof window.renderDiscoverCollectionsGrid === 'function') {
+                        window.renderDiscoverCollectionsGrid();
+                    }
     if (pendingCategoryRequest) {
         const req = pendingCategoryRequest;
         pendingCategoryRequest = null;
