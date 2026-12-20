@@ -281,7 +281,7 @@ function applyFiltersAndSorting() {
     } else if (sortBy === 'carat-desc') {
         filteredProducts.sort((a, b) => parseFloat(b.caratWeight || 0) - parseFloat(a.caratWeight || 0));
     }
-
+window.filteredProducts = filteredProducts;
     renderCatalog(filteredProducts);
 }
 
