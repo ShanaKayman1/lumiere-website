@@ -43,14 +43,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* Smooth bottom-to-top scroll reveal for catalog cards & editorial items */
-        #product-grid > div,
+               #product-grid > div,
         #product-grid > article,
         .reveal-on-scroll {
             opacity: 0;
             transform: translateY(24px);
             transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
                         transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: opacity, transform;
         }
 
         #product-grid > div.is-visible,
@@ -1054,9 +1053,9 @@
                            class="w-full p-3 bg-ivory border border-cream focus:outline-none focus:border-champagne">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
+                                        <div>
                         <label class="block text-charcoal font-semibold mb-1">שם מלא / שם העסק *</label>
-                        <input type="text" id="cat-reg-fullname" required placeholder="שם פרטי ומשפחה"
+                        <input type="text" id="cat-reg-fullname" autocomplete="organization" required placeholder="שם פרטי ומשפחה"
                                class="w-full p-3 bg-ivory border border-cream focus:outline-none focus:border-champagne">
                     </div>
                     <div>
@@ -1065,14 +1064,14 @@
                                class="w-full p-3 bg-ivory border border-cream focus:outline-none focus:border-champagne">
                     </div>
                 </div>
-                <div>
+                               <div>
                     <label class="block text-charcoal font-semibold mb-1">מספר טלפון *</label>
-                    <input type="tel" id="cat-reg-phone" required placeholder="050-0000000"
+                    <input type="tel" id="cat-reg-phone" autocomplete="tel" required placeholder="050-0000000"
                            class="w-full p-3 bg-ivory border border-cream focus:outline-none focus:border-champagne">
                 </div>
                 <div>
                     <label class="block text-charcoal font-semibold mb-1">אימייל (ישמש להתחברות) *</label>
-                    <input type="email" id="cat-reg-email" required dir="ltr" placeholder="name@email.com"
+                    <input type="email" id="cat-reg-email" autocomplete="email" required dir="ltr" placeholder="name@email.com"
                            class="w-full p-3 bg-ivory border border-cream text-left focus:outline-none focus:border-champagne">
                 </div>
                 <div>
@@ -1543,13 +1542,15 @@
                 }
             };
 
-            async function postCatalogAuth(payload) {
+                       async function postCatalogAuth(payload) {
                 const apiUrl = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.apiUrl) || '';
+                if (!apiUrl) throw new Error('כתובת השירות אינה מוגדרת.');
                 const res = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
+                if (!res.ok) throw new Error(`שגיאת תקשורת (${res.status}).`);
                 const data = await res.json();
                 if (data.status !== 'success') {
                     throw new Error(data.message || 'אירעה שגיאה, נא לנסות שוב.');
