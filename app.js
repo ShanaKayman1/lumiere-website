@@ -285,9 +285,10 @@ function applyFiltersAndSorting() {
     });
 
     if (sortBy === 'price-asc') {
-        filteredProducts.sort((a, b) => (getIlsPriceNumber(a.price) || 0) - (getIlsPriceNumber(b.price) || 0));
+        filteredProducts.sort((a, b) => (getIlsPriceNumber(a.price) ?? Infinity) - (getIlsPriceNumber(b.price) ?? Infinity));
     } else if (sortBy === 'price-desc') {
-        filteredProducts.sort((a, b) => (getIlsPriceNumber(b.price) || 0) - (getIlsPriceNumber(a.price) || 0));
+        filteredProducts.sort((a, b) => (getIlsPriceNumber(b.price) ?? -Infinity) - (getIlsPriceNumber(a.price) ?? -Infinity));
+    }
     } else if (sortBy === 'carat-desc') {
         filteredProducts.sort((a, b) => parseFloat(b.caratWeight || 0) - parseFloat(a.caratWeight || 0));
     }
@@ -362,7 +363,7 @@ function renderCatalog(products) {
                 <div class="relative bg-[#F6F3EC] aspect-square overflow-hidden cursor-pointer flex items-center justify-center" onclick="openProductModal('${safeModelJs}')">
                     <img src="${escapeHtml(imgSrc)}" alt="${displayName}" loading="lazy"
                          class="w-full h-full object-contain p-5 sm:p-6 group-hover:scale-105 transition duration-700 ease-out"
-                         onerror="this.src='${escapeHtml(fallbackImg)}'">
+                                                  onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'">
                     
                     <span class="absolute top-3.5 right-3.5 bg-white/95 backdrop-blur-sm border border-cream px-3 py-1 text-[10px] text-charcoal font-medium">
                         ${p.stockCount} במלאי
@@ -453,7 +454,7 @@ function renderLumiereEditCarousel(products) {
                 <div class="aspect-square bg-[#F4F3F0] overflow-hidden mb-3.5 relative flex items-center justify-center p-5">
                     <img src="${escapeHtml(imgSrc)}" alt="${displayName}" loading="lazy"
                          class="w-full h-full object-contain group-hover:scale-105 transition duration-700 ease-out"
-                         onerror="this.src='${escapeHtml(fallbackImg)}'">
+                                                  onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'">
                 </div>
                 <p class="text-xs text-champagne-dark font-medium">${catLabel}</p>
                 <h3 class="font-serif text-lg sm:text-xl text-charcoal group-hover:text-champagne-dark transition truncate mt-0.5">${displayName}</h3>
@@ -652,7 +653,7 @@ function openModelVariantsPage(modelNumber) {
                         <div class="relative h-64 bg-[#F6F3EC] overflow-hidden flex items-center justify-center">
                             <img src="${escapeHtml(imgSrc)}" alt="פריט #${escapeHtml(piece.id)}" loading="lazy"
                                  class="w-full h-full object-contain p-5"
-                                 onerror="this.src='${escapeHtml(fallbackImg)}'">
+                         onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'">
                             <span class="absolute top-3.5 right-3.5 bg-charcoal text-ivory px-3 py-1 text-[10px] font-medium" dir="ltr">
                                 ID #${escapeHtml(piece.id)}
                             </span>
@@ -753,7 +754,7 @@ function openFavoritesModal() {
                     <img src="${escapeHtml(liveItem.image || fallbackImg)}" alt="${displayName}"
                          onclick="closeFavoritesModal(); openProductModal('${safeModelJs}');"
                          class="w-16 h-16 object-contain p-1.5 bg-white border border-cream cursor-pointer shrink-0"
-                         onerror="this.src='${escapeHtml(fallbackImg)}'">
+                         onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'">
                     <div class="flex-1 min-w-0 cursor-pointer" onclick="closeFavoritesModal(); openProductModal('${safeModelJs}');">
                         <span class="text-[11px] text-champagne-dark block">דגם <span dir="ltr">${escapeHtml(liveItem.modelNumber)}</span></span>
                         <h4 class="font-serif text-base text-charcoal truncate">${displayName}</h4>
@@ -804,11 +805,19 @@ function inquireProductWhatsApp(model, price) {
     const message = encodeURIComponent(
         `שלום Lumière, אני מתעניין/ת בפריט הבא:${clientLine}\n• דגם: ${model}\n• מחיר מופיע: ${formattedIls} (כולל מע״מ)\n• קישור: ${shareUrl}\nאשמח לקבל פרטים וזמינות.`
     );
-    window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank', 'noopener');
+    const waUrl = `https://wa.me/${waNumber}?text=${message}`;
+    const opened = window.open(waUrl, '_blank', 'noopener');
+    if (!opened) window.location.href = waUrl;
 }
 
 function inquireWishlistWhatsApp() {
-    if (favorites.length === 0) return;
+    if (favorites.length === 0) {
+        if (typeof window.switchPage === 'function') {
+            closeFavoritesModal();
+            window.goToCategory ? window.goToCategory('all') : window.switchPage('catalog');
+        }
+        return;
+    }
     const config = window.LUMIERE_CONFIG || {};
     const waNumber = config.whatsappNumber || "972537926529";
     const clientLine = getLoggedInCustomerLine();
@@ -821,5 +830,7 @@ function inquireWishlistWhatsApp() {
     const message = encodeURIComponent(
         `שלום Lumière, אשמח לקבל פרטים על הפריטים ששמרתי ברשימת המשאלות:${clientLine}\n\n${itemsText}\n\nאשמח לפרטים נוספים וזמינות.`
     );
-    window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank', 'noopener');
+    const waUrl = `https://wa.me/${waNumber}?text=${message}`;
+    const opened = window.open(waUrl, '_blank', 'noopener');
+    if (!opened) window.location.href = waUrl;
 }
