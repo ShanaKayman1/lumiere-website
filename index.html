@@ -113,7 +113,7 @@
 
     <!-- Header / Navigation -->
     <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-cream transition-all">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-2.5 sm:gap-3">
             <!-- Brand Logo -->
             <a href="#" onclick="event.preventDefault(); switchPage('home')" dir="ltr" class="font-serif text-2xl sm:text-3xl md:text-[34px] tracking-[0.2em] text-charcoal font-medium shrink-0">
                 LUMIÈRE
@@ -171,9 +171,9 @@
             </div>
         </div>
 
-        <!-- Mobile & Tablet Sub-Navigation -->
-        <nav class="flex lg:hidden items-center justify-start sm:justify-center gap-5 py-2.5 border-t border-cream bg-white/90 text-xs font-medium overflow-x-auto no-scrollbar px-4">
-            <button type="button" onclick="switchPage('home')" class="hover:text-champagne-dark transition shrink-0 py-0.5">ראשי</button>
+              <!-- Mobile & Tablet Sub-Navigation -->
+        <nav class="flex lg:hidden items-center justify-start sm:justify-center gap-4 py-2 border-t border-cream bg-white/95 text-[11px] font-medium overflow-x-auto no-scrollbar snap-x snap-proximity px-4">
+        <button type="button" onclick="switchPage('home')" class="hover:text-champagne-dark transition shrink-0 py-0.5">ראשי</button>
             <button type="button" onclick="goToCategory('all')" class="hover:text-champagne-dark transition shrink-0 py-0.5">כל התכשיטים</button>
             <button type="button" onclick="goToCategory('rings')" class="hover:text-champagne-dark transition shrink-0 py-0.5">טבעות</button>
             <button type="button" onclick="goToCategory('bracelets')" class="hover:text-champagne-dark transition shrink-0 py-0.5">צמידים</button>
@@ -191,7 +191,7 @@
     <div id="page-home" class="page-view">
 
         <!-- 1. Full-Width Hero Section -->
-        <section class="relative w-full min-h-[75vh] sm:min-h-[85vh] flex items-center overflow-hidden bg-charcoal">
+        <section class="relative w-full min-h-[64svh] sm:min-h-[82svh] flex items-center overflow-hidden bg-charcoal">
             <img src="https://images.unsplash.com/photo-1762505464512-576261d11034?w=1800&auto=format&fit=crop&q=85"
                  alt="Lumière תכשיטי יוקרה מיהלומי מעבדה"
                  class="hero-kenburns absolute inset-0 w-full h-full object-cover object-center z-0">
@@ -441,9 +441,9 @@
                 <div class="w-12 h-[1px] bg-champagne mx-auto mt-4"></div>
             </div>
 
-            <!-- Quick Category Pill Bar -->
-            <div id="catalog-category-pills" class="flex items-center justify-start sm:justify-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-6">
-                <button type="button" data-pill-cat="all" onclick="goToCategory('all')" class="px-5 py-2.5 text-xs border border-charcoal bg-charcoal text-ivory transition shrink-0">
+                        <!-- Quick Category Pill Bar -->
+            <div id="catalog-category-pills" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar snap-x snap-proximity pb-3 mb-5">
+<button type="button" data-pill-cat="all" onclick="goToCategory('all')" class="px-5 py-2.5 text-xs border border-charcoal bg-charcoal text-ivory transition shrink-0">
                     כל הקולקציות
                 </button>
                 <button type="button" data-pill-cat="rings" onclick="goToCategory('rings')" class="px-5 py-2.5 text-xs border border-cream bg-white text-charcoal hover:border-champagne transition shrink-0">
@@ -962,7 +962,7 @@
        href="https://wa.me/972537926529?text=%D7%A9%D7%9C%D7%95%D7%9D%20Lumi%C3%A8re%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A2%D7%96%D7%A8%D7%94%20%D7%90%D7%99%D7%A9%D7%99%D7%AA%20%D7%91%D7%A7%D7%95%D7%9C%D7%A7%D7%A6%D7%99%D7%94%20%D7%A9%D7%9C%D7%9B%D7%9D."
        target="_blank" rel="noopener"
        aria-label="צ׳אט בוואטסאפ"
-       class="fixed bottom-5 left-5 sm:bottom-6 sm:left-6 z-40 w-12 h-12 sm:w-13 sm:h-13 bg-charcoal text-ivory border border-champagne/50 shadow-xl hover:bg-champagne hover:border-champagne transition duration-300 flex items-center justify-center">
+       class="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-4 sm:bottom-6 sm:left-6 z-40 w-12 h-12 bg-charcoal text-ivory border border-champagne/50 shadow-xl hover:bg-champagne hover:border-champagne transition duration-300 flex items-center justify-center">
         <i class="fab fa-whatsapp text-xl"></i>
     </a>
 
@@ -1442,6 +1442,8 @@
             if (modalDetails) new MutationObserver(formatCategoryLabels).observe(modalDetails, { childList: true, subtree: true });
         });
     </script>
+    <!-- Minimal Mobile-Friendly Toast -->
+    <div id="lumiere-toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[80] bg-charcoal text-ivory border border-champagne/40 px-5 py-2.5 text-xs tracking-wide shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap"></div>
 
     <!-- Live Inventory App Logic -->
     <script src="app.js?v=2026"></script>
