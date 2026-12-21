@@ -83,17 +83,20 @@ window.copyProductShareLink = async function(modelNumber, btnEl, itemId) {
             document.body.removeChild(tempInput);
         }
 
-        if (btnEl) {
-            const originalHtml = btnEl.dataset.origHtml || btnEl.innerHTML;
-            btnEl.dataset.origHtml = originalHtml;
-            btnEl.innerHTML = `<i class="fas fa-check text-emerald-700"></i><span>הועתק</span>`;
-            setTimeout(() => {
-                btnEl.innerHTML = originalHtml;
-            }, 2200);
+                const toast = document.getElementById('lumiere-toast');
+        if (toast) {
+            toast.textContent = 'הקישור הועתק';
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2000);
         }
-    } catch (err) {
+     } catch (err) {
         console.error('Copy failed:', err);
-        window.prompt('העתיקו את הקישור הישיר:', shareUrl);
+        const toast = document.getElementById('lumiere-toast');
+        if (toast) {
+            toast.textContent = 'לא ניתן להעתיק אוטומטית — נסו שוב';
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2600);
+        }
     }
 };
 
