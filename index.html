@@ -16,6 +16,8 @@
     <meta property="og:description" content="טבעות, צמידי טניס, שרשראות, עגילים ויצירות בעיצוב אישי מיהלומי מעבדה מוסמכים.">
     <meta property="og:image" content="https://images.unsplash.com/photo-1762505464512-576261d11034?w=1200&auto=format&fit=crop&q=85">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://lumierefinejewelry.com/">
+    <link rel="canonical" href="https://lumierefinejewelry.com/">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -1302,6 +1304,31 @@
             });
             formatCategoryLabels();
         }
+        let lumiereToastTimer = null;
+        window.showLumiereToast = function(message, durationMs = 2200) {
+            const toast = document.getElementById('lumiere-toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            clearTimeout(lumiereToastTimer);
+            lumiereToastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, durationMs);
+        };
+
+        window.openContactForModel = function(modelNumber) {
+            if (typeof closeProductModal === 'function') closeProductModal();
+            switchPage('contact');
+            setTimeout(() => {
+                const refInput = document.getElementById('contact-ref');
+                const subjInput = document.getElementById('contact-subject');
+                if (refInput && modelNumber) refInput.value = String(modelNumber);
+                if (subjInput && !subjInput.value.trim() && modelNumber) {
+                    subjInput.value = `בירור לגבי דגם ${modelNumber}`;
+                }
+                refInput?.focus();
+            }, 120);
+        };
 
         function switchPage(pageId) {
             document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden'));
@@ -1375,7 +1402,8 @@
                         viewport.scrollLeft += half;
                     }
                     viewport.scrollBy({ left: dir * step, behavior: 'smooth' });
-                    setTimeout(() => {
+                                       clearTimeout(window._lumiereCarouselNudgeTimer);
+                    window._lumiereCarouselNudgeTimer = setTimeout(() => {
                         wrapScrollPosition();
                         isPaused = false;
                     }, 650);
