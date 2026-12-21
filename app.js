@@ -83,20 +83,10 @@ window.copyProductShareLink = async function(modelNumber, btnEl, itemId) {
             document.body.removeChild(tempInput);
         }
 
-                const toast = document.getElementById('lumiere-toast');
-        if (toast) {
-            toast.textContent = 'הקישור הועתק';
-            toast.classList.remove('opacity-0');
-            setTimeout(() => toast.classList.add('opacity-0'), 2000);
-        }
+                window.showLumiereToast('הקישור הועתק', 2000);
      } catch (err) {
         console.error('Copy failed:', err);
-        const toast = document.getElementById('lumiere-toast');
-        if (toast) {
-            toast.textContent = 'לא ניתן להעתיק אוטומטית — נסו שוב';
-            toast.classList.remove('opacity-0');
-            setTimeout(() => toast.classList.add('opacity-0'), 2600);
-        }
+               window.showLumiereToast('לא ניתן להעתיק אוטומטית — נסו שוב', 2600);
     }
 };
 
@@ -379,10 +369,10 @@ function renderCatalog(products) {
                                 class="w-10 h-10 bg-white/95 backdrop-blur-sm border border-cream flex items-center justify-center text-charcoal hover:border-champagne hover:text-champagne transition">
                             <i class="${isFav ? 'fas text-champagne' : 'far'} fa-heart text-sm"></i>
                         </button>
-                        <button type="button" onclick="event.stopPropagation(); copyProductShareLink('${safeModelJs}', this)"
+                                               <button type="button" onclick="event.stopPropagation(); copyProductShareLink('${safeModelJs}', this)"
                                 title="העתק קישור ישיר" aria-label="העתק קישור ישיר"
-                                class="w-10 h-10 bg-white/95 backdrop-blur-sm border border-cream flex items-center justify-center text-charcoal hover:border-champagne hover:text-champagne-dark transition sm:opacity-0 sm:group-hover:opacity-100">
-                            <i class="fas fa-link text-xs"></i>
+                                class="w-10 h-10 bg-white/95 backdrop-blur-sm border border-cream flex items-center justify-center text-charcoal hover:border-champagne hover:text-champagne-dark transition">
+<i class="fas fa-link text-xs"></i>
                         </button>
                     </div>
 
@@ -543,10 +533,14 @@ function openProductModal(modelNumber) {
             </div>
 
             <div class="space-y-3 pt-6">
-                <button type="button" onclick="inquireProductWhatsApp('${safeModelJs}', '${escapeJsArg(p.price)}')"
+                                <button type="button" onclick="inquireProductWhatsApp('${safeModelJs}', '${escapeJsArg(p.price)}')"
                         class="w-full bg-charcoal text-ivory py-4 text-xs font-medium hover:bg-champagne transition flex items-center justify-center gap-2.5">
                     <i class="fab fa-whatsapp text-base"></i>
                     <span>בירור וייעוץ אישי בוואטסאפ</span>
+                </button>
+                <button type="button" onclick="openContactForModel('${safeModelJs}')"
+                        class="w-full border border-cream bg-ivory py-2.5 text-[11px] text-muted hover:text-charcoal hover:border-champagne transition">
+                    שליחת פנייה / בקשה לעיצוב אישי על דגם זה
                 </button>
 
                 <div class="grid grid-cols-3 gap-2">
