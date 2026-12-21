@@ -56,8 +56,13 @@ function formatPriceILS(rawPrice) {
 // SHARE LINK BUILDER & ONE-CLICK CLIPBOARD COPY
 // ============================================================================
 function buildProductShareUrl(modelNumber, itemId) {
-    const url = new URL(window.location.href.split('#')[0]);
-    url.search = '';
+    const config = window.LUMIERE_CONFIG || {};
+    const configuredOrigin = (config.shareOrigin || config.canonicalUrl || 'https://lumierefinejewelry.com')
+        .replace(/\/+$/, '');
+    const isPreviewHost = window.location.hostname.endsWith('.pages.dev');
+    const base = isPreviewHost ? configuredOrigin : window.location.origin;
+
+    const url = new URL('/', base);
     url.searchParams.set('model', String(modelNumber).trim());
     if (itemId) {
         url.searchParams.set('id', String(itemId).trim());
