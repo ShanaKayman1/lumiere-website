@@ -281,7 +281,6 @@ function applyFiltersAndSorting() {
         filteredProducts.sort((a, b) => (getIlsPriceNumber(a.price) ?? Infinity) - (getIlsPriceNumber(b.price) ?? Infinity));
     } else if (sortBy === 'price-desc') {
         filteredProducts.sort((a, b) => (getIlsPriceNumber(b.price) ?? -Infinity) - (getIlsPriceNumber(a.price) ?? -Infinity));
-    }
     } else if (sortBy === 'carat-desc') {
         filteredProducts.sort((a, b) => parseFloat(b.caratWeight || 0) - parseFloat(a.caratWeight || 0));
     }
