@@ -361,7 +361,7 @@ function renderCatalog(products) {
             <article class="bg-white border border-cream group flex flex-col justify-between transition duration-500 hover:border-champagne/60 hover:shadow-xl">
                 <!-- Product Media -->
                 <div class="relative bg-[#F6F3EC] aspect-square overflow-hidden cursor-pointer flex items-center justify-center" onclick="openProductModal('${safeModelJs}')">
-                    <img src="${escapeHtml(imgSrc)}" alt="${displayName}" loading="lazy"
+                    <img src="${escapeHtml(imgSrc)}" alt="${displayName}" loading="lazy" decoding="async"
                          class="w-full h-full object-contain p-5 sm:p-6 group-hover:scale-105 transition duration-700 ease-out"
                                                   onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'">
                     
@@ -452,7 +452,7 @@ function renderLumiereEditCarousel(products) {
                     onclick="openProductModal('${safeModelJs}')"
                     class="luxury-carousel-card w-[240px] sm:w-[285px] shrink-0 text-right group focus:outline-none">
                 <div class="aspect-square bg-[#F4F3F0] overflow-hidden mb-3.5 relative flex items-center justify-center p-5">
-                    <img src="${escapeHtml(imgSrc)}" alt="${displayName}" loading="lazy"
+                    <img src="${escapeHtml(imgSrc)}" alt="${displayName}" loading="lazy" decoding="async"
                          class="w-full h-full object-contain group-hover:scale-105 transition duration-700 ease-out"
                                                   onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'">
                 </div>
@@ -765,7 +765,7 @@ function openFavoritesModal() {
                             class="text-muted hover:text-champagne-dark p-2 transition">
                         <i class="fas fa-link text-xs"></i>
                     </button>
-                    <button type="button" onclick="toggleFavorite('${safeModelJs}'); openFavoritesModal();"
+                                        <button type="button" onclick="const c=document.getElementById('favorites-list-container');const t=c?c.scrollTop:0;toggleFavorite('${safeModelJs}');openFavoritesModal();if(c)c.scrollTop=t;"
                             aria-label="הסר פריט"
                             class="text-muted hover:text-red-600 p-2 transition">
                         <i class="fas fa-times text-xs"></i>
@@ -788,12 +788,15 @@ function getLoggedInCustomerLine() {
     try {
         const raw = localStorage.getItem('lumiere_catalog_customer_v1');
         const user = raw ? JSON.parse(raw) : null;
-        if (user && (user.fullName || user.pointOfContact)) {
-            return `\nלקוח: ${user.fullName || ''}${user.pointOfContact ? ' (' + user.pointOfContact + ')' : ''}`;
+        const name = (user?.fullName || '').trim();
+        const poc = (user?.pointOfContact || '').trim();
+        if (name || poc) {
+            return `\nלקוח: ${name || poc}${name && poc && poc !== name ? ` (${poc})` : ''}`;
         }
     } catch (_) {}
     return '';
 }
+
 
 function inquireProductWhatsApp(model, price) {
     const config = window.LUMIERE_CONFIG || {};
