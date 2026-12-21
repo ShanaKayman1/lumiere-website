@@ -431,7 +431,7 @@ function renderLumiereEditCarousel(products) {
 
     if (editItems.length === 0) return;
 
-    const buildCardHtml = (p, isClone = false) => {
+       const buildCardHtml = (p, isClone = false) => {
         const safeModelJs = escapeJsArg(p.modelNumber);
         const displayName = escapeHtml(p.details || `דגם ${p.modelNumber}`);
         const catLabel = escapeHtml(tr(p.category) || 'תכשיטי יוקרה');
@@ -439,21 +439,22 @@ function renderLumiereEditCarousel(products) {
         const formattedIls = formatPriceILS(p.price);
 
         return `
-            <button type="button"
+            <button type="button" dir="rtl"
                     ${isClone ? 'aria-hidden="true" tabindex="-1"' : ''}
                     onclick="openProductModal('${safeModelJs}')"
-                    class="luxury-carousel-card w-[240px] sm:w-[285px] shrink-0 text-right group focus:outline-none">
-                <div class="aspect-square bg-[#F4F3F0] overflow-hidden mb-3.5 relative flex items-center justify-center p-5">
+                    class="luxury-carousel-card w-[230px] sm:w-[275px] shrink-0 text-right group focus:outline-none">
+                <div class="aspect-[4/5] rounded-2xl bg-ivory border border-cream/90 shadow-sm overflow-hidden mb-4 relative flex items-center justify-center p-5 transition duration-500 ease-out group-hover:border-champagne/60 group-hover:shadow-xl">
                     <img src="${escapeHtml(imgSrc)}" alt="${displayName}" loading="lazy" decoding="async"
                          class="w-full h-full object-contain group-hover:scale-105 transition duration-700 ease-out"
-                                                  onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'">
+                         onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'">
                 </div>
-                <p class="text-xs text-champagne-dark font-medium">${catLabel}</p>
+                <p class="text-[11px] text-champagne-dark font-medium tracking-wide">${catLabel}</p>
                 <h3 class="font-serif text-lg sm:text-xl text-charcoal group-hover:text-champagne-dark transition truncate mt-0.5">${displayName}</h3>
                 <p class="text-xs text-muted mt-1">החל מ-<span dir="ltr">${formattedIls}</span></p>
             </button>
         `;
     };
+
 
     const baseHtml = editItems.map(p => buildCardHtml(p, false)).join('');
     const cloneHtml = editItems.map(p => buildCardHtml(p, true)).join('');
