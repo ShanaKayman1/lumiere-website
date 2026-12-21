@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Lumière | תכשיטי יוקרה מיהלומי מעבדה</title>
-    <meta name="description" content="גלו תכשיטי יוקרה מיהלומי מעבדה מוסמכים בזהב מלא 14K ו-18K מבית Lumière, מיסודו של שמעון אלבז.">
+        <meta name="description" content="גלו תכשיטי יוקרה מיהלומי מעבדה מוסמכים בזהב מלא 14K ו-18K מבית Lumière.">
     <meta name="theme-color" content="#1A1A1A">
 
     <!-- Browser Tab Icon (Favicon) & Mobile Home Screen Icon -->
@@ -204,8 +204,8 @@
                     <span class="inline-block text-xs sm:text-sm text-champagne font-medium border-b border-champagne/40 pb-1.5">
                         תכשיטי יוקרה מיהלומי מעבדה
                     </span>
-                    <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl leading-[1.12] font-normal text-ivory">
-                        ,Timeless Elegance <br><span class="font-light text-cream">.Brilliantly Crafted</span>
+                                        <h1 dir="ltr" class="font-serif text-4xl sm:text-6xl md:text-7xl leading-[1.12] font-normal text-ivory text-left">
+                        Timeless Elegance<br><span class="font-light text-cream">Brilliantly Crafted</span>
                     </h1>
                     <p class="text-ivory/85 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-lg">
                      תכשיטי יהלומי מעבדה מוסמכים בזהב 14K – עיצוב מדויק וברק ללא פשרות.
@@ -893,8 +893,8 @@
                 <a href="#" onclick="event.preventDefault(); switchPage('home')" dir="ltr" class="font-serif text-3xl tracking-[0.22em] block text-ivory hover:text-champagne transition text-right">
                     LUMIÈRE
                 </a>
-                <p class="text-xs text-gray-400 font-light leading-relaxed">
-                    תכשיטי יוקרה מיהלומי מעבדה ישירות אליכם. מיסודו של שמעון אלבז.
+                                <p class="text-xs text-gray-400 font-light leading-relaxed">
+                    תכשיטי יוקרה מיהלומי מעבדה מוסמכים ישירות אליכם.
                 </p>
             </div>
 
@@ -976,12 +976,12 @@
          class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4 cursor-pointer">
         <div id="product-modal-panel"
              class="bg-white w-full sm:max-w-4xl max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto relative shadow-2xl flex flex-col md:flex-row cursor-default">
-            <button type="button" onclick="closeProductModal()" aria-label="סגור חלון"
-                    class="sticky sm:absolute top-3 left-3 sm:top-4 sm:left-4 mr-auto ml-3 mt-3 sm:m-0 z-20 w-10 h-10 bg-ivory border border-cream flex items-center justify-center text-charcoal hover:bg-champagne hover:text-white transition shrink-0">
+                        <button type="button" onclick="closeProductModal()" aria-label="סגור חלון"
+                    class="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 w-10 h-10 bg-ivory border border-cream flex items-center justify-center text-charcoal hover:bg-champagne hover:text-white transition shrink-0">
                 <i class="fas fa-times"></i>
             </button>
-            <div class="w-full md:w-1/2 bg-[#F6F3EC] h-[270px] sm:h-[340px] md:h-auto md:min-h-[500px] flex items-center justify-center shrink-0 -mt-12 sm:mt-0">
-                <img id="modal-image" src="" alt="תכשיט" class="w-full h-full object-contain p-5 sm:p-6">
+            <div class="w-full md:w-1/2 bg-[#F6F3EC] h-[270px] sm:h-[340px] md:h-auto md:min-h-[500px] flex items-center justify-center shrink-0">
+            <img id="modal-image" src="" alt="תכשיט" class="w-full h-full object-contain p-5 sm:p-6">
             </div>
             <div id="modal-details-container" class="w-full md:w-1/2 p-6 sm:p-8 space-y-6 flex flex-col justify-between"></div>
         </div>
@@ -1243,8 +1243,10 @@
                 return;
             }
 
-            const waUrl = `https://wa.me/972537926529?text=${encodeURIComponent(payload.text)}`;
-            window.open(waUrl, '_blank', 'noopener');
+                     const waUrl = `https://wa.me/972537926529?text=${encodeURIComponent(payload.text)}`;
+            const opened = window.open(waUrl, '_blank', 'noopener');
+            if (!opened) window.location.href = waUrl;
+
         }
 
         // 2. Hebrew Label Formatter & Reveal Animations
@@ -1381,7 +1383,9 @@
                     }, 650);
                 };
 
-                viewport.addEventListener('mouseenter', () => { isPaused = true; });
+                                viewport.addEventListener('mouseenter', () => { isPaused = true; });
+                viewport.addEventListener('focusin', () => { isPaused = true; });
+                viewport.addEventListener('focusout', () => { isPaused = false; });
                 viewport.addEventListener('mouseleave', () => { isPaused = false; isDragging = false; });
                 viewport.addEventListener('touchstart', () => { isPaused = true; }, { passive: true });
                 viewport.addEventListener('touchend', () => {
@@ -1855,7 +1859,13 @@
                 discoverGrid.innerHTML = realOptions.map(opt => {
                     const rawVal = String(opt.value || '').trim();
                     const safeVal = rawVal.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    const label = window.tHebrew(opt.value || opt.textContent);
+                                        const label = window.tHebrew(opt.value || opt.textContent);
+                    const safeLabel = String(label)
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#39;');
                     const overrideUrl = overrides[rawVal] || overrides[rawVal.toLowerCase()];
                     const imgSrc = overrideUrl || pickUniqueCatalogImageForCategory(rawVal, usedUrls);
                     if (overrideUrl) usedUrls.add(overrideUrl);
@@ -1863,7 +1873,7 @@
                     return `
                         <button type="button" onclick="goToCategory('${safeVal}')"
                                 class="reveal-on-scroll is-visible relative h-[260px] sm:h-[300px] w-full text-right overflow-hidden bg-cream group cursor-pointer">
-                            <img src="${imgSrc}" alt="${label}"
+                            <img src="${imgSrc}" alt="${safeLabel}"
                                  onerror="this.onerror=null; this.src='${fallbackImg}';"
                                  class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
@@ -1935,11 +1945,17 @@
                     if (dropdown) {
                         dropdown.innerHTML = realOptions.map(opt => {
                             const safeVal = opt.value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                            const label = window.tHebrew(opt.value || opt.textContent);
+                                                        const label = window.tHebrew(opt.value || opt.textContent);
+                            const safeLabel = String(label)
+                                .replace(/&/g, '&amp;')
+                                .replace(/</g, '&lt;')
+                                .replace(/>/g, '&gt;')
+                                .replace(/"/g, '&quot;')
+                                .replace(/'/g, '&#39;');
                             return `
                                 <button type="button" onclick="goToCategory('${safeVal}')"
                                     class="w-full text-right px-5 py-2 text-xs text-muted hover:bg-ivory hover:text-charcoal transition">
-                                    ${label}
+                                    ${safeLabel}
                                 </button>
                             `;
                         }).join('');
