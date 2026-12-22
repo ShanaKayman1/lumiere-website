@@ -4125,14 +4125,14 @@ if (typeof renderAdminPendingEditsPanel === 'function') {
                         <td class="p-4 text-[11px] space-y-0.5 whitespace-nowrap">${splits.join('') || '-'}</td>
                         <td class="p-4 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5 justify-end">
-                               <button type="button" onclick="${currentUser?.role === 'Admin' && pendingEdit ? `openReviewPendingEditModal('${String(pendingEdit.editId).replace(/'/g, "\\'")}')` : `openEditOrderModal('${safeOrderId}')`}"
-                                        class="border border-cream px-2.5 py-1.5 text-[10px] uppercase tracking-wider font-semibold hover:border-champagne text-charcoal">
-                                    <i class="fas fa-pen mr-1"></i> Edit
-                                </button>
-                                <button type="button" onclick='openReceiptModal(${safeOrderJson})'
-                                        class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
-                                    תעודת משלוח / View
-                                </button>
+                               <button type="button" onclick="event.stopPropagation(); ${currentUser?.role === 'Admin' && pendingEdit ? `openReviewPendingEditModal('${String(pendingEdit.editId).replace(/'/g, "\\'")}')` : `openEditOrderModal('${safeOrderId}')`}"
+        class="border border-cream px-2.5 py-1.5 text-[10px] uppercase tracking-wider font-semibold hover:border-champagne text-charcoal">
+    <i class="fas fa-pen mr-1"></i> Edit
+</button>
+                               <button type="button" onclick='event.stopPropagation(); openReceiptModal(${safeOrderJson})'
+        class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
+    תעודת משלוח / View
+</button>
                             </div>
                         </td>
                     </tr>
