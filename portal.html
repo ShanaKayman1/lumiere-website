@@ -1793,6 +1793,25 @@
             </div>
         </div>
     </div>
+    <!-- REUSABLE ITEM & ORDER INSPECTOR MODAL -->
+    <div id="portal-detail-modal"
+         onclick="if (!event.target.closest('#portal-detail-panel')) closePortalDetailModal()"
+         class="fixed inset-0 z-[75] bg-black/65 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4 cursor-pointer">
+        <div id="portal-detail-panel"
+             class="bg-white w-full sm:max-w-3xl max-h-[90dvh] overflow-y-auto border border-cream shadow-2xl relative cursor-default">
+            <div class="sticky top-0 z-10 bg-ivory/95 backdrop-blur-sm border-b border-cream px-5 py-3.5 flex items-center justify-between gap-3">
+                <div>
+                    <span id="portal-detail-kicker" class="text-[10px] uppercase tracking-[0.2em] text-champagne-dark font-semibold block"></span>
+                    <h3 id="portal-detail-title" class="font-serif text-xl sm:text-2xl text-charcoal font-bold"></h3>
+                </div>
+                <button type="button" onclick="closePortalDetailModal()" aria-label="Close"
+                        class="w-9 h-9 bg-white border border-cream flex items-center justify-center text-charcoal hover:bg-champagne hover:text-white transition shrink-0">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="portal-detail-body" class="p-5 sm:p-7 space-y-5"></div>
+        </div>
+    </div>
 
     <script src="config.js"></script>
     <script>
@@ -1826,6 +1845,184 @@
                 console.warn('Live USD/ILS fetch failed, using fallback:', ILS_FIXED_RATE, err);
             }
         }
+        function parsePortalOrderMeta(notes) {
+            const raw = String(notes || '');
+            const splitMatch = raw.match(/NIS_SPLIT\|cash=([0-9.]+)\|check=([0-9.]+)\|bank=([0-9.]+)\|acct=([0-9.]+)\|total=([0-9.]+)/);
+            const lockedMatch = raw.match(/LOCKED_ILS\|total=([0-9.]+)\|rate=([0-9.]+)/);
+            return {
+                split: splitMatch ? {
+                    cash: Number(splitMatch[1]),
+                    check: Number(splitMatch[2]),
+                    bank: Number(splitMatch[3]),
+                    account: Number(splitMatch[4]),
+                    total: Number(splitMatch[5])
+                } : null,
+                lockedIls: lockedMatch ? Number(lockedMatch[1]) : null,
+                lockedRate: lockedMatch ? Number(lockedMatch[2]) : null
+            };
+        }
+
+        function closePortalDetailModal() {
+            const modal = document.getElementById('portal-detail-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function openPortalItemModal(source, identifier) {
+            const modal = document.getElementById('portal-detail-modal');
+            const kicker = document.getElementById('portal-detail-kicker');
+            const title = document.getElementById('portal-detail-title');
+            const body = document.getElementById('portal-detail-body');
+            if (!modal || !body) return;
+
+            const rate = Number(ILS_FIXED_RATE) || 3.26;
+            const taxMult = 1 + (Number(TAX_RATE) || 0.18);
+            const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || LUMIERE_LOGO_FALLBACK;
+
+            if (source === 'order') {
+                const order = (portalData.orders || []).find(o => String(o.orderId) === String(identifier));
+                if (!order) return;
+
+                const meta = parsePortalOrderMeta(order.paymentNotes);
+                const totalIls = meta.lockedIls ?? (order.nisPayments && order.nisPayments.total) ?? (Number(order.finalTotal || 0) * rate);
+
+                kicker.textContent = currentLang === 'he' ? 'פרטי הזמנה' : 'Order Record';
+                title.textContent = `#${escapeHtml(order.orderId)} — ${escapeHtml(order.customerName || 'Walk-In Client')}`;
+
+                const serials = String(order.serialNumbers || '').split(',').map(s => s.trim()).filter(Boolean);
+
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-ivory border border-cream p-4 text-xs">
+                        <div><span class="text-muted block">${currentLang === 'he' ? 'תאריך' : 'Date'}</span><strong class="text-charcoal">${escapeHtml(order.date || '-')}</strong></div>
+                        <div><span class="text-muted block">${currentLang === 'he' ? 'סוכן' : 'Merchant'}</span><strong class="text-charcoal">${escapeHtml(order.merchantName || '-')}</strong></div>
+                        <div><span class="text-muted block">USD Total</span><strong class="font-mono text-charcoal">$${Number(order.finalTotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+                        <div><span class="text-muted block">NIS (Locked)</span><strong class="font-serif text-base text-champagne-dark">₪${Number(totalIls || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        <div class="font-semibold uppercase tracking-wider text-muted">${currentLang === 'he' ? 'פריטים בהזמנה' : 'Items & Serials'}</div>
+                        <div class="bg-white border border-cream p-3.5 space-y-2">
+                            <div class="text-charcoal">${escapeHtml(order.itemsSummary || '-')}</div>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${serials.map(sn => `
+                                    <button type="button" onclick="openPortalItemModal('inventory', '${escapeHtml(sn)}')"
+                                            class="px-2.5 py-1 bg-ivory border border-cream font-mono text-[11px] hover:border-champagne transition">
+                                        #${escapeHtml(sn)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    ${meta.split ? `
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                            <div class="p-3 bg-ivory border border-cream"><span class="text-muted block">Cash</span><strong>₪${meta.split.cash.toFixed(2)}</strong></div>
+                            <div class="p-3 bg-ivory border border-cream"><span class="text-muted block">Checks</span><strong>₪${meta.split.check.toFixed(2)}</strong></div>
+                            <div class="p-3 bg-ivory border border-cream"><span class="text-muted block">Bank</span><strong>₪${meta.split.bank.toFixed(2)}</strong></div>
+                            <div class="p-3 bg-ivory border border-cream"><span class="text-muted block">On Account</span><strong>₪${meta.split.account.toFixed(2)}</strong></div>
+                        </div>
+                    ` : ''}
+
+                    ${order.paymentNotes ? `
+                        <div class="text-xs bg-ivory/70 border border-cream p-3.5 space-y-1">
+                            <span class="text-muted font-semibold block">${currentLang === 'he' ? 'הערות תשלום' : 'Payment Notes'}</span>
+                            <p class="text-charcoal whitespace-pre-wrap break-words">${escapeHtml(order.paymentNotes)}</p>
+                        </div>
+                    ` : ''}
+
+                    <div class="flex flex-wrap justify-end gap-2.5 pt-2 border-t border-cream">
+                        <button type="button" onclick="closePortalDetailModal(); openReceiptModal(portalData.orders.find(o => String(o.orderId) === '${escapeHtml(order.orderId)}'), 'tax_invoice');"
+                                class="bg-charcoal text-ivory px-4 py-2.5 text-xs uppercase tracking-wider font-semibold hover:bg-champagne transition">
+                            <i class="fas fa-file-invoice mr-1.5"></i> Open Receipt / תעודת משלוח
+                        </button>
+                    </div>
+                `;
+
+                modal.classList.remove('hidden');
+                return;
+            }
+
+            const pool = source === 'mystock' ? (portalData.myStock || []) : (portalData.inventory || []);
+            let item = pool.find(i => String(i.id) === String(identifier));
+            if (!item && source === 'mystock') {
+                item = (portalData.inventory || []).find(i => String(i.id) === String(identifier));
+            }
+            if (!item) return;
+
+            const usdPrice = Number(item.price || 0);
+            const ilsExVat = usdPrice * rate;
+            const ilsIncVat = ilsExVat * taxMult;
+            const isAdmin = currentUser && currentUser.role === 'Admin';
+
+            kicker.textContent = source === 'mystock'
+                ? (currentLang === 'he' ? 'המלאי שלי' : 'My Stock')
+                : (currentLang === 'he' ? 'כל המלאי' : 'All Inventory');
+            title.textContent = `#${escapeHtml(item.id)} — ${escapeHtml(item.modelNumber || item.category || 'Item')}`;
+
+            const rows = [
+                ['Serial #', item.id],
+                ['Model', item.modelNumber],
+                ['Category', item.category],
+                ['Metal', item.metal],
+                ['Gold Color', item.goldColor],
+                ['Carat Weight', item.caratWeight ? `${item.caratWeight} CT` : ''],
+                ['Stone Color', item.color || item.stoneColor],
+                ['Clarity', item.clarity],
+                ['Stone Count', item.stoneAmount],
+                ['Item Weight', item.itemWeight ? `${item.itemWeight} GR` : ''],
+                ['Status', item.status || 'Main Vault'],
+                ['Assigned To', item.assignedTo || '—'],
+                ['Bag #', item.bagNumber || '—']
+            ];
+            if (isAdmin) {
+                rows.push(['Cost (USD)', `$${Number(item.cost || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`]);
+            }
+
+            body.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                    <div class="md:col-span-5 bg-[#F6F3EC] border border-cream aspect-square flex items-center justify-center p-4">
+                        <img src="${escapeHtml(item.image || fallbackImg)}" alt="${escapeHtml(item.modelNumber || item.id)}"
+                             onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'"
+                             class="w-full h-full object-contain">
+                    </div>
+                    <div class="md:col-span-7 space-y-4">
+                        <p class="text-sm text-charcoal leading-relaxed">${escapeHtml(item.details || 'No description provided.')}</p>
+
+                        <div class="bg-ivory border border-cream p-3.5 flex flex-wrap items-baseline justify-between gap-3">
+                            <div>
+                                <span class="text-[10px] uppercase tracking-wider text-muted block">Catalog Price (USD)</span>
+                                <strong class="font-serif text-2xl text-charcoal">$${usdPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                            </div>
+                            <div class="text-right text-xs">
+                                <div class="text-muted">₪${ilsExVat.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} ex. VAT</div>
+                                <div class="font-semibold text-champagne-dark">₪${ilsIncVat.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} incl. 18% VAT</div>
+                            </div>
+                        </div>
+
+                        <div class="divide-y divide-cream border-y border-cream text-xs">
+                            ${rows.filter(([, v]) => v !== '' && v !== undefined && v !== null).map(([k, v]) => `
+                                <div class="py-2 flex items-center justify-between gap-3">
+                                    <span class="text-muted">${escapeHtml(k)}</span>
+                                    <span class="font-medium text-charcoal text-right font-mono">${escapeHtml(String(v))}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-cream">
+                    <button type="button" onclick="closePortalDetailModal(); switchTab('pos'); addSerialToCart('${escapeHtml(item.id)}');"
+                            class="bg-champagne text-white px-4 py-2.5 text-xs uppercase tracking-wider font-bold hover:bg-champagne-dark transition">
+                        <i class="fas fa-barcode mr-1.5"></i> Add to POS Cart
+                    </button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePortalDetailModal();
+        });
 
         const LUMIERE_LOGO_FALLBACK = 'https://raw.githubusercontent.com/ShanaKayman1/lumiere-website/main/lumiere-logo.png';
         let sessionPassword = "";
