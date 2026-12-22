@@ -20,7 +20,7 @@ window.LUMIERE_CONFIG = {
 
     // Shekel Conversion Settings (converts your USD Google Sheet prices -> ₪ incl. 18% VAT)
     ilsRate: FALLBACK_ILS_RATE,
-    vatMultiplier: 1.18,       // Standard 18% Israeli VAT (set to 1.0 if you prefer pre-VAT)
+    vatMultiplier: 1.0,       // Standard 18% Israeli VAT (set to 1.0 if you prefer pre-VAT)
     rateBuffer: 0.00,          // Optional spread in ₪ (e.g., 0.05 adds 5 agorot per $1)
     pricesAlreadyInILS: false  // Keep false while your Google Sheet prices are entered in USD
 };
@@ -28,15 +28,18 @@ window.LUMIERE_CONFIG = {
 (function syncDailyUsdToIlsRate() {
     if (window.LUMIERE_CONFIG.pricesAlreadyInILS) return;
 
-    function refreshRenderedPricesIfReady() {
-        // Refresh catalog cards if inventory already finished loading
-        if (typeof window.applyFiltersAndSorting === 'function') {
-            const grid = document.getElementById('product-grid');
-            if (grid && grid.children.length > 0) {
-                window.applyFiltersAndSorting();
-            }
+function refreshRenderedPricesIfReady() {
+    if (typeof window.applyFiltersAndSorting === 'function') {
+        const grid = document.getElementById('product-grid');
+        if (grid && grid.children.length > 0) {
+            window.applyFiltersAndSorting();
         }
     }
+    if (typeof renderLumiereEditCarousel === 'function' && Array.isArray(window.uniqueProducts) && window.uniqueProducts.length > 0) {
+        renderLumiereEditCarousel(window.uniqueProducts);
+    }
+}
+
 
     function applyRate(rawRate) {
         const numericRate = Number(rawRate);
