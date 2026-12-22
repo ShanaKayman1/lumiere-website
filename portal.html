@@ -7388,16 +7388,23 @@ function saveCountSessionMap(map) {
     try { localStorage.setItem(COUNT_SESSIONS_KEY, JSON.stringify(map)); } catch (_) {}
 }
 
-function getSessionScannedSerials(scopeKey) {
+function getCountSessionStorageKey(scopeKey = getCountScopeKey()) {
+    const who = String(currentUser?.name || 'anon').trim().toLowerCase();
+    return `${who}::${String(scopeKey || '').trim().toLowerCase()}`;
+}
+
+function getSessionScannedSerials(scopeKey = getCountScopeKey()) {
     const map = loadCountSessionMap();
-    const userScope = `${currentUser?.name || 'anon'}::${scopeKey}`;
-    return Array.isArray(map[userScope]) ? map[userScope] : [];
+    const key = getCountSessionStorageKey(scopeKey);
+    return Array.isArray(map[key]) ? map[key] : [];
 }
 
 function setSessionScannedSerials(scopeKey, list) {
     const map = loadCountSessionMap();
-    const userScope = `${currentUser?.name || 'anon'}::${scopeKey}`;
-    map[userScope] = [...new Set(list.map(s => String(s).trim()).filter(Boolean))];
+    const key = getCountSessionStorageKey(scopeKey);
+    const cleaned = [...new Set((list || []).map(s => String(s).trim()).filter(Boolean))];
+    if (cleaned.length) map[key] = cleaned;
+    else delete map[key];
     saveCountSessionMap(map);
 }
 
@@ -7448,20 +7455,21 @@ function handleCountScanSubmit(e) {
     }
 
     const isExpected = expectedIds.has(canonicalId.toLowerCase());
+    const statusLabel = invItem ? classifyItemStatus(invItem, scopeKey) : 'Not in Inventory / Sheet';
+
     if (banner) {
         banner.classList.remove('hidden');
         if (isExpected) {
             banner.className = 'text-xs p-3 border rounded-sm bg-emerald-50 border-emerald-300 text-emerald-900 font-medium';
-            banner.textContent = `${already ? 'Already counted' : 'Matched'}: #${canonicalId} (${invItem?.modelNumber || ''})`;
+            banner.textContent = `${already ? 'Already counted' : 'Matched'}: #${canonicalId}${invItem?.modelNumber ? ` (${invItem.modelNumber})` : ''}`;
         } else {
             banner.className = 'text-xs p-3 border rounded-sm bg-red-50 border-red-300 text-red-900 font-semibold';
-            banner.textContent = `Mismatch: #${canonicalId} — ${classifyItemStatus(invItem, scopeKey)}`;
+            banner.textContent = `Mismatch: #${canonicalId} — ${statusLabel}`;
         }
     }
 
     renderCountView();
 }
-
 function removeScannedSerialFromCount(serial) {
     const scopeKey = getCountScopeKey();
     const next = getSessionScannedSerials(scopeKey).filter(s => s !== serial);
