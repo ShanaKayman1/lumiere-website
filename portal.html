@@ -2806,11 +2806,11 @@
                     console.error('Calendar render error:', err);
                 }
             }
-            if (tabName === 'count') {
-             populateCountScopeDropdown();
-             renderCountView();
-             document.getElementById('count-scanner-input')?.focus();
-         }
+           if (tabName === 'count') {
+    if (typeof populateCountScopeDropdown === 'function') populateCountScopeDropdown();
+    if (typeof renderCountView === 'function') renderCountView();
+    document.getElementById('count-scanner-input')?.focus();
+}
             if (tabName === 'analytics' && typeof renderAnalyticsView === 'function') {
                 try {
                     renderAnalyticsView();
