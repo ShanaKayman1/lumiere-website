@@ -215,6 +215,10 @@
                     <button onclick="switchTab('returns')" data-tab="returns" class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest font-medium border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap shrink-0">
                         <i class="fas fa-undo mr-1.5"></i> Returns
                     </button>
+                    <button id="count-tab-btn" onclick="switchTab('count')" data-tab="count"
+        class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest font-medium border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap shrink-0">
+    <i class="fas fa-clipboard-check mr-1.5"></i> Stock Count
+</button>
                     <button onclick="switchTab('customers')" data-tab="customers" class="tab-btn px-3 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest font-medium border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap shrink-0">
                         <i class="fas fa-users mr-1.5"></i> <span id="customers-tab-label">My Customers</span>
                     </button>
@@ -1287,6 +1291,109 @@
                     <div id="cal-day-modal-list" class="divide-y divide-cream border border-cream bg-ivory/40"></div>
                 </div>
             </div>
+            <!-- TAB: STOCK COUNT & VAULT RECONCILIATION -->
+<div id="view-count" class="tab-view hidden space-y-6">
+    <div class="bg-white p-5 sm:p-6 border border-cream shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+            <span class="text-[10px] uppercase tracking-widest text-champagne-dark font-semibold">Audit &amp; Reconciliation</span>
+            <h2 class="font-serif text-2xl text-charcoal mt-0.5">Inventory Stock Count</h2>
+            <p class="text-xs text-muted mt-1">Scan serial numbers one by one to verify matches, missing items, and mismatches.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <select id="count-scope-select" onchange="handleCountScopeChange()"
+                    class="px-3 py-2.5 bg-ivory border border-cream text-xs font-semibold focus:outline-none focus:border-champagne">
+                <option value="MY_STOCK">My Assigned Stock</option>
+            </select>
+            <button type="button" onclick="toggleCountScannerKeyboard()"
+                    class="px-3 py-2.5 bg-ivory border border-cream text-xs font-medium hover:border-champagne">
+                <i class="far fa-keyboard mr-1"></i> Keyboard
+            </button>
+            <button type="button" onclick="resetActiveCountSession()"
+                    class="px-3 py-2.5 border border-cream text-xs text-muted hover:text-red-600">
+                Reset Session
+            </button>
+            <button type="button" id="finalize-count-btn" onclick="finalizeInventoryCount()"
+                    class="px-4 py-2.5 bg-charcoal text-ivory text-xs uppercase tracking-wider font-semibold hover:bg-champagne transition">
+                Save Count Report
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Summary -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 border border-cream">
+            <span class="text-[10px] uppercase tracking-widest text-muted">Expected</span>
+            <div id="count-kpi-expected" class="font-serif text-2xl font-bold text-charcoal mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 border border-cream">
+            <span class="text-[10px] uppercase tracking-widest text-muted">Matched</span>
+            <div id="count-kpi-matched" class="font-serif text-2xl font-bold text-emerald-700 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 border border-cream">
+            <span class="text-[10px] uppercase tracking-widest text-muted">Missing (Uncounted)</span>
+            <div id="count-kpi-missing" class="font-serif text-2xl font-bold text-amber-700 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 border border-cream">
+            <span class="text-[10px] uppercase tracking-widest text-muted">Mismatches / Extra</span>
+            <div id="count-kpi-mismatch" class="font-serif text-2xl font-bold text-red-700 mt-1">0</div>
+        </div>
+    </div>
+
+    <!-- Scanner + Live Reconciliation -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 bg-white p-5 border-2 border-champagne/50 space-y-3">
+            <label for="count-scanner-input" class="text-xs uppercase tracking-widest font-bold text-charcoal block">
+                Scan Serial # for Count
+            </label>
+            <form onsubmit="handleCountScanSubmit(event)" class="flex gap-2">
+                <input type="text" id="count-scanner-input" autocomplete="off" placeholder="Scan or type 80446..."
+                       class="flex-1 min-w-0 px-3.5 py-3 bg-ivory border-2 border-champagne text-lg font-mono font-bold focus:outline-none focus:bg-white">
+                <button type="submit" class="bg-champagne text-white px-5 py-3 text-xs uppercase tracking-widest font-bold hover:bg-champagne-dark">
+                    Count
+                </button>
+            </form>
+            <div id="count-last-scan-banner" class="hidden text-xs p-3 border rounded-sm"></div>
+            <div class="pt-2 border-t border-cream">
+                <div class="flex items-center justify-between text-[11px] text-muted mb-2">
+                    <span>Scanned This Session (<span id="count-scanned-total">0</span>)</span>
+                    <button type="button" onclick="exportCountDiscrepanciesCsv()" class="underline hover:text-charcoal">Export CSV</button>
+                </div>
+                <div id="count-scanned-chips" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+            <!-- Mismatches -->
+            <div class="bg-white border border-red-200 shadow-sm">
+                <div class="px-5 py-3.5 bg-red-50/70 border-b border-red-200 flex items-center justify-between">
+                    <h3 class="font-serif text-lg text-red-900">Mismatches / Not in Selected Scope</h3>
+                    <button type="button" id="count-reassign-btn" onclick="sendMismatchesToAssignTab()"
+                            class="hidden text-[10px] uppercase tracking-wider font-bold px-3 py-1 bg-charcoal text-ivory hover:bg-champagne">
+                        Move to Assign Stock
+                    </button>
+                </div>
+                <div id="count-mismatch-list" class="divide-y divide-cream text-xs max-h-60 overflow-y-auto"></div>
+            </div>
+
+            <!-- Missing -->
+            <div class="bg-white border border-amber-200 shadow-sm">
+                <div class="px-5 py-3.5 bg-amber-50/70 border-b border-amber-200 flex items-center justify-between">
+                    <h3 class="font-serif text-lg text-amber-950">Missing / Forgot to Scan</h3>
+                    <span id="count-missing-badge" class="text-[11px] font-bold text-amber-900">0</span>
+                </div>
+                <div id="count-missing-list" class="divide-y divide-cream text-xs max-h-72 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saved Count History -->
+    <div class="bg-white border border-cream shadow-sm">
+        <div class="px-5 py-3.5 border-b border-cream">
+            <h3 class="font-serif text-lg text-charcoal">Recent Count Sessions</h3>
+        </div>
+        <div id="count-history-list" class="divide-y divide-cream text-xs"></div>
+    </div>
+</div>
         </main>
     </div>
 
@@ -2699,6 +2806,11 @@
                     console.error('Calendar render error:', err);
                 }
             }
+            if (tabName === 'count') {
+             populateCountScopeDropdown();
+             renderCountView();
+             document.getElementById('count-scanner-input')?.focus();
+         }
             if (tabName === 'analytics' && typeof renderAnalyticsView === 'function') {
                 try {
                     renderAnalyticsView();
@@ -2747,7 +2859,9 @@
                 renderOrdersTable,
                 renderCustomersTable,
                 renderAllocationsSummary,
-                renderOrderCalendar
+                renderOrderCalendar,
+                populateCountScopeDropdown,
+             renderCountView
             ];
 
             tasks.forEach(fn => {
@@ -7220,5 +7334,305 @@ const CALENDAR_EVENTS_STORAGE_KEY = 'lumiere_calendar_events_v1';
             }
         }
     </script>
+    const COUNT_SESSIONS_KEY = 'lumiere_count_sessions_v1';
+const COUNT_HISTORY_KEY = 'lumiere_count_history_v1';
+let countScannerReadonly = false;
+let lastCountReconciliation = { expected: [], matched: [], missing: [], mismatches: [] };
+
+function getCountScopeKey() {
+    const sel = document.getElementById('count-scope-select');
+    if (!currentUser || currentUser.role !== 'Admin') return `MERCHANT:${currentUser?.name || 'self'}`;
+    return sel?.value || 'ALL_ACTIVE';
+}
+
+function populateCountScopeDropdown() {
+    const sel = document.getElementById('count-scope-select');
+    if (!sel || !currentUser) return;
+    const prev = sel.value;
+
+    if (currentUser.role !== 'Admin') {
+        sel.innerHTML = `<option value="MY_STOCK">My Assigned Stock</option>`;
+        sel.disabled = true;
+        return;
+    }
+
+    sel.disabled = false;
+    const merchants = getResolvedMerchantsList();
+    sel.innerHTML = [
+        `<option value="ALL_ACTIVE">All Active Inventory (Vault + Merchants)</option>`,
+        `<option value="VAULT">Main Vault (Unassigned Only)</option>`,
+        ...merchants.map(m => `<option value="MERCHANT:${escapeHtml(m.name)}">Merchant: ${escapeHtml(m.name)}</option>`)
+    ].join('');
+
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+function getExpectedItemsForScope(scopeKey) {
+    const inv = portalData.inventory || [];
+    const active = inv.filter(i => String(i.status || '').toLowerCase() !== 'sold');
+
+    if (scopeKey === 'MY_STOCK') return portalData.myStock || [];
+    if (scopeKey === 'VAULT') return active.filter(i => !String(i.assignedTo || '').trim());
+    if (scopeKey.startsWith('MERCHANT:')) {
+        const target = scopeKey.slice('MERCHANT:'.length).trim().toLowerCase();
+        return active.filter(i => String(i.assignedTo || '').trim().toLowerCase() === target);
+    }
+    return active;
+}
+
+function loadCountSessionMap() {
+    try { return JSON.parse(localStorage.getItem(COUNT_SESSIONS_KEY) || '{}') || {}; }
+    catch (_) { return {}; }
+}
+
+function saveCountSessionMap(map) {
+    try { localStorage.setItem(COUNT_SESSIONS_KEY, JSON.stringify(map)); } catch (_) {}
+}
+
+function getSessionScannedSerials(scopeKey) {
+    const map = loadCountSessionMap();
+    const userScope = `${currentUser?.name || 'anon'}::${scopeKey}`;
+    return Array.isArray(map[userScope]) ? map[userScope] : [];
+}
+
+function setSessionScannedSerials(scopeKey, list) {
+    const map = loadCountSessionMap();
+    const userScope = `${currentUser?.name || 'anon'}::${scopeKey}`;
+    map[userScope] = [...new Set(list.map(s => String(s).trim()).filter(Boolean))];
+    saveCountSessionMap(map);
+}
+
+function classifyItemStatus(item, scopeKey) {
+    if (!item) return 'Unknown / Not in Sheet';
+    const st = String(item.status || '').toLowerCase();
+    if (st === 'sold') return 'Already Sold';
+    const assigned = String(item.assignedTo || '').trim();
+    if (!assigned) return 'In Main Vault';
+    if (scopeKey === `MERCHANT:${assigned}`) return 'In This Merchant Scope';
+    return `Assigned to ${assigned}`;
+}
+
+function handleCountScopeChange() {
+    renderCountView();
+    document.getElementById('count-scanner-input')?.focus();
+}
+
+function toggleCountScannerKeyboard() {
+    const input = document.getElementById('count-scanner-input');
+    if (!input) return;
+    countScannerReadonly = !countScannerReadonly;
+    input.readOnly = countScannerReadonly;
+    input.blur();
+    setTimeout(() => input.focus(), 50);
+    showToast(countScannerReadonly ? 'Scanner keyboard suppressed' : 'Scanner keyboard enabled');
+}
+
+function handleCountScanSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById('count-scanner-input');
+    const banner = document.getElementById('count-last-scan-banner');
+    const raw = String(input?.value || '').trim();
+    if (input) input.value = '';
+    if (!raw) return;
+
+    const scopeKey = getCountScopeKey();
+    const expected = getExpectedItemsForScope(scopeKey);
+    const expectedIds = new Set(expected.map(i => String(i.id).trim().toLowerCase()));
+    const invItem = (portalData.inventory || []).find(i => String(i.id).trim().toLowerCase() === raw.toLowerCase());
+    const canonicalId = invItem ? String(invItem.id).trim() : raw;
+
+    const scanned = getSessionScannedSerials(scopeKey);
+    const already = scanned.some(s => s.toLowerCase() === canonicalId.toLowerCase());
+    if (!already) {
+        scanned.push(canonicalId);
+        setSessionScannedSerials(scopeKey, scanned);
+    }
+
+    const isExpected = expectedIds.has(canonicalId.toLowerCase());
+    if (banner) {
+        banner.classList.remove('hidden');
+        if (isExpected) {
+            banner.className = 'text-xs p-3 border rounded-sm bg-emerald-50 border-emerald-300 text-emerald-900 font-medium';
+            banner.textContent = `${already ? 'Already counted' : 'Matched'}: #${canonicalId} (${invItem?.modelNumber || ''})`;
+        } else {
+            banner.className = 'text-xs p-3 border rounded-sm bg-red-50 border-red-300 text-red-900 font-semibold';
+            banner.textContent = `Mismatch: #${canonicalId} — ${classifyItemStatus(invItem, scopeKey)}`;
+        }
+    }
+
+    renderCountView();
+}
+
+function removeScannedSerialFromCount(serial) {
+    const scopeKey = getCountScopeKey();
+    const next = getSessionScannedSerials(scopeKey).filter(s => s !== serial);
+    setSessionScannedSerials(scopeKey, next);
+    renderCountView();
+}
+
+async function resetActiveCountSession() {
+    const scopeKey = getCountScopeKey();
+    const ok = await confirmPortalAction({
+        kicker: 'Stock Count',
+        title: 'Reset Current Scan Session?',
+        confirmText: 'Reset',
+        detailsHtml: `<div>Clear all scanned serials for <strong>${escapeHtml(scopeKey)}</strong>?</div>`
+    });
+    if (!ok) return;
+    setSessionScannedSerials(scopeKey, []);
+    document.getElementById('count-last-scan-banner')?.classList.add('hidden');
+    renderCountView();
+}
+
+function renderCountView() {
+    if (!currentUser) return;
+    const scopeKey = getCountScopeKey();
+    const expected = getExpectedItemsForScope(scopeKey);
+    const scannedIds = getSessionScannedSerials(scopeKey);
+    const scannedLower = new Set(scannedIds.map(s => s.toLowerCase()));
+
+    const invMap = new Map((portalData.inventory || []).map(i => [String(i.id).trim().toLowerCase(), i]));
+    const matched = expected.filter(i => scannedLower.has(String(i.id).trim().toLowerCase()));
+    const missing = expected.filter(i => !scannedLower.has(String(i.id).trim().toLowerCase()));
+
+    const expectedLower = new Set(expected.map(i => String(i.id).trim().toLowerCase()));
+    const mismatches = scannedIds
+        .filter(sn => !expectedLower.has(sn.toLowerCase()))
+        .map(sn => {
+            const item = invMap.get(sn.toLowerCase());
+            return { id: sn, item, reason: classifyItemStatus(item, scopeKey) };
+        });
+
+    lastCountReconciliation = { expected, matched, missing, mismatches };
+
+    document.getElementById('count-kpi-expected').textContent = expected.length;
+    document.getElementById('count-kpi-matched').textContent = matched.length;
+    document.getElementById('count-kpi-missing').textContent = missing.length;
+    document.getElementById('count-kpi-mismatch').textContent = mismatches.length;
+    document.getElementById('count-scanned-total').textContent = scannedIds.length;
+    document.getElementById('count-missing-badge').textContent = `${missing.length} left`;
+
+    const reassignBtn = document.getElementById('count-reassign-btn');
+    if (reassignBtn) {
+        reassignBtn.classList.toggle('hidden', !(currentUser.role === 'Admin' && mismatches.length > 0));
+    }
+
+    document.getElementById('count-scanned-chips').innerHTML = scannedIds.length
+        ? scannedIds.slice().reverse().map(sn => {
+            const ok = expectedLower.has(sn.toLowerCase());
+            return `<button type="button" onclick="removeScannedSerialFromCount('${escapeHtml(sn)}')" title="Click to remove"
+                    class="px-2 py-1 font-mono text-[11px] border ${ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-red-50 border-red-300 text-red-900'}">
+                    #${escapeHtml(sn)} &times;
+                </button>`;
+        }).join('')
+        : `<span class="text-[11px] text-muted">No serials scanned yet.</span>`;
+
+    document.getElementById('count-mismatch-list').innerHTML = mismatches.length
+        ? mismatches.map(m => `
+            <div class="p-3 flex items-center justify-between gap-3">
+                <div>
+                    <span class="font-mono font-bold text-charcoal">#${escapeHtml(m.id)}</span>
+                    <span class="text-muted ml-2">${escapeHtml(m.item?.modelNumber || '')} ${escapeHtml(m.item?.details || '')}</span>
+                </div>
+                <span class="px-2 py-0.5 bg-red-100 text-red-900 font-semibold shrink-0">${escapeHtml(m.reason)}</span>
+            </div>
+        `).join('')
+        : `<div class="p-4 text-muted">No mismatches detected.</div>`;
+
+    document.getElementById('count-missing-list').innerHTML = missing.length
+        ? missing.map(item => `
+            <div class="p-3 flex items-center justify-between gap-3">
+                <div>
+                    <span class="font-mono font-bold text-charcoal">#${escapeHtml(item.id)}</span>
+                    <span class="text-muted ml-2">${escapeHtml(item.modelNumber || '')} • ${escapeHtml(item.details || item.category || '')}</span>
+                </div>
+                <span class="text-[11px] text-muted shrink-0">${escapeHtml(item.assignedTo || 'Main Vault')}</span>
+            </div>
+        `).join('')
+        : `<div class="p-4 text-emerald-800 font-medium">All expected items in this scope have been scanned.</div>`;
+
+    renderCountHistoryList();
+}
+
+function sendMismatchesToAssignTab() {
+    const ids = lastCountReconciliation.mismatches.map(m => m.id).filter(Boolean);
+    if (!ids.length) return;
+    const area = document.getElementById('assign-serials-input');
+    if (area) area.value = ids.join('\n');
+    switchTab('assign');
+    showToast(`Loaded ${ids.length} mismatched serial(s) into Assign Stock.`);
+}
+
+function exportCountDiscrepanciesCsv() {
+    const { missing, mismatches } = lastCountReconciliation;
+    const rows = [
+        ['Type', 'Serial #', 'Model', 'Details', 'Status / Note'],
+        ...missing.map(i => ['MISSING', i.id, i.modelNumber || '', i.details || '', i.assignedTo || 'Main Vault']),
+        ...mismatches.map(m => ['MISMATCH', m.id, m.item?.modelNumber || '', m.item?.details || '', m.reason])
+    ];
+    downloadCsvFile(`lumiere-count-${getCountScopeKey().toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, rows);
+}
+
+async function finalizeInventoryCount() {
+    const scopeKey = getCountScopeKey();
+    const { expected, matched, missing, mismatches } = lastCountReconciliation;
+    const scanned = getSessionScannedSerials(scopeKey);
+
+    const record = {
+        countId: 'CNT-' + Date.now(),
+        date: new Date().toLocaleString(),
+        countedBy: currentUser?.name || '',
+        role: currentUser?.role || '',
+        scope: scopeKey,
+        expectedCount: expected.length,
+        scannedCount: scanned.length,
+        matchedCount: matched.length,
+        missingSerials: missing.map(i => i.id),
+        mismatchItems: mismatches.map(m => ({ id: m.id, reason: m.reason }))
+    };
+
+    try { await apiPost({ action: 'saveInventoryCount', countReport: record }); } catch (_) {}
+
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem(COUNT_HISTORY_KEY) || '[]') || []; } catch (_) {}
+    history.unshift(record);
+    history = history.slice(0, 30);
+    try { localStorage.setItem(COUNT_HISTORY_KEY, JSON.stringify(history)); } catch (_) {}
+
+    renderCountHistoryList();
+    showToast(
+        missing.length === 0 && mismatches.length === 0
+            ? `Count ${record.countId} saved: 100% matched!`
+            : `Count ${record.countId} saved: ${missing.length} missing, ${mismatches.length} mismatch(es).`,
+        'success'
+    );
+}
+
+function renderCountHistoryList() {
+    const el = document.getElementById('count-history-list');
+    if (!el) return;
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem(COUNT_HISTORY_KEY) || '[]') || []; } catch (_) {}
+    if (currentUser?.role !== 'Admin') {
+        history = history.filter(h => h.countedBy === currentUser?.name);
+    }
+    if (!history.length) {
+        el.innerHTML = `<div class="p-4 text-muted">No saved count sessions yet.</div>`;
+        return;
+    }
+    el.innerHTML = history.slice(0, 10).map(h => `
+        <div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <strong class="text-charcoal">${escapeHtml(h.countId)}</strong>
+                <span class="text-muted ml-2">${escapeHtml(h.scope)} • by ${escapeHtml(h.countedBy)} • ${escapeHtml(h.date)}</span>
+            </div>
+            <div class="flex items-center gap-3 font-mono text-[11px]">
+                <span class="text-emerald-700">Matched ${h.matchedCount}/${h.expectedCount}</span>
+                <span class="text-amber-700">Missing ${h.missingSerials?.length || 0}</span>
+                <span class="text-red-700">Mismatch ${h.mismatchItems?.length || 0}</span>
+            </div>
+        </div>
+    `).join('');
+}
 </body>
 </html>
