@@ -2,7 +2,7 @@
 // LUMIÈRE CONFIGURATION & DAILY USD -> ILS EXCHANGE RATE SYNC
 // ============================================================================
 
-const FALLBACK_ILS_RATE = 3.35; // Safe baseline if live exchange-rate APIs are unreachable
+const FALLBACK_ILS_RATE = 3.28; // Safe baseline if live exchange-rate APIs are unreachable
 const RATE_CACHE_KEY = 'lumiere_usd_ils_rate_v1';
 const RATE_TTL_MS = 24 * 60 * 60 * 1000; // Refresh once every 24 hours
 
