@@ -3885,7 +3885,7 @@
             );
 
             tbody.innerHTML = list.map(item => `
-                <tr class="hover:bg-ivory/60">
+<tr class="hover:bg-ivory/60 cursor-pointer" onclick="openPortalItemModal('mystock', '${escapeHtml(item.id || '')}')">
                     <td class="p-4"><img src="${item.image || fallback}" class="w-12 h-12 object-contain bg-cream p-1" onerror="this.src='${fallback}'"></td>
                     <td class="p-4 font-mono font-bold text-charcoal">#${item.id}</td>
                     <td class="p-4">
@@ -4005,7 +4005,7 @@
                 }
 
                 return `
-                    <tr class="hover:bg-ivory/60">
+<tr class="hover:bg-ivory/60 cursor-pointer" onclick="openPortalItemModal('inventory', '${escapeHtml(item.id || '')}')">
                         <td class="p-4"><img src="${item.image || fallback}" class="w-12 h-12 object-contain bg-cream p-1" onerror="this.src='${fallback}'"></td>
                         <td class="p-4 font-mono font-bold text-charcoal whitespace-nowrap">#${escapeHtml(item.id || '')}</td>
                         <td class="p-4">
@@ -4112,7 +4112,7 @@ if (typeof renderAdminPendingEditsPanel === 'function') {
                     : '';
 
                 return `
-                    <tr class="hover:bg-ivory/60 ${isRet ? 'bg-red-50/30' : ''}">
+<tr class="hover:bg-ivory/60 cursor-pointer ${isRet ? 'bg-red-50/30' : ''}" onclick="openPortalItemModal('order', '${safeOrderId}')">
                         <td class="p-4">
                             <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${safeOrderId}</div>${pendingBadgeHtml}
                             <div class="text-[11px] text-muted whitespace-nowrap">${formatCompactOrderDate(o.date)}</div>
