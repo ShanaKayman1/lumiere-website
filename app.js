@@ -625,7 +625,6 @@ function openModelVariantsPage(modelNumber) {
 const formattedUsd = formatPriceUSD(piece.price);
 const formattedIls = formatPriceILS(piece.price);
 const hasNumericPrice = getUsdPriceNumber(piece.price) !== null;
-            const hasNumericPrice = getIlsPriceNumber(piece.price) !== null;
             const safeModelJs = escapeJsArg(piece.modelNumber);
             const safeIdJs = escapeJsArg(piece.id);
             const shareUrl = buildProductShareUrl(piece.modelNumber, piece.id);
