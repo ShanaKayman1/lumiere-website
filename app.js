@@ -26,31 +26,41 @@ function escapeJsArg(str) {
 // SHEKEL-ONLY (₪) PRICING ENGINE
 // Safely strips any $, commas, or text from Google Sheet cells and converts to ₪
 // ============================================================================
-function getIlsPriceNumber(rawPrice) {
+
+
+function getUsdPriceNumber(rawPrice) {
     const cleaned = String(rawPrice ?? '').replace(/[^0-9.-]/g, '');
     const num = parseFloat(cleaned);
     if (isNaN(num) || num <= 0) return null;
+    return num;
+}
+
+function formatPriceUSD(rawPrice) {
+    const usd = getUsdPriceNumber(rawPrice);
+    if (usd === null) return 'לפרטים ומחיר';
+    return `$${usd.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+}
+
+function getIlsPriceNumber(rawPrice) {
+    const usd = getUsdPriceNumber(rawPrice);
+    if (usd === null) return null;
 
     const config = window.LUMIERE_CONFIG || {};
-
-    if (config.pricesAlreadyInILS === true) {
-        return Math.round(num);
-    }
-
     const rate = Number(
         config.ilsRate ||
-        (typeof ILS_FIXED_RATE !== 'undefined' ? ILS_FIXED_RATE : 3.35)
+        (typeof ILS_FIXED_RATE !== 'undefined' ? ILS_FIXED_RATE : 3.28)
     );
-    const vat = Number(config.vatMultiplier || 1.18);
 
-    return Math.round(num * rate * vat);
+    // No VAT multiplication here (pre-VAT / ex-VAT shekel equivalent)
+    return Math.round(usd * rate);
 }
 
 function formatPriceILS(rawPrice) {
     const ils = getIlsPriceNumber(rawPrice);
-    if (ils === null) return 'לפרטים ומחיר';
+    if (ils === null) return '';
     return `₪${ils.toLocaleString('en-IL')}`;
 }
+
 
 // ============================================================================
 // SHARE LINK BUILDER & ONE-CLICK CLIPBOARD COPY
@@ -282,11 +292,11 @@ function applyFiltersAndSorting() {
         return matchSearch && matchCategory && matchMetal;
     });
 
-    if (sortBy === 'price-asc') {
-        filteredProducts.sort((a, b) => (getIlsPriceNumber(a.price) ?? Infinity) - (getIlsPriceNumber(b.price) ?? Infinity));
-    } else if (sortBy === 'price-desc') {
-        filteredProducts.sort((a, b) => (getIlsPriceNumber(b.price) ?? -Infinity) - (getIlsPriceNumber(a.price) ?? -Infinity));
-    } else if (sortBy === 'carat-desc') {
+   if (sortBy === 'price-asc') {
+    filteredProducts.sort((a, b) => (getUsdPriceNumber(a.price) ?? Infinity) - (getUsdPriceNumber(b.price) ?? Infinity));
+} else if (sortBy === 'price-desc') {
+    filteredProducts.sort((a, b) => (getUsdPriceNumber(b.price) ?? -Infinity) - (getUsdPriceNumber(a.price) ?? -Infinity));
+} else if (sortBy === 'carat-desc') {
         filteredProducts.sort((a, b) => parseFloat(b.caratWeight || 0) - parseFloat(a.caratWeight || 0));
     }
     window.filteredProducts = filteredProducts;
@@ -351,8 +361,10 @@ function renderCatalog(products) {
         const imgSrc = p.image && p.image.startsWith('http') ? p.image : fallbackImg;
         const displayName = escapeHtml(p.details || `דגם ${p.modelNumber}`);
         const safeModelJs = escapeJsArg(p.modelNumber);
-        const formattedIls = formatPriceILS(p.price);
-        const hasNumericPrice = getIlsPriceNumber(p.price) !== null;
+        const formattedUsd = formatPriceUSD(p.price);
+const formattedIls = formatPriceILS(p.price);
+const hasNumericPrice = getUsdPriceNumber(p.price) !== null;
+
 
         return `
             <article class="bg-white border border-cream group flex flex-col justify-between transition duration-500 hover:border-champagne/60 hover:shadow-xl">
@@ -401,10 +413,10 @@ function renderCatalog(products) {
 
                     <!-- Shekel Price & Details CTA -->
                     <div class="flex items-end justify-between pt-4 border-t border-cream gap-3">
-                        <div>
-                            <span class="font-serif text-2xl font-medium text-charcoal leading-none block" dir="ltr">${formattedIls}</span>
-                            ${hasNumericPrice ? `<span class="text-[10px] text-muted font-light mt-1 block">כולל מע״מ</span>` : ''}
-                        </div>
+                       <div>
+    <span class="font-serif text-2xl font-medium text-charcoal leading-none block" dir="ltr">${formattedUsd}</span>
+    ${hasNumericPrice ? `<span class="text-[11px] text-muted font-light mt-1 block" dir="ltr">${formattedIls} • לפני מע״מ</span>` : ''}
+</div>
                         <button type="button" onclick="openProductModal('${safeModelJs}')"
                                 class="text-xs text-charcoal font-medium hover:text-champagne-dark transition flex items-center gap-1.5 py-1 shrink-0">
                             <span>פרטים</span>
@@ -441,7 +453,9 @@ function renderLumiereEditCarousel(products) {
         const displayName = escapeHtml(p.details || `דגם ${p.modelNumber}`);
         const catLabel = escapeHtml(tr(p.category) || 'תכשיטי יוקרה');
         const imgSrc = p.image && p.image.startsWith('http') ? p.image : fallbackImg;
-        const formattedIls = formatPriceILS(p.price);
+const formattedUsd = formatPriceUSD(p.price);
+const formattedIls = formatPriceILS(p.price);
+const hasNumericPrice = getUsdPriceNumber(p.price) !== null;
 
         return `
             <button type="button" dir="rtl"
@@ -455,7 +469,10 @@ function renderLumiereEditCarousel(products) {
                 </div>
                 <p class="text-[11px] text-champagne-dark font-medium tracking-wide">${catLabel}</p>
                 <h3 class="font-serif text-lg sm:text-xl text-charcoal group-hover:text-champagne-dark transition truncate mt-0.5">${displayName}</h3>
-                <p class="text-xs text-muted mt-1">החל מ-<span dir="ltr">${formattedIls}</span></p>
+                <div class="mt-1">
+    <span class="text-sm font-medium text-charcoal block" dir="ltr">החל מ-${formattedUsd}</span>
+    ${hasNumericPrice ? `<span class="text-[11px] text-muted block" dir="ltr">${formattedIls} • לפני מע״מ</span>` : ''}
+</div>
             </button>
         `;
     };
@@ -476,8 +493,9 @@ function openProductModal(modelNumber) {
     const isFav = favorites.some(fav => String(fav.modelNumber) === String(p.modelNumber));
     const displayName = escapeHtml(p.details || `דגם ${p.modelNumber}`);
     const safeModelJs = escapeJsArg(p.modelNumber);
-    const formattedIls = formatPriceILS(p.price);
-    const hasNumericPrice = getIlsPriceNumber(p.price) !== null;
+const formattedUsd = formatPriceUSD(p.price);
+const formattedIls = formatPriceILS(p.price);
+const hasNumericPrice = getUsdPriceNumber(p.price) !== null;
 
     const modalImg = document.getElementById('modal-image');
     if (modalImg) {
@@ -527,10 +545,10 @@ function openProductModal(modelNumber) {
                     <h2 class="font-serif text-2xl sm:text-3xl font-normal text-charcoal leading-tight">${displayName}</h2>
                 </div>
 
-                <div class="pb-3 border-b border-cream flex flex-wrap items-baseline gap-2.5">
-                    <span class="font-serif text-3xl font-medium text-charcoal" dir="ltr">${formattedIls}</span>
-                    ${hasNumericPrice ? `<span class="text-xs text-muted font-light">כולל מע״מ</span>` : ''}
-                </div>
+               <div class="pb-3 border-b border-cream">
+    <span class="font-serif text-3xl font-medium text-charcoal block leading-none" dir="ltr">${formattedUsd}</span>
+    ${hasNumericPrice ? `<span class="text-xs text-muted font-light mt-1.5 block" dir="ltr">${formattedIls} • לפני מע״מ</span>` : ''}
+</div>
                 
                 <div class="space-y-0.5">
                     ${specsHtml}
@@ -604,7 +622,9 @@ function openModelVariantsPage(modelNumber) {
 
         grid.innerHTML = matchingPieces.map(piece => {
             const imgSrc = piece.image && piece.image.startsWith('http') ? piece.image : fallbackImg;
-            const formattedIls = formatPriceILS(piece.price);
+const formattedUsd = formatPriceUSD(piece.price);
+const formattedIls = formatPriceILS(piece.price);
+const hasNumericPrice = getUsdPriceNumber(piece.price) !== null;
             const hasNumericPrice = getIlsPriceNumber(piece.price) !== null;
             const safeModelJs = escapeJsArg(piece.modelNumber);
             const safeIdJs = escapeJsArg(piece.id);
