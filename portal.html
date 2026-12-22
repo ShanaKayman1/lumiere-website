@@ -4081,68 +4081,97 @@ function getOrderLockedIlsData(order) {
         rateUsed: taggedRate || Number(order.exchangeRateUsed) || rateForLegacy
     };
 }
-        function renderOrdersTable() {
-            const tbody = document.getElementById('orders-table-body');
-            if (!tbody) return;
-            const q = (document.getElementById('orders-search')?.value || '').toLowerCase();
+function renderOrdersTable() {
+    const tbody = document.getElementById('orders-table-body');
+    if (!tbody) return;
+    const q = (document.getElementById('orders-search')?.value || '').toLowerCase();
 
-            const filtered = (portalData.orders || []).filter(o =>
-                !q ||
-                String(o.orderId || '').toLowerCase().includes(q) ||
-                String(o.customerName || '').toLowerCase().includes(q) ||
-                String(o.serialNumbers || '').toLowerCase().includes(q) ||
-                String(o.merchantName || '').toLowerCase().includes(q)
-            );
-if (typeof renderAdminPendingEditsPanel === 'function') {
-                renderAdminPendingEditsPanel();
-            }
-            tbody.innerHTML = filtered.map(o => {
-                const nis = extractOrderNisBreakdown(o);
-                const splits = [];
-                if (Number(nis.cash) !== 0) splits.push(`<div><span>Cash</span>: ₪${Number(nis.cash).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
-                if (Number(nis.check) !== 0) splits.push(`<div><span>Check</span>: ₪${Number(nis.check).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
-                if (Number(nis.bank) !== 0) splits.push(`<div><span>Bank</span>: ₪${Number(nis.bank).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
-                if (Number(nis.account) !== 0) splits.push(`<div class="text-amber-700 font-semibold"><span>Acct</span>: ₪${Number(nis.account).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
-                const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
-                const safeOrderJson = JSON.stringify(o).replace(/'/g, '&#39;');
-                const safeOrderId = escapeHtml(o.orderId || '');
-                const pendingEdit = getPendingEditForOrder(o.orderId);
-                const pendingBadgeHtml = pendingEdit
-                    ? `<div class="mt-1"><span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">Pending Edit Approval</span></div>`
-                    : '';
+    const filtered = (portalData.orders || []).filter(o =>
+        !q ||
+        String(o.orderId || '').toLowerCase().includes(q) ||
+        String(o.customerName || '').toLowerCase().includes(q) ||
+        String(o.serialNumbers || '').toLowerCase().includes(q) ||
+        String(o.merchantName || '').toLowerCase().includes(q)
+    );
+    if (typeof renderAdminPendingEditsPanel === 'function') {
+        renderAdminPendingEditsPanel();
+    }
+    tbody.innerHTML = filtered.map(o => {
+        const nis = extractOrderNisBreakdown(o);
+        const splits = [];
+        if (Number(nis.cash) !== 0) splits.push(`<div><span>Cash</span>: ₪${Number(nis.cash).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
+        if (Number(nis.check) !== 0) splits.push(`<div><span>Check</span>: ₪${Number(nis.check).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
+        if (Number(nis.bank) !== 0) splits.push(`<div><span>Bank</span>: ₪${Number(nis.bank).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
+        if (Number(nis.account) !== 0) splits.push(`<div class="text-amber-700 font-semibold"><span>Acct</span>: ₪${Number(nis.account).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`);
+        const isRet = String(o.orderId || '').startsWith('RET-') || Number(o.finalTotal) < 0;
+        const safeOrderId = escapeHtml(o.orderId || '');
+        const pendingEdit = getPendingEditForOrder(o.orderId);
+        const pendingBadgeHtml = pendingEdit
+            ? `<div class="mt-1"><span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">Pending Edit Approval</span></div>`
+            : '';
 
-                return `
+        return `
 <tr class="hover:bg-ivory/60 cursor-pointer ${isRet ? 'bg-red-50/30' : ''}" onclick="openPortalItemModal('order', '${safeOrderId}')">
-                        <td class="p-4">
-                            <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${safeOrderId}</div>${pendingBadgeHtml}
-                            <div class="text-[11px] text-muted whitespace-nowrap">${formatCompactOrderDate(o.date)}</div>
-                        </td>
-                        <td class="p-4 whitespace-nowrap">${escapeHtml(o.merchantName || '')}</td>
-                        <td class="p-4 font-medium">${escapeHtml(o.customerName || '')}</td>
-                        <td class="p-4 font-mono text-[11px]">${escapeHtml(o.serialNumbers || '')}</td>
-                        <td class="p-4 whitespace-nowrap">${escapeHtml(o.divisionTier || '')} ${o.taxEnabled === 'Yes' ? '(+18% VAT)' : ''}</td>
-                        <td class="p-4 font-serif font-bold text-sm whitespace-nowrap ${isRet ? 'text-red-700' : ''}">₪${Number(nis.total || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                        <td class="p-4 text-[11px] space-y-0.5 whitespace-nowrap">${splits.join('') || '-'}</td>
-                        <td class="p-4 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5 justify-end">
-                               <button type="button" onclick="event.stopPropagation(); ${currentUser?.role === 'Admin' && pendingEdit ? `openReviewPendingEditModal('${String(pendingEdit.editId).replace(/'/g, "\\'")}')` : `openEditOrderModal('${safeOrderId}')`}"
-        class="border border-cream px-2.5 py-1.5 text-[10px] uppercase tracking-wider font-semibold hover:border-champagne text-charcoal">
-    <i class="fas fa-pen mr-1"></i> Edit
-</button>
-                               <button type="button" onclick='event.stopPropagation(); openReceiptModal(${safeOrderJson})'
-        class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
-    תעודת משלוח / View
-</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+                <td class="p-4">
+                    <div class="font-semibold ${isRet ? 'text-red-700' : 'text-charcoal'}">${safeOrderId}</div>${pendingBadgeHtml}
+                    <div class="text-[11px] text-muted whitespace-nowrap">${formatCompactOrderDate(o.date)}</div>
+                </td>
+                <td class="p-4 whitespace-nowrap">${escapeHtml(o.merchantName || '')}</td>
+                <td class="p-4 font-medium">${escapeHtml(o.customerName || '')}</td>
+                <td class="p-4 font-mono text-[11px]">${escapeHtml(o.serialNumbers || '')}</td>
+                <td class="p-4 whitespace-nowrap">${escapeHtml(o.divisionTier || '')} ${o.taxEnabled === 'Yes' ? '(+18% VAT)' : ''}</td>
+                <td class="p-4 font-serif font-bold text-sm whitespace-nowrap ${isRet ? 'text-red-700' : ''}">₪${Number(nis.total || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="p-4 text-[11px] space-y-0.5 whitespace-nowrap">${splits.join('') || '-'}</td>
+                <td class="p-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5 justify-end">
+                        <button type="button"
+                                data-order-action="edit"
+                                data-order-id="${safeOrderId}"
+                                data-pending-edit-id="${pendingEdit ? escapeHtml(String(pendingEdit.editId)) : ''}"
+                                class="border border-cream px-2.5 py-1.5 text-[10px] uppercase tracking-wider font-semibold hover:border-champagne text-charcoal">
+                            <i class="fas fa-pen mr-1"></i> Edit
+                        </button>
+                        <button type="button"
+                                data-order-action="receipt"
+                                data-order-id="${safeOrderId}"
+                                class="border border-cream px-3 py-1.5 text-[10px] uppercase tracking-wider hover:border-champagne">
+                            תעודת משלוח / View
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
 
-            if (currentLang === 'he') {
-                applyPortalLanguage('he');
-            }
+    if (currentLang === 'he') {
+        applyPortalLanguage('he');
+    }
+}
+        document.getElementById('orders-table-body')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-order-action]');
+    if (!btn) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    if (typeof closePortalDetailModal === 'function') {
+        closePortalDetailModal();
+    }
+
+    const orderId = btn.dataset.orderId;
+    if (btn.dataset.orderAction === 'edit') {
+        const pendingEditId = btn.dataset.pendingEditId;
+        if (currentUser?.role === 'Admin' && pendingEditId) {
+            openReviewPendingEditModal(pendingEditId);
+        } else {
+            openEditOrderModal(orderId);
         }
+    } else if (btn.dataset.orderAction === 'receipt') {
+        const order = (portalData.orders || []).find(o => String(o.orderId) === String(orderId));
+        openReceiptModal(order || orderId);
+    }
+}, true);
 
         function populateCustomerDropdown() {
             const sel = document.getElementById('pos-customer-select');
