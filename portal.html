@@ -597,15 +597,21 @@
         </div>
     </div>
 </div>
-            <!-- TAB 2A: MY STOCK (Merchant Assigned Items) -->
+           <!-- TAB 2A: MY STOCK (Merchant Assigned Items) -->
             <div id="view-mystock" class="tab-view hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 border border-cream">
                     <div>
                         <h2 class="font-serif text-2xl">My Assigned Stock</h2>
                         <p class="text-xs text-muted">Items assigned to your account. Click + POS to add to an order.</p>
                     </div>
-                    <input type="text" id="stock-search" oninput="renderStockTable()" placeholder="Search serial #, model, details..."
-                           class="px-4 py-2 bg-ivory border border-cream text-xs w-64 focus:outline-none focus:border-champagne">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="stock-search" oninput="renderStockTable()" placeholder="Search serial #, model, details..."
+                               class="px-4 py-2 bg-ivory border border-cream text-xs w-64 focus:outline-none focus:border-champagne">
+                        <select id="stock-category-filter" onchange="renderStockTable()"
+                                class="px-3 py-2 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
+                            <option value="all">All Categories</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="bg-white border border-cream overflow-x-auto shadow-sm">
                     <table class="w-full text-left text-xs">
@@ -625,16 +631,21 @@
                 </div>
             </div>
 
-            <!-- TAB 2B: ALL INVENTORY (Full Catalog Stock View) -->
+
+           <!-- TAB 2B: ALL INVENTORY (Full Catalog Stock View) -->
             <div id="view-allinv" class="tab-view hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 border border-cream">
                     <div>
                         <h2 class="font-serif text-2xl">All Inventory</h2>
                         <p class="text-xs text-muted">Complete Lumière inventory overview.</p>
                     </div>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <input type="text" id="allinv-search" oninput="renderAllInventoryTable()" placeholder="Search serial #, model, details..."
                                class="px-4 py-2 bg-ivory border border-cream text-xs w-64 focus:outline-none focus:border-champagne">
+                        <select id="allinv-category-filter" onchange="renderAllInventoryTable()"
+                                class="px-3 py-2 bg-ivory border border-cream text-xs focus:outline-none focus:border-champagne">
+                            <option value="all">All Categories</option>
+                        </select>
                         <select id="allinv-status-filter" onchange="renderAllInventoryTable()" class="hidden px-3 py-2 bg-ivory border border-cream text-xs">
                             <option value="all">All Statuses</option>
                             <option value="vault">Main Vault</option>
@@ -660,6 +671,7 @@
                     </table>
                 </div>
             </div>
+
 
             <!-- TAB 3: ORDERS LEDGER -->
             <div id="view-orders" class="tab-view hidden space-y-6">
@@ -2850,6 +2862,7 @@
 
             const tasks = [
                 populateCustomerDropdown,
+                populateInventoryCategoryFilters,
                 populateReturnCustomerDropdown,
                 populateReturnOrderPicker,
                 populateMerchantAssignDropdown,
@@ -3985,18 +3998,22 @@
 
         /* ---------------- STOCK, ORDERS & CUSTOMERS ---------------- */
 
-        function renderStockTable() {
+                function renderStockTable() {
             const tbody = document.getElementById('stock-table-body');
             if (!tbody) return;
-            const query = (document.getElementById('stock-search').value || '').toLowerCase();
+            const query = (document.getElementById('stock-search')?.value || '').toLowerCase();
+            const categoryFilter = document.getElementById('stock-category-filter')?.value || 'all';
             const fallback = getFallbackImage();
-            const list = (portalData.myStock || []).filter(item =>
-                !query ||
-                item.id.toLowerCase().includes(query) ||
-                item.modelNumber.toLowerCase().includes(query) ||
-                item.details.toLowerCase().includes(query) ||
-                item.category.toLowerCase().includes(query)
-            );
+            const list = (portalData.myStock || []).filter(item => {
+                const itemCat = String(item.category || '').trim().toLowerCase();
+                if (categoryFilter !== 'all' && itemCat !== categoryFilter) return false;
+
+                return !query ||
+                    String(item.id || '').toLowerCase().includes(query) ||
+                    String(item.modelNumber || '').toLowerCase().includes(query) ||
+                    String(item.details || '').toLowerCase().includes(query) ||
+                    itemCat.includes(query);
+            });
 
             tbody.innerHTML = list.map(item => `
 <tr class="hover:bg-ivory/60 cursor-pointer" onclick="openPortalItemModal('mystock', '${escapeHtml(item.id || '')}')">
@@ -4010,11 +4027,12 @@
                     <td class="p-4 font-serif font-semibold">$${Number(item.price).toLocaleString()}</td>
                     <td class="p-4"><span class="px-2.5 py-1 text-[10px] uppercase font-semibold bg-amber-100 text-amber-900">Assigned to You</span></td>
                     <td class="p-4 text-right">
-                        <button onclick="addSerialToCart('${item.id}'); switchTab('pos');" class="bg-charcoal text-ivory px-3 py-1.5 text-[10px] uppercase tracking-wider hover:bg-champagne transition">+ POS</button>
+                        <button onclick="event.stopPropagation(); addSerialToCart('${escapeHtml(item.id || '')}'); switchTab('pos');" class="bg-charcoal text-ivory px-3 py-1.5 text-[10px] uppercase tracking-wider hover:bg-champagne transition">+ POS</button>
                     </td>
                 </tr>
             `).join('');
         }
+
 
         function openSoldItemReceipt(serialId) {
             const target = String(serialId || '').trim();
@@ -4047,10 +4065,11 @@
 
 
 
-        function renderAllInventoryTable() {
+           function renderAllInventoryTable() {
             const tbody = document.getElementById('allinv-table-body');
             if (!tbody) return;
             const query = (document.getElementById('allinv-search')?.value || '').toLowerCase();
+            const categoryFilter = document.getElementById('allinv-category-filter')?.value || 'all';
             const statusFilter = document.getElementById('allinv-status-filter')?.value || 'all';
             const fallback = getFallbackImage();
             const isAdmin = currentUser?.role === 'Admin';
@@ -4058,6 +4077,9 @@
             const list = (portalData.inventory || []).filter(item => {
                 const st = String(item.status || '').toLowerCase();
                 if (!isAdmin && st === 'sold') return false;
+
+                const itemCat = String(item.category || '').trim().toLowerCase();
+                if (categoryFilter !== 'all' && itemCat !== categoryFilter) return false;
 
                 if (statusFilter === 'vault' && st !== '') return false;
                 if (statusFilter === 'assigned' && !st.startsWith('assigned:')) return false;
@@ -4068,7 +4090,7 @@
                     String(item.id || '').toLowerCase().includes(query) ||
                     String(item.modelNumber || '').toLowerCase().includes(query) ||
                     String(item.details || '').toLowerCase().includes(query) ||
-                    String(item.category || '').toLowerCase().includes(query) ||
+                    itemCat.includes(query) ||
                     st.includes(query)
                 );
             });
@@ -4093,14 +4115,14 @@
                 let statusHtml = '';
                 if (isSold) {
                     statusHtml = `
-                        <button type="button" onclick="openSoldItemReceipt('${safeSerial}')" title="Click to open Order Receipt"
+                        <button type="button" onclick="event.stopPropagation(); openSoldItemReceipt('${safeSerial}')" title="Click to open Order Receipt"
                                 class="px-2.5 py-1 text-[10px] uppercase font-semibold rounded-2xs bg-red-100 text-red-800 hover:bg-red-200 border border-red-300 cursor-pointer transition inline-flex items-center gap-1.5 shadow-2xs">
                             <span>${escapeHtml(rawStatus || 'Sold')}</span>
                             <i class="fas fa-receipt text-[9px] opacity-80"></i>
                         </button>`;
                 } else if (isAssigned && isAdmin) {
                     statusHtml = `
-                        <button type="button" onclick="openMerchantStockModal('${safeMerchant}')" title="Click to inspect ${escapeHtml(assignedMerchant)}'s assigned stock"
+                        <button type="button" onclick="event.stopPropagation(); openMerchantStockModal('${safeMerchant}')" title="Click to inspect ${escapeHtml(assignedMerchant)}'s assigned stock"
                                 class="px-2.5 py-1 text-[10px] uppercase font-semibold rounded-2xs bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300 cursor-pointer transition inline-flex items-center gap-1.5 shadow-2xs">
                             <span>${escapeHtml(rawStatus)}</span>
                             <i class="fas fa-external-link-alt text-[9px] opacity-75"></i>
@@ -4109,7 +4131,7 @@
                     statusHtml = `<span class="px-2.5 py-1 text-[10px] uppercase font-semibold bg-amber-100 text-amber-900">${escapeHtml(rawStatus)}</span>`;
                 } else if (isAdmin) {
                     statusHtml = `
-                        <button type="button" onclick="openMerchantStockModal('__VAULT__')" title="Click to inspect Main Vault stock"
+                        <button type="button" onclick="event.stopPropagation(); openMerchantStockModal('__VAULT__')" title="Click to inspect Main Vault stock"
                                 class="px-2.5 py-1 text-[10px] uppercase font-semibold rounded-2xs bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300 cursor-pointer transition inline-flex items-center gap-1.5 shadow-2xs">
                             <span>${escapeHtml(rawStatus || 'Available')}</span>
                             <i class="fas fa-vault text-[9px] opacity-75"></i>
@@ -4142,6 +4164,7 @@
                 applyPortalLanguage('he');
             }
         }
+        
         function formatCompactOrderDate(rawDate) {
             if (!rawDate) return '';
             const parsed = new Date(rawDate);
@@ -4287,6 +4310,30 @@ function renderOrdersTable() {
     }
 }, true);
 
+
+        function populateInventoryCategoryFilters() {
+    const fillSelect = (selectId, items) => {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        const prev = sel.value || 'all';
+
+        const categories = [...new Set(
+            (items || [])
+                .map(i => String(i.category || '').trim())
+                .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b));
+
+        sel.innerHTML = `<option value="all">All Categories</option>` +
+            categories.map(cat => `<option value="${escapeHtml(cat.toLowerCase())}">${escapeHtml(cat)}</option>`).join('');
+
+        sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'all';
+    };
+
+    fillSelect('stock-category-filter', portalData.myStock || []);
+    fillSelect('allinv-category-filter', portalData.inventory || []);
+}
+
+        
         function populateCustomerDropdown() {
             const sel = document.getElementById('pos-customer-select');
             const currentVal = sel.value;
