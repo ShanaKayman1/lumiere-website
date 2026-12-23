@@ -7626,6 +7626,9 @@ function renderCountView() {
         : `<div class="p-4 text-emerald-800 font-medium">All expected items in this scope have been scanned.</div>`;
 
     renderCountHistoryList();
+    if (currentLang === 'he') {
+    applyPortalLanguage('he');
+}
 }
 
 function sendMismatchesToAssignTab() {
