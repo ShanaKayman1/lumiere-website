@@ -72,11 +72,7 @@ function buildProductShareUrl(modelNumber, itemId) {
     const isPreviewHost = window.location.hostname.endsWith('.pages.dev');
     const base = isPreviewHost ? configuredOrigin : window.location.origin;
 
-    const url = new URL('/', base);
-    url.searchParams.set('model', String(modelNumber).trim());
-    if (itemId) {
-        url.searchParams.set('id', String(itemId).trim());
-    }
+    const url = new URL('/product/' + encodeURIComponent(String(modelNumber).trim()) + (itemId ? '/pieces' : ''), base);
     return url.toString();
 }
 
@@ -116,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fetchInventory();
 
-    document.getElementById('search-input')?.addEventListener('input', applyFiltersAndSorting);
+    let _searchTimer; document.getElementById('search-input')?.addEventListener('input', () => { clearTimeout(_searchTimer); _searchTimer = setTimeout(applyFiltersAndSorting, 180); });
     document.getElementById('category-filter')?.addEventListener('change', applyFiltersAndSorting);
     document.getElementById('metal-filter')?.addEventListener('change', applyFiltersAndSorting);
     document.getElementById('sort-select')?.addEventListener('change', applyFiltersAndSorting);
@@ -334,31 +330,13 @@ function buildQuickSpecPills(p) {
     `;
 }
 
-function renderCatalog(products) {
-    const grid = document.getElementById('product-grid');
-    const emptyState = document.getElementById('empty-state');
-    const resultsCount = document.getElementById('results-count');
-
-    if (!grid) return;
-
-    if (resultsCount) {
-        resultsCount.textContent = products.length === 1
-            ? 'מוצג דגם ייחודי אחד'
-            : `מוצגים ${products.length} דגמים ייחודיים`;
-    }
-
-    if (products.length === 0) {
-        grid.innerHTML = '';
-        if (emptyState) emptyState.classList.remove('hidden');
-        return;
-    }
-
-    if (emptyState) emptyState.classList.add('hidden');
-    const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
-
-    grid.innerHTML = products.map(p => {
+const CATALOG_BATCH = 30;
+let catalogShown = CATALOG_BATCH;
+let catalogCurrent = [];
+let catalogObserver = null;
+function catalogCardHtml(p, fallbackImg) {
         const isFav = favorites.some(fav => String(fav.modelNumber) === String(p.modelNumber));
-        const imgSrc = p.image && p.image.startsWith('http') ? p.image : fallbackImg;
+        const imgSrc = p.image && p.image.startsWith('http') ? p.image.replace('sz=w1000','sz=w600') : fallbackImg;
         const displayName = escapeHtml(p.details || `דגם ${p.modelNumber}`);
         const safeModelJs = escapeJsArg(p.modelNumber);
         const formattedUsd = formatPriceUSD(p.price);
@@ -426,7 +404,31 @@ const hasNumericPrice = getUsdPriceNumber(p.price) !== null;
                 </div>
             </article>
         `;
-    }).join('');
+}
+function renderCatalog(products, keepShown) {
+    const grid = document.getElementById('product-grid');
+    const emptyState = document.getElementById('empty-state');
+    const resultsCount = document.getElementById('results-count');
+    if (!grid) return;
+    catalogCurrent = products;
+    if (!keepShown) catalogShown = CATALOG_BATCH;
+    if (resultsCount) resultsCount.textContent = products.length === 1 ? 'מוצג דגם ייחודי אחד' : `מוצגים ${products.length} דגמים ייחודיים`;
+    if (products.length === 0) { grid.innerHTML=''; if(emptyState) emptyState.classList.remove('hidden'); return; }
+    if (emptyState) emptyState.classList.add('hidden');
+    const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
+    grid.innerHTML = products.slice(0, catalogShown).map(p => catalogCardHtml(p, fallbackImg)).join('');
+    let sentinel = document.getElementById('catalog-sentinel');
+    if (!sentinel) { sentinel = document.createElement('div'); sentinel.id='catalog-sentinel'; sentinel.style.height='1px'; grid.after(sentinel); }
+    if (catalogObserver) catalogObserver.disconnect();
+    if (catalogShown < products.length) {
+        catalogObserver = new IntersectionObserver(entries => {
+            if (!entries[0].isIntersecting) return;
+            catalogShown += CATALOG_BATCH;
+            grid.innerHTML = catalogCurrent.slice(0, catalogShown).map(p => catalogCardHtml(p, fallbackImg)).join('');
+            if (catalogShown >= catalogCurrent.length) catalogObserver.disconnect();
+        }, { rootMargin: '600px' });
+        catalogObserver.observe(sentinel);
+    }
 }
 
 // Renders "The Lumière Edit" carousel using 1 representative piece from each real category
@@ -737,7 +739,7 @@ function toggleFavorite(modelNumber) {
 
     localStorage.setItem('lumiere_favorites', JSON.stringify(favorites));
     updateFavoritesBadge();
-    renderCatalog(filteredProducts);
+    renderCatalog(filteredProducts, true);
 }
 
 function updateFavoritesBadge() {

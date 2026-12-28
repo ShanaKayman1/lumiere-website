@@ -1,0 +1,2 @@
+# Cloudflare Pages SPA fallback: serve the app for deep links (static files win first)
+/* /index.html 200
