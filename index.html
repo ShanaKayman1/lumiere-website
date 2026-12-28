@@ -1818,6 +1818,7 @@
                 highlightActiveCategoryNav('all');
             };
 
+// Edit these paths anytime you upload new images to your GitHub /images folder
 window.DISCOVER_IMAGE_OVERRIDES = {
     'rings': 'images/catalog-engagement-rings.jpeg',
     'ring': 'images/catalog-engagement-rings.jpeg',
@@ -1832,73 +1833,47 @@ window.DISCOVER_IMAGE_OVERRIDES = {
     'bracelets': 'images/catalog-braceletes.avif',
     'bracelet': 'images/catalog-braceletes.avif'
 };
-            function pickUniqueCatalogImageForCategory(categoryValue, usedUrls) {
-                const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
-                const liveProducts = Array.isArray(window.uniqueProducts) ? window.uniqueProducts : [];
-                const target = String(categoryValue || '').trim().toLowerCase();
 
-                const matches = liveProducts.filter(p =>
-                    String(p.category || '').trim().toLowerCase() === target &&
-                    p.image &&
-                    p.image !== fallbackImg
-                );
+window.STATIC_DEFAULT_CATEGORY_IMAGE = 'images/catalog-all.avif';
 
-                const unusedMatch = matches.find(p => !usedUrls.has(p.image));
-                if (unusedMatch) {
-                    usedUrls.add(unusedMatch.image);
-                    return unusedMatch.image;
-                }
-                if (matches[0]) return matches[0].image;
+window.renderDiscoverCollectionsGrid = function () {
+    const select = document.getElementById('category-filter');
+    const discoverGrid = document.getElementById('discover-collections-grid');
+    if (!select || !discoverGrid) return;
 
-                const anyUnused = liveProducts.find(p => p.image && p.image !== fallbackImg && !usedUrls.has(p.image));
-                if (anyUnused) {
-                    usedUrls.add(anyUnused.image);
-                    return anyUnused.image;
-                }
-                return fallbackImg;
-            }
+    const realOptions = Array.from(select.options).filter(o => o.value && o.value !== 'all');
+    if (realOptions.length === 0) return;
 
-            window.renderDiscoverCollectionsGrid = function () {
-                const select = document.getElementById('category-filter');
-                const discoverGrid = document.getElementById('discover-collections-grid');
-                if (!select || !discoverGrid) return;
+    const overrides = window.DISCOVER_IMAGE_OVERRIDES || {};
+    const fallbackImg = window.STATIC_DEFAULT_CATEGORY_IMAGE;
 
-                const realOptions = Array.from(select.options).filter(o => o.value && o.value !== 'all');
-                if (realOptions.length === 0) return;
+    discoverGrid.innerHTML = realOptions.map(opt => {
+        const rawVal = String(opt.value || '').trim();
+        const safeVal = rawVal.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const label = window.tHebrew(opt.value || opt.textContent);
+        const safeLabel = String(label)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        const imgSrc = overrides[rawVal] || overrides[rawVal.toLowerCase()] || fallbackImg;
 
-                const fallbackImg = (window.LUMIERE_CONFIG && window.LUMIERE_CONFIG.fallbackImage) || 'lumiere-logo.png';
-                const overrides = window.DISCOVER_IMAGE_OVERRIDES || {};
-                const usedUrls = new Set();
-
-                discoverGrid.innerHTML = realOptions.map(opt => {
-                    const rawVal = String(opt.value || '').trim();
-                    const safeVal = rawVal.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                                        const label = window.tHebrew(opt.value || opt.textContent);
-                    const safeLabel = String(label)
-                        .replace(/&/g, '&amp;')
-                        .replace(/</g, '&lt;')
-                        .replace(/>/g, '&gt;')
-                        .replace(/"/g, '&quot;')
-                        .replace(/'/g, '&#39;');
-                    const overrideUrl = overrides[rawVal] || overrides[rawVal.toLowerCase()];
-                    const imgSrc = overrideUrl || pickUniqueCatalogImageForCategory(rawVal, usedUrls);
-                    if (overrideUrl) usedUrls.add(overrideUrl);
-
-                    return `
-                        <button type="button" onclick="goToCategory('${safeVal}')"
-                                class="reveal-on-scroll is-visible relative h-[260px] sm:h-[300px] w-full text-right overflow-hidden bg-cream group cursor-pointer">
-                            <img src="${imgSrc}" alt="${safeLabel}"
-                                 onerror="this.onerror=null; this.src='${fallbackImg}';"
-                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
-                            <div class="absolute bottom-6 right-6 text-ivory space-y-1.5">
-                                <h3 class="font-serif text-3xl sm:text-4xl font-normal">${label}</h3>
-                                <span class="inline-block text-xs border-b border-ivory/80 pb-0.5">לקולקציה</span>
-                            </div>
-                        </button>
-                    `;
-                }).join('');
-            };
+        return `
+            <button type="button" onclick="goToCategory('${safeVal}')"
+                    class="reveal-on-scroll is-visible relative h-[260px] sm:h-[300px] w-full text-right overflow-hidden bg-cream group cursor-pointer">
+                <img src="${imgSrc}" alt="${safeLabel}"
+                     onerror="this.onerror=null; this.src='${fallbackImg}';"
+                     class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
+                <div class="absolute bottom-6 right-6 text-ivory space-y-1.5">
+                    <h3 class="font-serif text-3xl sm:text-4xl font-normal">${label}</h3>
+                    <span class="inline-block text-xs border-b border-ivory/80 pb-0.5">לקולקציה</span>
+                </div>
+            </button>
+        `;
+    }).join('');
+};
 
             window.openCatalogForCarouselTitle = function (title, candidateQueries) {
                 const select = document.getElementById('category-filter');
