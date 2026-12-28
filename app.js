@@ -246,7 +246,6 @@ function handleUrlDeepLinks() {
 
 function populateFilterDropdowns() {
     const categories = [...new Set(uniqueProducts.map(p => p.category))].filter(Boolean).sort();
-    const metals = [...new Set(uniqueProducts.map(p => p.metal))].filter(Boolean).sort();
 
     const catSelect = document.getElementById('category-filter');
     if (catSelect) {
@@ -261,13 +260,12 @@ function populateFilterDropdowns() {
 
     const metalSelect = document.getElementById('metal-filter');
     if (metalSelect) {
-        metalSelect.innerHTML = '<option value="all">כל הסוגים</option>';
-        metals.forEach(metal => {
-            const opt = document.createElement('option');
-            opt.value = metal; // Keep English internal value
-            opt.textContent = tr(metal); // Display Hebrew label
-            metalSelect.appendChild(opt);
-        });
+        metalSelect.innerHTML = `
+            <option value="all">כל הצבעים</option>
+            <option value="Y">זהב צהוב</option>
+            <option value="W">זהב לבן</option>
+            <option value="R">זהב אדום</option>
+        `;
     }
 }
 
@@ -287,8 +285,10 @@ function applyFiltersAndSorting() {
             (p.clarity && String(p.clarity).toLowerCase().includes(searchTerm));
 
         const matchCategory = selectedCategory === 'all' || p.category === selectedCategory;
-        const matchMetal = selectedMetal === 'all' || p.metal === selectedMetal;
-
+const matchMetal = selectedMetal === 'all' ||
+    String(p.goldColor || '').trim().toUpperCase() === selectedMetal.toUpperCase() ||
+    String(p.goldColor || '').trim().toUpperCase().startsWith(selectedMetal.toUpperCase());
+        
         return matchSearch && matchCategory && matchMetal;
     });
 
