@@ -4385,7 +4385,7 @@ function renderOrdersTable() {
             const btn = document.getElementById('new-cust-submit-btn');
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = 'Saving...';
+                btn.textContent = 'Saving... (can take a few seconds)';
             }
             try {
                 const res = await apiPost({
@@ -4400,9 +4400,7 @@ function renderOrdersTable() {
                         notes: document.getElementById('cust-notes').value.trim()
                     }
                 });
-                portalData = res.data;
-                syncAllViews();
-                document.getElementById('pos-customer-select').value = res.customer.customerId;
+                if(res.data)portalData=res.data; else {portalData.customers=[res.customer,...(portalData.customers||[]).filter(c=>c.customerId!==res.customer.customerId)];} syncAllViews(); document.getElementById('pos-customer-select').value=res.customer.customerId;
                 updateCustomerBalanceBanner();
                 closeNewCustomerModal();
                 e.target.reset();
