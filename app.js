@@ -278,7 +278,7 @@ function applyFiltersAndSorting() {
             (p.category && (p.category.toLowerCase().includes(searchTerm) || tr(p.category).toLowerCase().includes(searchTerm))) ||
             (p.metal && (p.metal.toLowerCase().includes(searchTerm) || tr(p.metal).toLowerCase().includes(searchTerm))) ||
             (p.goldColor && (p.goldColor.toLowerCase().includes(searchTerm) || tr(p.goldColor).toLowerCase().includes(searchTerm))) ||
-            (p.clarity && String(p.clarity).toLowerCase().includes(searchTerm));
+            (p.clarity && String(p.clarity).toLowerCase().includes(searchTerm)) || String(p.caratWeight||'').includes(searchTerm) || String(p.price||'').includes(searchTerm);
 
         const matchCategory = selectedCategory === 'all' || p.category === selectedCategory;
 const matchMetal = selectedMetal === 'all' ||
@@ -378,11 +378,11 @@ const hasNumericPrice = getUsdPriceNumber(p.price) !== null;
                 <!-- Card Body -->
                 <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
                     <div class="space-y-1.5">
-                        <div class="flex items-center justify-between text-[11px] text-muted">
+                        <div class="flex flex-col gap-0.5 text-[10px] leading-tight text-muted">
                             <span class="text-champagne-dark font-medium">${escapeHtml(tr(p.category) || 'תכשיטי יוקרה')}</span>
-                            <span>דגם <span dir="ltr">${escapeHtml(p.modelNumber)}</span></span>
+                            <span class="whitespace-nowrap overflow-hidden text-ellipsis" style="font-size:10px">דגם <span dir="ltr">${escapeHtml(p.modelNumber)}</span></span>
                         </div>
-                        <h3 class="font-serif text-xl font-normal text-charcoal cursor-pointer group-hover:text-champagne-dark transition line-clamp-2 leading-snug"
+                        <h3 class="font-serif text-xl font-normal text-charcoal cursor-pointer group-hover:text-champagne-dark transition  leading-snug"
                             onclick="openProductModal('${safeModelJs}')">
                             ${displayName}
                         </h3>
@@ -393,7 +393,6 @@ const hasNumericPrice = getUsdPriceNumber(p.price) !== null;
                     <div class="flex items-end justify-between pt-4 border-t border-cream gap-3">
                        <div>
     <span class="font-serif text-2xl font-medium text-charcoal leading-none block" dir="ltr">${formattedUsd}</span>
-    ${hasNumericPrice ? `<span class="text-[11px] text-muted font-light mt-1 block" dir="ltr">${formattedIls} • לפני מע״מ</span>` : ''}
 </div>
                         <button type="button" onclick="openProductModal('${safeModelJs}')"
                                 class="text-xs text-charcoal font-medium hover:text-champagne-dark transition flex items-center gap-1.5 py-1 shrink-0">
@@ -470,10 +469,9 @@ const hasNumericPrice = getUsdPriceNumber(p.price) !== null;
                          onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'">
                 </div>
                 <p class="text-[11px] text-champagne-dark font-medium tracking-wide">${catLabel}</p>
-                <h3 class="font-serif text-lg sm:text-xl text-charcoal group-hover:text-champagne-dark transition truncate mt-0.5">${displayName}</h3>
+                <h3 class="font-serif text-lg sm:text-xl text-charcoal group-hover:text-champagne-dark transition  mt-0.5">${displayName}</h3>
                 <div class="mt-1">
     <span class="text-sm font-medium text-charcoal block" dir="ltr">החל מ-${formattedUsd}</span>
-    ${hasNumericPrice ? `<span class="text-[11px] text-muted block" dir="ltr">${formattedIls} • לפני מע״מ</span>` : ''}
 </div>
             </button>
         `;
@@ -486,7 +484,7 @@ const hasNumericPrice = getUsdPriceNumber(p.price) !== null;
     if (viewport) viewport.scrollLeft = 0;
 }
 
-function openProductModal(modelNumber) {
+function openProductModal(modelNumber) { try{let r=JSON.parse(localStorage.getItem('lumiere_recent')||'[]');r=[modelNumber,...r.filter(x=>x!==modelNumber)].slice(0,8);localStorage.setItem('lumiere_recent',JSON.stringify(r));}catch(e){}
     const p = uniqueProducts.find(item => String(item.modelNumber) === String(modelNumber));
     if (!p) return;
 
@@ -695,7 +693,7 @@ const hasNumericPrice = getUsdPriceNumber(piece.price) !== null;
                                     </div>
                                     <span class="text-xs text-muted" dir="ltr">ID #${escapeHtml(piece.id)}</span>
                                 </div>
-                                ${piece.details ? `<p class="text-xs text-muted font-light mt-2 line-clamp-2">${escapeHtml(piece.details)}</p>` : ''}
+                                ${piece.details ? `<p class="text-xs text-muted font-light mt-2 ">${escapeHtml(piece.details)}</p>` : ''}
                             </div>
 
                             <div class="space-y-0.5 text-xs">
@@ -780,7 +778,7 @@ function openFavoritesModal() {
                          onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}'">
                     <div class="flex-1 min-w-0 cursor-pointer" onclick="closeFavoritesModal(); openProductModal('${safeModelJs}');">
                         <span class="text-[11px] text-champagne-dark block">דגם <span dir="ltr">${escapeHtml(liveItem.modelNumber)}</span></span>
-                        <h4 class="font-serif text-base text-charcoal truncate">${displayName}</h4>
+                        <h4 class="font-serif text-base text-charcoal ">${displayName}</h4>
                         <p class="text-xs text-muted"><span dir="ltr">${formattedIls}</span> &bull; ${liveItem.stockCount || 1} במלאי</p>
                     </div>
                     <button type="button" onclick="copyProductShareLink('${safeModelJs}', this)"
