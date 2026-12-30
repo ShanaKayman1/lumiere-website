@@ -1,0 +1,1 @@
+{"name": "Lumiere Portal", "short_name": "Portal", "start_url": "/portal", "display": "standalone", "background_color": "#ffffff", "theme_color": "#111111", "icons": [{"src": "/portal-app.jpeg", "sizes": "512x512", "type": "image/jpeg"}]}
