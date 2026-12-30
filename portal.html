@@ -2150,7 +2150,7 @@
         let initialEditOrderSnapshot = null;
 
         const STORAGE_LANG_KEY = 'lumiere_portal_lang';
-        const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v11';
+        const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v12';
         let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
         let heCache = {};
         try {
@@ -2341,7 +2341,7 @@
             const trimmed = orig.trim();
             if (!trimmed || !/[A-Za-z]/.test(trimmed)) return orig;
 
-            const fixBrand=t=>String(t).replace(/Lumière|Lumiere|LUMIÈRE|LUMIERE/g,'לומייר').replace(/אור/g,'לומייר'); if (HE_DICTIONARY[trimmed]) return fixBrand(orig.replace(trimmed, HE_DICTIONARY[trimmed]));
+            const fixBrand=t=>String(t).replace(/אור/g,'LUMIÈRE'); if (HE_DICTIONARY[trimmed]) return fixBrand(orig.replace(trimmed, HE_DICTIONARY[trimmed]));
             if (heCache[trimmed]) return fixBrand(orig.replace(trimmed, heCache[trimmed]));
 
             const coversMatch = trimmed.match(/^Covers (₪[\d.,]+) of total due \(includes 18% VAT\)$/);
@@ -2426,7 +2426,7 @@
             const toggleBtn = document.getElementById('lang-toggle-btn');
             if (toggleBtn) toggleBtn.textContent = isHe ? 'EN' : 'עברית';
 
-            const root = document.getElementById('portal-app');
+            const root = document.body;
             if (!root) return;
 
             const textNodes = collectTextNodes(root);
