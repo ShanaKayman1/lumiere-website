@@ -392,7 +392,7 @@ const hasNumericPrice = getUsdPriceNumber(p.price) !== null;
                     <!-- Shekel Price & Details CTA -->
                     <div class="flex items-end justify-between pt-4 border-t border-cream gap-3">
                        <div>
-    <span class="font-serif text-2xl font-medium text-charcoal leading-none block" dir="ltr">${formattedUsd}</span>
+    <span class="font-serif text-2xl font-medium text-charcoal leading-none block" dir="ltr">${formattedUsd}</span><span class="text-[11px] text-muted block mt-1" dir="ltr">${formattedIls}</span>
 </div>
                         <button type="button" onclick="openProductModal('${safeModelJs}')"
                                 class="text-xs text-charcoal font-medium hover:text-champagne-dark transition flex items-center gap-1.5 py-1 shrink-0">
