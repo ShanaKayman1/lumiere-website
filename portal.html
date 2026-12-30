@@ -2150,7 +2150,7 @@
         let initialEditOrderSnapshot = null;
 
         const STORAGE_LANG_KEY = 'lumiere_portal_lang';
-        const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v6';
+        const TRANSLATION_CACHE_KEY = 'lumiere_he_cache_v7';
         let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
         let heCache = {};
         try {
@@ -4508,9 +4508,7 @@ function renderOrdersTable() {
                     action: 'updateCustomer',
                     customer: updated
                 });
-                if (res && res.data) {
-                    portalData = res.data;
-                }
+                if(res&&res.data){portalData=res.data}else if(res&&res.customer){const i=(portalData.customers||[]).findIndex(c=>String(c.customerId)===String(res.customer.customerId));if(i>=0)portalData.customers[i]={...portalData.customers[i],...res.customer}}
 
                 // Propagate updated customer details onto matching orders in local state
                 (portalData.orders || []).forEach(o => {
