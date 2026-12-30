@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Lumière | תכשיטי יוקרה מיהלומי מעבדה</title>
-        <meta name="description" content="גלו תכשיטי יוקרה מיהלומי מעבדה מוסמכים בזהב 14K / 18K מבית Lumière.">
+        <meta name="description" content="גלו תכשיטי יוקרה מיהלומי מעבדה מוסמכים בזהב 14K מבית Lumière.">
     <meta name="theme-color" content="#1A1A1A">
 
     <!-- Browser Tab Icon (Favicon) & Mobile Home Screen Icon -->
@@ -222,7 +222,7 @@ class="hero-kenburns absolute inset-0 w-full h-full object-cover object-right sm
 <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent z-10"></div>
             
             <div class="relative z-20 max-w-7xl mx-auto w-full px-5 sm:px-6 py-20 md:py-32">
-<div class="max-w-2xl space-y-5 sm:space-y-6 text-center mx-auto" style="background:rgba(0,0,0,.38);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px;padding:28px 22px">
+<div class="max-w-2xl space-y-5 sm:space-y-6 text-center mx-auto" style="text-shadow:0 2px 18px rgba(0,0,0,.55)">
     <span class="inline-block text-xs sm:text-sm text-champagne font-medium border-b border-champagne/40 pb-1.5">
                         תכשיטי יוקרה מיהלומי מעבדה
                     </span>
@@ -252,7 +252,7 @@ class="hero-kenburns absolute inset-0 w-full h-full object-cover object-right sm
                     <p class="text-[11px] sm:text-xs text-muted font-light">תעודה רשמית לכל תכשיט</p>
                 </div>
                 <div class="space-y-1">
-                    <p class="text-xs sm:text-sm text-charcoal font-medium">זהב 14K / 18K</p>
+                    <p class="text-xs sm:text-sm text-charcoal font-medium">זהב 14K</p>
                     <p class="text-[11px] sm:text-xs text-muted font-light">גימור מוקפד בעבודת יד</p>
                 </div>
                 <div class="space-y-1">
@@ -281,7 +281,7 @@ class="hero-kenburns absolute inset-0 w-full h-full object-cover object-right sm
                 <!-- Auto-synced from live #category-filter options -->
                <div id="discover-collections-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
     <div onclick="goToCategory('engagement rings')" class="reveal-on-scroll is-visible relative h-[260px] sm:h-[300px] overflow-hidden bg-cream group cursor-pointer">
-        <img src="/images-home/catalog-engagement-rings.jpeg"
+        <img src="/images-home/catalog-engagement-rings.jpg"
              alt="טבעות אירוסין" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
         <div class="absolute bottom-6 right-6 text-ivory space-y-1.5 text-right">
@@ -332,7 +332,7 @@ class="hero-kenburns absolute inset-0 w-full h-full object-cover object-right sm
 
 
     <div onclick="goToCategory('bangles')" class="reveal-on-scroll is-visible relative h-[260px] sm:h-[300px] overflow-hidden bg-cream group cursor-pointer">
-        <img src="/images-home/catalog-bangle.jpeg"
+        <img src="/images-home/catalog-bangle.jpg"
              alt="צמידי בנגל" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
         <div class="absolute bottom-6 right-6 text-ivory space-y-1.5 text-right">
@@ -352,7 +352,7 @@ class="hero-kenburns absolute inset-0 w-full h-full object-cover object-right sm
     </div>
 
     <div onclick="switchPage('contact')" class="reveal-on-scroll is-visible relative h-[260px] sm:h-[300px] overflow-hidden bg-cream group cursor-pointer">
-        <img src="/images-home/catalog-design.jpeg"
+        <img src="/images-home/catalog-design.jpg"
              alt="עיצוב אישי" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out">
         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
         <div class="absolute bottom-6 right-6 text-ivory space-y-1.5 text-right">
@@ -549,7 +549,7 @@ class="hero-kenburns absolute inset-0 w-full h-full object-cover object-right sm
             </div>
 
             <!-- Catalog Controls -->
-            <div class="bg-white p-5 sm:p-6 md:p-8 border border-cream shadow-sm mb-10 sm:mb-12 space-y-5 sm:space-y-6">
+            <div class="bg-white p-5 sm:p-6 md:p-8 border border-cream shadow-sm mb-10 sm:mb-12 space-y-5 sm:space-y-6 sticky top-16 z-30">
                 <div class="relative">
                     <i class="fas fa-search absolute right-4 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
                     <input type="text" id="search-input" placeholder="חיפוש לפי מספר דגם, צבע זהב, צורת יהלום או משקל קראט..." 
@@ -593,7 +593,7 @@ class="hero-kenburns absolute inset-0 w-full h-full object-cover object-right sm
                 </div>
             </div>
 
-            <!-- Product Grid -->
+            <div id="recently-viewed" class="hidden mb-8"><h3 class="font-serif text-2xl mb-3">צפית לאחרונה</h3><div id="recently-viewed-row" class="flex gap-3 overflow-x-auto pb-2"></div></div><!-- Product Grid -->
             <div id="product-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8"></div>
             <!-- Loading State -->
             <div id="loading-state" class="py-24 text-center">
