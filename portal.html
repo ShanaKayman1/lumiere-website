@@ -4683,7 +4683,7 @@ const PENDING_ORDER_EDITS_STORAGE_KEY = 'lumiere_pending_order_edits_v1';
         let activeReviewPendingEditId = '';
 
         function loadPendingOrderEdits() {
-            const serverList = Array.isArray(portalData.pendingOrderEdits) ? portalData.pendingOrderEdits : null;
+            const serverList = (portalData && Array.isArray(portalData.pendingOrderEdits)) ? portalData.pendingOrderEdits : null;
             if (serverList) {
                 try {
                     localStorage.setItem(PENDING_ORDER_EDITS_STORAGE_KEY, JSON.stringify(serverList));
@@ -5336,7 +5336,10 @@ const PENDING_ORDER_EDITS_STORAGE_KEY = 'lumiere_pending_order_edits_v1';
 
             try {
                 const res = await apiPost({ action: 'assignStock', serials: [serialId], merchantName: '' });
-                portalData = res.data;
+                if (res.data) portalData = res.data;
+                else if (portalData && Array.isArray(portalData.inventory)) {
+                    portalData.inventory.forEach(i => { if (String(i.id) === String(serialId)) i.assignedTo = ''; });
+                }
                 syncAllViews();
                 openMerchantStockModal(inspectedMerchantName);
                 showToast(`Unassigned #${serialId} back to Main Vault.`, 'success');
@@ -5373,7 +5376,11 @@ const PENDING_ORDER_EDITS_STORAGE_KEY = 'lumiere_pending_order_edits_v1';
 
             try {
                 const res = await apiPost({ action: 'assignStock', serials, merchantName });
-                portalData = res.data;
+                if (res.data) portalData = res.data;
+                else if (portalData && Array.isArray(portalData.inventory)) {
+                    const serialSet = new Set(serials.map(String));
+                    portalData.inventory.forEach(i => { if (serialSet.has(String(i.id))) i.assignedTo = merchantName; });
+                }
                 document.getElementById('assign-serials-input').value = '';
                 syncAllViews();
                 let msg = res.message;
